@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cap Proches</title>
-<meta name="claude:search" content="Application simple à gros boutons pour téléphone, pensée pour les personnes âgées. On y appelle ses proches, on regarde son album photo et vidéo, on crée une vidéo souvenir du mois avec musique, on garde ses idées dans des carnets (dictée, dessin, voix), on lance sa musique à la voix, on retrouve ce qu'on a oublié, on scanne des papiers rangés par dossiers en PDF, et on change couleurs, fond d'écran et taille du texte. Genre : lanceur simplifié, écran d'accueil senior.">
+<meta name="claude:search" content="Application simple à gros boutons pour téléphone, pensée pour les personnes âgées. On y appelle ses proches, on regarde son album photo et vidéo, on crée une vidéo souvenir du mois avec musique, on garde ses idées dans des carnets (dictée, dessin, voix), on écoute la musique de la famille sans publicité, on garde un pense-bête, on retrouve ce qu'on a oublié, on scanne des papiers rangés par dossiers en PDF, et on change couleurs, fond d'écran et taille du texte. Genre : lanceur simplifié, écran d'accueil senior.">
 <meta name="theme-color" content="#0b6e6a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,7 +36,13 @@ button{cursor:pointer}
 :focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .app{max-width:640px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .panel{background:var(--card);border:2px solid var(--line);border-radius:22px}
-body.photo .glass{background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body.photo .glass,body.photo .tile,body.photo .folder,body.photo .doc,body.photo .icon-btn,body.photo .back,body.photo .panel{background:color-mix(in srgb,var(--card) var(--op,86%),transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.photo .tile b,body.photo .hello,body.photo .clock,body.photo .doc b{text-shadow:0 0 6px color-mix(in srgb,var(--card) 80%,transparent)}
+.player{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:10px;padding:10px 12px;max-width:624px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.player .pt{flex:1;min-width:0}.player .pt b,.player .pt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player .pt small{color:var(--muted);font-size:.8rem}
+.player .pc{display:flex;gap:6px}.player button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}.player button.main{width:60px;height:60px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.player svg{width:26px;height:26px}
+body.playing .app{padding-bottom:110px}body.photo .player{background:var(--card)}body.playing .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+.viewer .vbar button svg{width:30px;height:30px}
 .top{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:12px}
 .clock{font-size:2.4rem;font-weight:700;line-height:1;letter-spacing:-.01em}
 .date{color:var(--muted);font-size:.95rem;margin-top:4px}
@@ -148,6 +154,8 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 <div class="app" id="app"><div class="empty"><b>Cap Proches</b>Ouverture…</div></div>
 <input type="file" id="fileAlbum" accept="image/*,video/*" multiple class="hidden">
 <input type="file" id="fileCam" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="fileVid" accept="video/*" capture="environment" class="hidden">
+<input type="file" id="fileMusic" accept="audio/*,.mp3,.m4a" multiple class="hidden">
 <input type="file" id="fileScan" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="fileScanPick" accept="image/*" class="hidden">
 <input type="file" id="fileImg" accept="image/*" class="hidden">
@@ -185,6 +193,10 @@ const I={
  book:'<path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h10"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/>',
+ prev:'<path d="M15 18l-6-6 6-6"/>',
+ next:'<path d="M9 18l6-6-6-6"/>',
+ pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>',
  film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/><path d="M10.5 9.5v5l4-2.5z"/>',
  pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
  rot:'<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/>'
@@ -194,12 +206,12 @@ const svg=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------- Données ---------- */
 const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a','#fdeee8'],['vanille','Vanille','#7a5200','#fbf3df'],['lavande','Lavande','#5a3ea6','#efeafb'],['foret','Forêt','#2d6a29','#e8f1e4'],['nuit','Nuit','#5cc8c0','#0f1716'],['contraste','Contraste fort','#ffe600','#000']];
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
-const TILES=[['appeler','Appeler','Mes proches','phone'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
-const DEFAULTS={name:'',skin:'lagon',size:'grand',bg:'theme',tiles:{appeler:true,album:true,musique:true,oubli:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
+const TILES=[['appeler','Appeler','Mes proches','phone'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
+const DEFAULTS={name:'',skin:'lagon',size:'grand',bg:'theme',tiles:{appeler:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
 let S=structuredClone(DEFAULTS), bgURL='';
 
 let dbp=null;
-function db(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('capproches',2);r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('kv'))d.createObjectStore('kv');for(const n of ['media','docs','carnets','notes'])if(!has(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
+function db(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('capproches',3);r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('kv'))d.createObjectStore('kv');for(const n of ['media','docs','carnets','notes','songs'])if(!has(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
 async function tx(store,mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(store,mode);const s=t.objectStore(store);let out;const r=fn(s);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
 const kvGet=k=>tx('kv','readonly',s=>s.get(k)).catch(()=>undefined);
 const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k)).catch(()=>{toast("Impossible d'enregistrer sur ce téléphone")});
@@ -217,7 +229,7 @@ function apply(){
  document.querySelector('meta[name=theme-color]').content=sk[3];
  const photo=S.bg==='photo'&&bgURL;
  document.body.classList.toggle('photo',!!photo);
- document.body.style.setProperty('--photo',photo?`url("${bgURL}")`:'none');
+ document.body.style.setProperty('--op',(S.op??86)+'%');document.body.style.setProperty('--photo',photo?`url("${bgURL}")`:'none');
 }
 async function loadBg(){if(bgURL)URL.revokeObjectURL(bgURL);bgURL='';const b=await kvGet('bg');if(b instanceof Blob)bgURL=URL.createObjectURL(b)}
 
@@ -237,6 +249,7 @@ const toBlob=(c,q=.85)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
 const toData=(c,q=.8)=>c.toDataURL('image/jpeg',q);
 const today=()=>{const d=new Date();return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
 
+const GEM=/Android/i.test(navigator.userAgent)?'intent:#Intent;action=android.intent.action.VOICE_COMMAND;S.browser_fallback_url='+encodeURIComponent('https://gemini.google.com/app')+';end':'https://gemini.google.com/app';
 /* ---------- Navigation ---------- */
 const app=document.getElementById('app');
 let view='accueil',param=null,unlocked=false;
@@ -287,10 +300,11 @@ let mediaCache=null;
 async function media(){if(!mediaCache){mediaCache=(await all('media')).sort((a,b)=>b.date-a.date)}return mediaCache}
 VIEWS.album=async()=>{
  const items=await media();
- app.innerHTML=bar('Mon album')+`<div class="row" style="margin-bottom:12px"><button class="btn" id="take">${svg('cam')}Prendre une photo</button><button class="btn ghost" id="add">${svg('plus')}Ajouter</button></div>
+ app.innerHTML=bar('Mon album')+`<div class="row" style="margin-bottom:10px"><button class="btn" id="take">${svg('cam')}Photo</button><button class="btn" id="film">${svg('film')}Vidéo</button></div><button class="btn ghost" id="add" style="margin-bottom:12px">${svg('plus')}Ajouter depuis le téléphone</button>
  ${items.length?`<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="show">${svg('play')}Diaporama</button><button class="btn ghost" data-go="moments">${svg('film')}Vidéo souvenir</button></div><div class="grid3 panel glass">${items.map((m,i)=>`<button class="thumb" data-i="${i}" style="background-image:url('${m.thumb}')" aria-label="${m.type==='video'?'Vidéo':'Photo'} ${i+1}">${m.type==='video'?`<span class="play">${svg('play','width="16" height="16"')}</span>`:''}</button>`).join('')}</div>`
  :`<div class="panel empty"><b>L'album est vide</b>Prenez une photo, ou ajoutez celles déjà dans le téléphone.</div>`}`;
  document.getElementById('take').onclick=async()=>addMedia(await readFile(document.getElementById('fileCam')));
+ document.getElementById('film').onclick=async()=>addMedia(await readFile(document.getElementById('fileVid')));
  document.getElementById('add').onclick=async()=>addMedia(await readFile(document.getElementById('fileAlbum')));
  const sh=document.getElementById('show');if(sh)sh.onclick=()=>viewer(0,true);
  app.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>viewer(+b.dataset.i));
@@ -310,12 +324,12 @@ async function viewer(start,auto){
  const urls=items.map(m=>URL.createObjectURL(m.blob));
  const v=document.createElement('div');v.className='viewer';
  v.innerHTML=`<div class="vtop"><span id="vc"></span><button id="vx">Fermer</button></div><div class="stage" id="st">${items.map((m,i)=>`<div class="slide">${m.type==='video'?`<video src="${urls[i]}" controls playsinline preload="metadata"></video>`:`<img src="${urls[i]}" alt="Photo ${i+1}" loading="lazy">`}</div>`).join('')}</div>
- <div class="vbar"><button id="vp">◀ Avant</button><button id="va">${auto?'Pause':'Diaporama'}</button><button id="vs">Envoyer</button><button id="vd">Supprimer</button><button id="vn">Après ▶</button></div>`;
+ <div class="vbar"><button id="vp" aria-label="Précédente">${svg('prev')}</button><button id="va" aria-label="Diaporama">${svg(auto?'pause':'film')}</button><button id="vs" aria-label="Envoyer">${svg('share')}</button><button id="vd" aria-label="Supprimer">${svg('trash')}</button><button id="vn" aria-label="Suivante">${svg('next')}</button></div>`;
  document.body.append(v);const st=v.querySelector('#st');let cur=start,timer=null;
  const goto=i=>{cur=(i+items.length)%items.length;st.children[cur].scrollIntoView({behavior:'instant',inline:'center',block:'nearest'});label()};
  const label=()=>{v.querySelector('#vc').textContent=`${cur+1} sur ${items.length}`;v.querySelectorAll('video').forEach((x,i)=>{if(i!==cur)x.pause()})};
  st.addEventListener('scroll',()=>{const i=Math.round(st.scrollLeft/st.clientWidth);if(i!==cur){cur=i;label()}},{passive:true});
- const play=on=>{clearInterval(timer);timer=null;v.querySelector('#va').textContent=on?'Pause':'Diaporama';if(on)timer=setInterval(()=>{if(items[cur].type==='video'&&!st.children[cur].querySelector('video').paused)return;goto(cur+1)},5000)};
+ const play=on=>{clearInterval(timer);timer=null;v.querySelector('#va').innerHTML=svg(on?'pause':'film');v.querySelector('#va').setAttribute('aria-label',on?'Pause':'Diaporama');if(on)timer=setInterval(()=>{if(items[cur].type==='video'&&!st.children[cur].querySelector('video').paused)return;goto(cur+1)},5000)};
  const close=()=>{play(false);v.remove();urls.forEach(u=>URL.revokeObjectURL(u));document.removeEventListener('keydown',key)};
  const key=e=>{if(e.key==='ArrowRight')goto(cur+1);if(e.key==='ArrowLeft')goto(cur-1);if(e.key==='Escape')close()};
  document.addEventListener('keydown',key);
@@ -610,22 +624,6 @@ function openOut(url){const a=document.createElement('a');a.href=url;a.target='_
 
 /* Musique */
 const MUSIC={ytmusic:['YouTube Music',q=>'https://music.youtube.com/search?q='+encodeURIComponent(q)],spotify:['Spotify',q=>'https://open.spotify.com/search/'+encodeURIComponent(q)],deezer:['Deezer',q=>'https://www.deezer.com/search/'+encodeURIComponent(q)],youtube:['YouTube',q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q)]};
-async function playMusic(q){
- q=q.trim();if(!q)return;S.musicRecent=[q,...(S.musicRecent||[]).filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);await save();
- const m=MUSIC[S.music]||MUSIC.ytmusic;toast('J\'ouvre '+m[0]+' : touchez le premier résultat');openOut(m[1](q));if(view==='musique')render();
-}
-VIEWS.musique=async()=>{
- const m=MUSIC[S.music]||MUSIC.ytmusic,fav=S.musicFav||[],rec=(S.musicRecent||[]).filter(r=>!fav.includes(r));
- const chips=l=>`<div class="tiles">${l.map(q=>`<button class="tile" data-q="${esc(q)}" style="min-height:92px"><span class="ic" style="width:44px;height:44px">${svg('music')}</span><b>${esc(q)}</b></button>`).join('')}</div>`;
- app.innerHTML=bar('Musique')+`<button class="btn" id="say" style="min-height:96px;font-size:1.25rem;margin-bottom:6px">${svg('mic')}Dire ce que je veux écouter</button>
- <p class="note" style="margin:0 4px 12px">Un chanteur, une chanson, un album ou un style : « Johnny », « séga », « musique douce ». Ça s'ouvre dans ${m[0]}.</p>
- ${fav.length?`<div class="label">Mes préférés</div>${chips(fav)}`:''}
- ${rec.length?`<div class="label">Écoutés récemment</div>${chips(rec)}`:''}
- ${!fav.length&&!rec.length?`<div class="panel empty"><b>Pas encore de musique</b>Touchez le gros bouton et dites un nom.</div>`:''}`;
- document.getElementById('say').onclick=()=>voiceAsk('Qu\'est-ce qu\'on écoute ?','Dites un chanteur, une chanson ou un style.','Johnny Hallyday, séga…',playMusic);
- app.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>playMusic(b.dataset.q));
-};
-
 /* J'ai oublié : chercher chez soi d'abord, puis demander */
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const STOP=new Set('les des une est que qui quoi quand comment pourquoi mon mes mon ma ton tes son ses sur dans pour avec pas plus elle il ils elles nous vous ai as avait suis etait cest quel quelle quels quelles ou oublie rappelle moi me dit dire faut fait'.split(' '));
@@ -647,15 +645,64 @@ VIEWS.oubli=async()=>{
  ${lastQ?`<div class="panel glass sec"><h2>« ${esc(lastQ)} »</h2>
  ${res.length?`<p class="hint">Trouvé dans vos affaires :</p><div class="stackv">${res.map((r,i)=>r.kind==='tel'?`<a class="doc" href="${telHref(r.tel)}"><span class="av" style="width:48px;height:48px;font-size:1rem">${svg('phone','width="24" height="24"')}</span><span><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span></a>`:`<button class="doc" data-r="${i}"><span class="av" style="width:48px;height:48px;font-size:1rem">${svg(r.kind==='doc'?'folder':'book','width="24" height="24"')}</span><span><b>${esc(r.title.length>90?r.title.slice(0,90)+'…':r.title)}</b><small>${esc(r.sub)}</small></span></button>`).join('')}</div>`:`<p class="hint">Rien trouvé dans vos carnets et vos papiers.</p>`}
  <div class="stackv" style="margin-top:12px"><a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(lastQ)}" target="_blank" rel="noopener">${svg('eye')}Demander à Google</a>
- <a class="btn ghost" href="https://gemini.google.com/app" target="_blank" rel="noopener">${svg('mic')}Parler à Gemini</a>
+ <a class="btn ghost" href="${GEM}">${svg('mic')}Parler à Gemini</a>
  <button class="btn ghost" id="memo">${svg('book')}Le noter dans mon pense-bête</button></div></div>`:''}
  <div class="panel glass sec"><h2>Pour ne plus oublier</h2><p class="hint">Dites ce qu'il faut retenir : « mes lunettes de rechange sont dans le tiroir de la cuisine ». Ça va dans le carnet Pense-bête, et vous le retrouverez ici.</p>
- <button class="btn ghost" id="keep">${svg('pen')}Retenir quelque chose</button></div>`;
+ <div class="row"><button class="btn ghost" id="keep">${svg('pen')}Retenir</button><button class="btn ghost" data-go="pensebete">${svg('book')}Mon pense-bête</button></div></div>`;
  document.getElementById('say').onclick=()=>voiceAsk('Votre question','Parlez, comme à quelqu\'un.','Où j\'ai mis…',q=>{lastQ=q;render()});
  const memo=t=>async()=>{let nb=(await all('carnets')).find(b=>norm(b.name)==='pense-bete');if(!nb){nb={id:uid(),name:'Pense-bête',date:Date.now(),color:NBCOL[0]};await put('carnets',nb)}await put('notes',{id:uid(),nb:nb.id,type:'texte',text:t,date:Date.now()});toast('Noté dans le Pense-bête')};
  const mb=document.getElementById('memo');if(mb)mb.onclick=memo(lastQ);
  document.getElementById('keep').onclick=()=>voiceAsk('Qu\'est-ce qu\'il faut retenir ?','Dites-le simplement.','Mes lunettes sont…',t=>memo(t)());
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=res[+b.dataset.r];go(r.go[0],r.go[1])});
+};
+
+/* Pense-bête : accès direct */
+async function penseBete(create){let nb=(await all('carnets')).find(b=>norm(b.name)==='pense-bete');if(!nb&&create){nb={id:uid(),name:'Pense-bête',date:Date.now(),color:NBCOL[0]};await put('carnets',nb)}return nb}
+VIEWS.pensebete=async()=>{
+ freeURLs();const nb=await penseBete(false);const notes=nb?(await all('notes')).filter(n=>n.nb===nb.id).sort((a,b)=>b.date-a.date):[];
+ app.innerHTML=bar('Pense-bête')+`<button class="btn" id="keep" style="min-height:96px;font-size:1.25rem;margin-bottom:12px">${svg('mic')}Retenir quelque chose</button>
+ <div class="stackv">${notes.map(n=>`<div class="panel glass" style="padding:16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><p style="margin:0;font-size:1.15rem;white-space:pre-wrap">${n.type==='texte'?esc(n.text):n.type==='voix'?`<audio controls src="${objURL(n.blob)}"></audio>`:`<img src="${objURL(n.blob)}" alt="" style="max-width:100%;border-radius:10px">`}</p><button class="mini" data-del="${n.id}" aria-label="Effacer">${svg('trash','width="22" height="22"')}</button></div><small style="color:var(--muted)">${new Date(n.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</small></div>`).join('')||`<div class="panel empty"><b>Rien à retenir pour l'instant</b>Touchez le gros bouton et dites par exemple « mes lunettes de rechange sont dans le tiroir de la cuisine ».</div>`}</div>`;
+ document.getElementById('keep').onclick=()=>voiceAsk('Qu\'est-ce qu\'il faut retenir ?','Dites-le simplement.','Mes lunettes sont…',async t=>{const b=await penseBete(true);await put('notes',{id:uid(),nb:b.id,type:'texte',text:t,date:Date.now()});toast('Noté');render()});
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('Effacer ?','Cette note sera effacée.','Oui, effacer',true)){await del('notes',b.dataset.del);render()}});
+};
+
+/* Ma musique : la playlist de la famille, jouée dans l'appli, sans pub */
+const player=new Audio();player.preload='auto';let queue=[],qi=0;
+function songName(f){let n=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').replace(/^\d+[\s.-]+/,'').trim();const p=n.split(/\s+-\s+/);return p.length>1?{artist:p[0].trim(),title:p.slice(1).join(' - ').trim()}:{artist:'',title:n}}
+async function addSongs(files){if(!files.length)return;let n=0;for(const f of files){if(!f.type.startsWith('audio')&&!/\.(mp3|m4a|aac|ogg|wav|flac)$/i.test(f.name))continue;const s=songName(f);await put('songs',{id:uid(),title:s.title,artist:s.artist,blob:f,date:Date.now()});n++}toast(n?`${n} musique${n>1?'s':''} ajoutée${n>1?'s':''}`:'Aucune musique reconnue');render()}
+function playQueue(list,start=0){if(!list.length)return;queue=list;qi=start;playCur()}
+function playCur(){const s=queue[qi];if(!s)return;if(player.src)URL.revokeObjectURL(player.src);player.src=URL.createObjectURL(s.blob);player.play().catch(()=>toast('Touchez ▶ pour lancer'));if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||''});navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}drawPlayer()}
+function step(d){if(!queue.length)return;qi=(qi+d+queue.length)%queue.length;playCur()}
+player.addEventListener('ended',()=>step(1));player.addEventListener('play',drawPlayer);player.addEventListener('pause',drawPlayer);
+function drawPlayer(){let p=document.getElementById('plr');const s=queue[qi];if(!s){if(p)p.remove();document.body.classList.remove('playing');return}
+ if(!p){p=document.createElement('div');p.id='plr';p.className='player panel';document.body.append(p)}
+ p.innerHTML=`<div class="pt"><b>${esc(s.title)}</b><small>${esc(s.artist||'Ma musique')}</small></div><div class="pc"><button data-pl="-1" aria-label="Précédente">${svg('prev')}</button><button data-pl="0" class="main" aria-label="${player.paused?'Lecture':'Pause'}">${svg(player.paused?'play':'pause')}</button><button data-pl="1" aria-label="Suivante">${svg('next')}</button><button data-pl="x" aria-label="Arrêter">${svg('stop')}</button></div>`;
+ p.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const v=b.dataset.pl;if(v==='0'){player.paused?player.play():player.pause()}else if(v==='x'){player.pause();queue=[];drawPlayer()}else step(+v)});
+ document.body.classList.add('playing');
+}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+async function findSongs(q){const songs=await all('songs');const w=norm(q).split(/[^a-z0-9]+/).filter(x=>x.length>1&&!STOP.has(x)&&!['musique','chanson','chansons','mets','met','joue','ecouter','veux','album','playlist'].includes(x));if(!w.length)return shuffle(songs);return songs.map(s=>({s,k:w.filter(x=>norm(s.title+' '+s.artist).includes(x)).length})).filter(x=>x.k).sort((a,b)=>b.k-a.k).map(x=>x.s)}
+async function playMusic(q){
+ q=q.trim();if(!q)return;const hits=await findSongs(q);
+ if(hits.length){playQueue(hits);toast('Je joue : '+hits[0].title);return}
+ const m=MUSIC[S.music]||MUSIC.ytmusic;
+ modal(`<h2>Pas dans votre musique</h2><p>« ${esc(q)} » n'est pas encore dans la musique de la famille. Vous pouvez demander à un proche de l'ajouter, ou chercher sur internet (il peut y avoir de la publicité).</p><button class="btn ghost" id="web">${svg('eye')}Chercher sur ${m[0]}</button><button class="btn" id="cx">D'accord</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelector('#web').onclick=()=>{close();openOut(m[1](q))}});
+}
+VIEWS.musique=async()=>{
+ const songs=(await all('songs')).sort((a,b)=>(a.artist+a.title).localeCompare(b.artist+b.title,'fr'));
+ const artists=[...new Set(songs.map(s=>s.artist).filter(Boolean))];
+ app.innerHTML=bar('Musique')+`<button class="btn" id="say" style="min-height:96px;font-size:1.25rem;margin-bottom:10px">${svg('mic')}Dire ce que je veux écouter</button>
+ ${songs.length?`<button class="btn ghost" id="all" style="margin-bottom:12px">${svg('play')}Tout écouter au hasard</button>`:''}
+ ${artists.length?`<div class="label">Mes chanteurs</div><div class="tiles">${artists.map(a=>`<button class="tile" data-ar="${esc(a)}" style="min-height:92px"><span class="ic" style="width:44px;height:44px">${svg('music')}</span><b>${esc(a)}</b></button>`).join('')}</div>`:''}
+ <div class="label">Ma musique (${songs.length})</div>
+ <div class="stackv">${songs.map((s,i)=>`<button class="doc" data-si="${i}"><span class="av" style="width:48px;height:48px">${svg('play','width="22" height="22"')}</span><span><b>${esc(s.title)}</b><small>${esc(s.artist)}</small></span></button>`).join('')||`<div class="panel empty"><b>Pas encore de musique</b>Un proche ajoute ici les chansons préférées (fichiers MP3). Elles se jouent dans l'appli, sans publicité ni abonnement.</div>`}</div>
+ <button class="btn ghost" id="addm" style="margin-top:14px">${svg('plus')}Ajouter des musiques</button>
+ <p class="note">Astuce pour le proche : nommez les fichiers « Chanteur - Titre.mp3 », l'appli les range toute seule.</p>`;
+ document.getElementById('say').onclick=()=>voiceAsk('Qu\'est-ce qu\'on écoute ?','Dites un chanteur, une chanson ou « au hasard ».','Johnny, séga…',playMusic);
+ const al=document.getElementById('all');if(al)al.onclick=()=>playQueue(shuffle(songs));
+ app.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>playQueue(songs,+b.dataset.si));
+ app.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>playQueue(songs.filter(s=>s.artist===b.dataset.ar)));
+ document.getElementById('addm').onclick=async()=>addSongs(await readFile(document.getElementById('fileMusic')));
 };
 
 /* Scanner */
@@ -798,12 +845,13 @@ VIEWS.reglages=async()=>{
  app.innerHTML=`${first?`<div class="welcome"><h2>Bienvenue dans Cap Proches</h2><p>Réglez l'écran pour votre parent : son prénom, ses couleurs et ses proches. Vous pourrez tout changer plus tard avec le code (au départ : 1234).</p></div>`:bar('Réglages')}
  <div class="sec panel"><h2>Pour qui ?</h2><p class="hint">Affiché en haut : « Bonjour Maman ».</p><label class="field">Prénom ou surnom<input id="nm" value="${esc(S.name)}" placeholder="Maman" autocomplete="off"></label></div>
  <div class="sec panel"><h2>Couleurs</h2><p class="hint">Touchez un thème pour l'essayer.</p><div class="swatches">${SKINS.map(s=>`<button class="sw" data-sk="${s[0]}" aria-pressed="${S.skin===s[0]}"><i style="background:linear-gradient(135deg,${s[3]} 50%,${s[2]} 50%)"></i>${s[1]}</button>`).join('')}</div></div>
- <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button><button data-bg="photo" aria-pressed="${S.bg==='photo'}">${bgURL?'Changer la photo':'Choisir une photo'}</button></div></div>
+ <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button><button data-bg="photo" aria-pressed="${S.bg==='photo'}">${bgURL?'Changer la photo':'Choisir une photo'}</button></div>
+ ${S.bg==='photo'?`<label class="field" style="margin-top:14px">Transparence des cadres : on voit plus ou moins la photo<input type="range" id="op" min="25" max="100" step="5" value="${S.op??86}" style="min-height:44px;accent-color:var(--accent)"></label><div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Photo très visible</span><span>Cadres pleins</span></div>`:''}</div>
  <div class="sec panel"><h2>Taille du texte</h2><div class="seg">${[['grand','Grand'],['tres','Très grand'],['enorme','Énorme']].map(z=>`<button data-sz="${z[0]}" aria-pressed="${S.size===z[0]}">${z[1]}</button>`).join('')}</div></div>
  <div class="sec panel"><h2>Boutons de l'accueil</h2>${TILES.map(t=>`<label class="check"><input type="checkbox" data-tile="${t[0]}"${S.tiles[t[0]]?' checked':''}>${t[1]}</label>`).join('')}
   <label class="field" style="margin-top:10px">Lien de l'agenda (facultatif)<input id="cal" value="${esc(S.calUrl)}" placeholder="https://calendar.google.com/…" inputmode="url"></label></div>
- <div class="sec panel"><h2>Musique</h2><p class="hint">L'appli où la musique s'ouvre, et les préférés affichés en grand.</p><label class="field">Appli de musique<select id="msv">${Object.entries(MUSIC).map(([k,v])=>`<option value="${k}"${(S.music||'ytmusic')===k?' selected':''}>${v[0]}</option>`).join('')}</select></label>
-  <label class="field">Préférés (un par ligne)<textarea id="mfv" rows="4" style="font:inherit;font-size:16px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)" placeholder="Johnny Hallyday&#10;Séga&#10;Danyèl Waro">${esc((S.musicFav||[]).join('\n'))}</textarea></label></div>
+ <div class="sec panel"><h2>Musique</h2><p class="hint">Les chansons s'ajoutent dans l'écran Musique. Ici, l'appli utilisée pour chercher sur internet ce qui n'est pas dans Ma musique.</p><label class="field">Recherche sur internet<select id="msv">${Object.entries(MUSIC).map(([k,v])=>`<option value="${k}"${(S.music||'ytmusic')===k?' selected':''}>${v[0]}</option>`).join('')}</select></label>
+  </div>
  <div class="sec panel"><h2>Les proches à appeler</h2><p class="hint">Les 4 premiers s'affichent en grand sur l'accueil.</p><div class="clist">${S.contacts.map((c,i)=>`<div class="citem">${avatar(c)}<div><b>${esc(c.name)}</b><small>${esc(c.tel)}${c.wa?' · WhatsApp':''}</small></div>${i?`<button class="mini" data-up="${i}" aria-label="Monter">▲</button>`:''}<button class="mini" data-ed="${i}">Modifier</button></div>`).join('')}</div>
   <button class="btn ghost" id="addc">${svg('plus')}Ajouter un proche</button></div>
  <div class="sec panel"><h2>Bouton Aide</h2><p class="hint">Qui prévenir quand votre parent appuie sur Aide. Ce n'est pas une téléassistance.</p>
@@ -819,11 +867,12 @@ VIEWS.reglages=async()=>{
   const f=await readFile(document.getElementById('fileImg'));if(!f.length)return;
   try{const im=await loadImg(f[0]);await kvSet('bg',await toBlob(fit(im,1800),.82));URL.revokeObjectURL(im.src);await loadBg();S.bg='photo';await save();keep();render()}catch(e){toast("Cette photo n'a pas pu être utilisée")}
  });
+ const opr=q('op');if(opr)opr.oninput=()=>{S.op=+opr.value;apply()},opr&&(opr.onchange=()=>save());
  app.querySelectorAll('[data-tile]').forEach(c=>c.onchange=()=>{S.tiles[c.dataset.tile]=c.checked;save()});
  app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{keep();contactSheet(+b.dataset.ed)});
  app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{keep();const i=+b.dataset.up;[S.contacts[i-1],S.contacts[i]]=[S.contacts[i],S.contacts[i-1]];save().then(render)});
  q('addc').onclick=()=>{keep();contactSheet(-1)};
- function keep(){S.music=q('msv').value;S.musicFav=q('mfv').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);S.name=q('nm').value.trim();S.calUrl=q('cal').value.trim();S.help={name:q('hn').value.trim(),tel:q('ht').value.trim()};const c=q('cd').value.trim();if(/^\d{4}$/.test(c))S.code=c}
+ function keep(){S.music=q('msv').value;S.name=q('nm').value.trim();S.calUrl=q('cal').value.trim();S.help={name:q('hn').value.trim(),tel:q('ht').value.trim()};const c=q('cd').value.trim();if(/^\d{4}$/.test(c))S.code=c}
  const bk=app.querySelector('.back');if(bk)bk.addEventListener('click',()=>{keep();kvSet('settings',S)});
  q('fin').onclick=async()=>{keep();if(!/^\d{4}$/.test(q('cd').value.trim())){toast('Le code doit faire 4 chiffres');return}S.setup=true;unlocked=false;await save();toast('Enregistré');go('accueil')};
 };

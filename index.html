@@ -175,7 +175,7 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 </head>
 <body>
 <div class="app" id="app"><div class="empty"><b>Cap Proches</b>Ouverture…</div></div>
-<input type="file" id="fileAlbum" accept="image/*,video/*" multiple class="hidden">
+<input type="file" id="fileAlbum" accept="image/*,video/*,audio/*" multiple class="hidden">
 <input type="file" id="fileCam" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="fileVid" accept="video/*" capture="environment" class="hidden">
 <input type="file" id="fileMusic" accept="audio/*,.mp3,.m4a" multiple class="hidden">
@@ -320,11 +320,11 @@ VIEWS.appeler=async()=>{
 
 /* Album */
 let mediaCache=null;
-async function media(){if(!mediaCache){mediaCache=(await all('media')).sort((a,b)=>b.date-a.date)}return mediaCache}
+async function media(){if(!mediaCache){mediaCache=(await all('media')).sort((a,b)=>(b.taken||b.date)-(a.taken||a.date))}return mediaCache}
 VIEWS.album=async()=>{
  const items=await media();
- app.innerHTML=bar('Mon album')+`<div class="row" style="margin-bottom:10px"><button class="btn" id="take">${svg('cam')}Photo</button><button class="btn" id="film">${svg('film')}Vidéo</button></div><button class="btn ghost" id="add" style="margin-bottom:12px">${svg('plus')}Ajouter depuis le téléphone</button>
- ${items.length?`<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="show">${svg('play')}Diaporama</button><button class="btn ghost" data-go="moments">${svg('film')}Vidéo souvenir</button></div><div class="grid3 panel glass">${items.map((m,i)=>`<button class="thumb" data-i="${i}" style="background-image:url('${m.thumb}')" aria-label="${m.type==='video'?'Vidéo':'Photo'} ${i+1}">${m.type==='video'?`<span class="play">${svg('play','width="16" height="16"')}</span>`:''}</button>`).join('')}</div>`
+ app.innerHTML=bar('Mon album')+`<div class="row" style="margin-bottom:10px"><button class="btn" id="take">${svg('cam')}Photo</button><button class="btn" id="film">${svg('film')}Vidéo</button></div><button class="btn ghost" id="add" style="margin-bottom:12px">${svg('plus')}Importer depuis mon téléphone</button>
+ ${items.length?`<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="show">${svg('play')}Diaporama</button><button class="btn ghost" data-go="moments">${svg('film')}Vidéo souvenir</button></div>${(()=>{let out='',cur='';items.forEach((m,i)=>{const d=new Date(m.taken||m.date),k=MOIS[d.getMonth()]+' '+d.getFullYear();if(k!==cur){if(cur)out+='</div>';cur=k;out+=`<div class="label">${cap(k)}</div><div class="grid3 panel glass">`}out+=`<button class="thumb" data-i="${i}" style="background-image:url('${m.thumb}')" aria-label="${m.type==='video'?'Vidéo':'Photo'} ${i+1}">${m.type==='video'?`<span class="play">${svg('play','width="16" height="16"')}</span>`:''}</button>`});return out+(cur?'</div>':'')})()}`
  :`<div class="panel empty"><b>L'album est vide</b>Prenez une photo, ou ajoutez celles déjà dans le téléphone.</div>`}`;
  document.getElementById('take').onclick=async()=>addMedia(await readFile(document.getElementById('fileCam')));
  document.getElementById('film').onclick=async()=>addMedia(await readFile(document.getElementById('fileVid')));
@@ -335,12 +335,13 @@ VIEWS.album=async()=>{
 async function videoThumb(blob){return new Promise(res=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';const u=URL.createObjectURL(blob);let done=false;const fin=x=>{if(done)return;done=true;URL.revokeObjectURL(u);res(x)};v.onloadeddata=()=>{try{v.currentTime=Math.min(1,(v.duration||2)/2)}catch(e){fin(null)}};v.onseeked=()=>{try{fin(toData(fit(v,360),.7))}catch(e){fin(null)}};v.onerror=()=>fin(null);setTimeout(()=>fin(null),6000);v.src=u})}
 const VIDTHUMB='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#333"/></svg>');
 async function addMedia(files){
- if(!files.length)return;toast(files.length>1?`Ajout de ${files.length} éléments…`:'Ajout…');let n=0;
+ if(!files.length)return;toast(files.length>1?`Import de ${files.length} éléments…`:'Ajout…');let n=0;
+ const audio=files.filter(f=>f.type.startsWith('audio')||/\.(mp3|m4a|aac|ogg|wav|flac)$/i.test(f.name));files=files.filter(f=>!audio.includes(f));let ns=0;for(const f of audio){const t=songName(f);await put('songs',{id:uid(),title:t.title,artist:t.artist,blob:f,date:Date.now()});ns++}
  for(const f of files){try{
-  if(f.type.startsWith('video')){await put('media',{id:uid(),type:'video',blob:f,thumb:(await videoThumb(f))||VIDTHUMB,date:Date.now()});n++}
-  else{const im=await loadImg(f);const big=fit(im,2000);const blob=await toBlob(big,.88);await put('media',{id:uid(),type:'image',blob,thumb:toData(fit(im,360),.75),date:Date.now()});URL.revokeObjectURL(im.src);n++}
+  if(f.type.startsWith('video')){await put('media',{id:uid(),type:'video',blob:f,thumb:(await videoThumb(f))||VIDTHUMB,date:Date.now(),taken:f.lastModified||Date.now()});n++}
+  else{const im=await loadImg(f);const big=fit(im,2000);const blob=await toBlob(big,.88);await put('media',{id:uid(),type:'image',blob,thumb:toData(fit(im,360),.75),date:Date.now(),taken:f.lastModified||Date.now()});URL.revokeObjectURL(im.src);n++}
  }catch(e){console.error(e)}}
- mediaCache=null;toast(n?`${n} ajouté${n>1?'s':''} à l'album`:"Ce fichier n'a pas pu être ajouté");render();
+ mediaCache=null;toast([n?`${n} dans l'album`:'',ns?`${ns} musique${ns>1?'s':''} dans Ma musique`:''].filter(Boolean).join(' et ')||"Rien n'a pu être ajouté");render();
 }
 async function viewer(start,auto){
  const items=await media();if(!items.length)return;

@@ -22,3 +22,4 @@ CREATE TABLE IF NOT EXISTS reminders (
   done_at INTEGER, notified INTEGER DEFAULT 0, repeat TEXT, created INTEGER
 );
 CREATE INDEX IF NOT EXISTS rem_fam ON reminders(family_id, at);
+CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT);

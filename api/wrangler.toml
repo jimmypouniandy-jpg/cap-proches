@@ -6,13 +6,13 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "cap-proches"
-database_id = "A-REMPLACER-APRES-CREATION"
+database_id = "075de5b9-6476-4dc4-889e-5bf30f94ea1e"
 
 # Photos et vidéos : KV (gratuit, sans carte bancaire, 25 Mo par fichier).
 # Plus tard, R2 (80 Mo) : ajouter [[r2_buckets]] binding = "MEDIA".
 [[kv_namespaces]]
 binding = "KV"
-id = "A-REMPLACER-APRES-CREATION"
+id = "b394fc48eeef436483402f09a09f7eb6"
 
 [triggers]
 crons = ["*/10 * * * *"]

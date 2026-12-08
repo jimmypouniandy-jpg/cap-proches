@@ -1,7 +1,7 @@
 // Cap Proches : serveur de l'espace famille (Cloudflare Worker + D1 + R2)
 // Rôle : relier le téléphone du parent et ceux des proches, garder le fil de la famille,
 // le check du matin, les rappels, et envoyer les notifications (Web Push).
-// Aucune clé dans ce fichier : VAPID_PRIVATE est un secret Cloudflare, VAPID_PUBLIC une variable.
+// Aucune clé dans ce fichier : les clés d'alerte (VAPID) sont créées au premier lancement et gardées dans la base.
 
 const json = (data, status = 200, h = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...h } });
@@ -32,11 +32,38 @@ async function auth(req, env, url) {
     .bind(tok).first();
 }
 
+
+// ---------- Démarrage automatique : tables et clés d'alerte créées toutes seules ----------
+const SCHEMA = ["CREATE TABLE IF NOT EXISTS families ( id TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, parent_name TEXT, tz TEXT DEFAULT 'Indian/Reunion', check_time TEXT DEFAULT '08:00', alert_time TEXT DEFAULT '10:00', created INTEGER )", 'CREATE TABLE IF NOT EXISTS members ( id TEXT PRIMARY KEY, family_id TEXT NOT NULL, name TEXT, role TEXT NOT NULL, token TEXT UNIQUE NOT NULL, push TEXT, created INTEGER )',
+  'CREATE TABLE IF NOT EXISTS posts ( id TEXT PRIMARY KEY, family_id TEXT NOT NULL, author_id TEXT, kind TEXT, text TEXT, media_key TEXT, media_type TEXT, created INTEGER )',
+  'CREATE INDEX IF NOT EXISTS posts_fam ON posts(family_id, created)',
+  'CREATE TABLE IF NOT EXISTS checks ( family_id TEXT NOT NULL, day TEXT NOT NULL, at INTEGER, alerted INTEGER DEFAULT 0, PRIMARY KEY (family_id, day) )',
+  'CREATE TABLE IF NOT EXISTS reminders ( id TEXT PRIMARY KEY, family_id TEXT NOT NULL, author_id TEXT, title TEXT, at INTEGER, done_at INTEGER, notified INTEGER DEFAULT 0, repeat TEXT, created INTEGER )',
+  'CREATE INDEX IF NOT EXISTS rem_fam ON reminders(family_id, at)',
+  'CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)'];
+let ready = null, V = null;
+function setup(env) {
+  if (!ready) ready = (async () => {
+    await env.DB.batch(SCHEMA.map(q => env.DB.prepare(q)));
+    if (env.VAPID_PRIVATE && env.VAPID_PUBLIC) { V = { pub: env.VAPID_PUBLIC, priv: env.VAPID_PRIVATE }; return; }
+    const row = await env.DB.prepare("SELECT v FROM config WHERE k='vapid'").first();
+    if (row) { V = JSON.parse(row.v); return; }
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    const raw = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+    const nv = { pub: b64u(raw), priv: jwk.d };
+    await env.DB.prepare("INSERT OR IGNORE INTO config (k, v) VALUES ('vapid', ?)").bind(JSON.stringify(nv)).run();
+    V = JSON.parse((await env.DB.prepare("SELECT v FROM config WHERE k='vapid'").first()).v);
+  })().catch(e => { ready = null; throw e; });
+  return ready;
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), c = cors(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: c });
     try {
+      await setup(env);
       const r = await route(req, env, ctx, url);
       for (const [k, v] of Object.entries(c)) r.headers.set(k, v);
       return r;
@@ -44,12 +71,12 @@ export default {
       return json({ error: 'erreur', detail: String(e && e.message || e) }, 500, c);
     }
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(tick(env)); }
+  async scheduled(ev, env, ctx) { ctx.waitUntil(setup(env).then(() => tick(env))); }
 };
 
 async function route(req, env, ctx, url) {
   const p = url.pathname.replace(/\/+$/, ''), M = req.method;
-  if (p === '/api' || p === '') return json({ ok: true, app: 'cap-proches', vapid: env.VAPID_PUBLIC || null });
+  if (p === '/api' || p === '') return json({ ok: true, app: 'cap-proches', vapid: V && V.pub || null });
 
   // Le parent crée l'espace famille
   if (p === '/api/family' && M === 'POST') {
@@ -86,7 +113,7 @@ async function route(req, env, ctx, url) {
     const today = local(me.tz).day;
     const check = await env.DB.prepare('SELECT at FROM checks WHERE family_id=? AND day=?').bind(fam, today).first();
     return json({ me: { id: me.id, name: me.name, role: me.role }, family: { parentName: me.parent_name, code: me.role === 'parent' ? me.code : me.code,
-      tz: me.tz, checkTime: me.check_time, alertTime: me.alert_time }, members, today: { day: today, checkAt: check && check.at || null }, vapid: env.VAPID_PUBLIC || null });
+      tz: me.tz, checkTime: me.check_time, alertTime: me.alert_time }, members, today: { day: today, checkAt: check && check.at || null }, vapid: V && V.pub || null });
   }
 
   if (p === '/api/settings' && M === 'PUT') {
@@ -253,7 +280,7 @@ async function tick(env) {
 
 // ---------- Notifications Web Push (RFC 8291 + VAPID RFC 8292), sans librairie ----------
 async function notify(env, fam, title, body, opt = {}) {
-  if (!env.VAPID_PRIVATE || !env.VAPID_PUBLIC) return;
+  if (!V) return;
   let q = 'SELECT id, push FROM members WHERE family_id=? AND push IS NOT NULL', args = [fam];
   if (opt.role) { q += ' AND role=?'; args.push(opt.role); }
   if (opt.only) { q += ' AND id=?'; args.push(opt.only); }
@@ -278,8 +305,8 @@ async function hkdf(salt, ikm, info, len) {
 }
 
 async function vapidJWT(env, aud) {
-  const pub = ub64(env.VAPID_PUBLIC);
-  const jwk = { kty: 'EC', crv: 'P-256', d: env.VAPID_PRIVATE, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)) };
+  const pub = ub64(V.pub);
+  const jwk = { kty: 'EC', crv: 'P-256', d: V.priv, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)) };
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const head = b64u(te.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
   const claims = b64u(te.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.APP_ORIGIN + '/cap-proches/' })));
@@ -304,7 +331,7 @@ async function sendPush(env, sub, payload, urgent) {
   const aud = new URL(sub.endpoint).origin;
   return fetch(sub.endpoint, { method: 'POST', body, headers: {
     'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '86400',
-    urgency: urgent ? 'high' : 'normal', authorization: `vapid t=${await vapidJWT(env, aud)}, k=${env.VAPID_PUBLIC}` } });
+    urgency: urgent ? 'high' : 'normal', authorization: `vapid t=${await vapidJWT(env, aud)}, k=${V.pub}` } });
 }
 
 // Exporté pour les tests locaux uniquement

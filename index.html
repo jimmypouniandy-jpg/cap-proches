@@ -48,6 +48,9 @@ body.photo[data-ink] .app .tile .ic svg{filter:drop-shadow(0 0 2px var(--card))}
 .micb svg{width:24px;height:24px}.micb.on{background:var(--alert);color:var(--alert-ink);animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.6}}
 .tile.dos .dmini{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;width:54px;height:54px;padding:5px;border-radius:16px;background:var(--soft)}.dmini i{display:grid;place-items:center}.dmini svg{width:17px;height:17px;stroke:var(--accent)}
 [data-look=icones] .tile.dos .dmini{width:3.4em;height:3.4em;border-radius:1em;background:var(--card);box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.ask{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;margin-bottom:6px;border-radius:99px}.ask input{flex:1;border:0;background:none;font-size:1.05rem;min-height:52px;outline:none;color:var(--ink)}.ask input::placeholder{color:var(--muted)}
+.askmic{width:64px;height:64px;flex:none;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink,#fff);display:grid;place-items:center;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}.askmic svg{width:32px;height:32px;stroke:currentColor}.askmic.on{background:var(--alert);animation:pulse 1s infinite}
+.askex span{white-space:nowrap}.askex{margin:0 8px 12px;font-size:.8rem;color:var(--muted);text-align:center}
 .player{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:10px;padding:10px 12px;max-width:624px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .player .pt{flex:1;min-width:0}.player .pt b,.player .pt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player .pt small{color:var(--muted);font-size:.8rem}
 .player .pc{display:flex;gap:6px}.player button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}.player button.main{width:60px;height:60px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.player svg{width:26px;height:26px}
@@ -389,15 +392,82 @@ VIEWS.accueil=async()=>{
  <div class="top panel glass"><div>${S.custom&&S.custom._emblem?(()=>{const f=face('_emblem');return `<div class="famhead">${f.icon}<span>${esc(f.name)}</span></div>`})():''}<div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
   <button class="icon-btn" id="gear" aria-label="Réglages">${svg('gear')}</button></div>
  ${S.help.tel?`<button class="help" id="help">${svg('sos')}<span>Aide<small>Prévenir ${esc(S.help.name||'un proche')} ou appeler</small></span></button>`:''}
- ${famCard()}${feteBanner()}<div id="hx"></div>
+ ${askBar()}${famCard()}${feteBanner()}<div id="hx"></div>
  <div class="tiles">${tiles}</div>
  ${faces?`<div class="label">Appeler en un appui</div><div class="faces panel glass">${faces}</div>`:''}`;
  const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
  tick();render.tick=setInterval(tick,15000);
  document.getElementById('gear').onclick=lock;
  const h=document.getElementById('help');if(h)h.onclick=helpSheet;
- homeExtras();
+ askWire();homeExtras();
 };
+
+/* ---------- L'assistant de l'accueil : on dit ce qu'on veut faire, l'appli s'occupe du reste ---------- */
+const has=(t,re)=>re.test(t);
+function askBar(){return `<div class="ask panel glass" data-nomic><input id="askq" placeholder="Que voulez-vous faire ?" autocomplete="off" enterkeyhint="go"><button class="askmic" id="askm" aria-label="Parler">${svg('mic')}</button></div>
+ <p class="askex">${['« Appelle mon fils »','« On cuisine ensemble »','« Un jeu »','« Mets de la musique »','« Dis à la famille que… »'].map(x=>`<span>${x}</span>`).join(' ')}</p>`}
+function askWire(){const q=document.getElementById('askq'),m=document.getElementById('askm');if(!q)return;
+ q.onkeydown=e=>{if(e.key==='Enter'&&q.value.trim()){e.preventDefault();const t=q.value;q.value='';q.blur();doAsk(t)}};
+ m.onclick=()=>{if(!SRC){q.focus();toast('Touchez le micro du clavier pour parler');return}
+  if(m.classList.contains('on')){try{m._r.stop()}catch(e){}return}
+  const r=new SRC();r.lang=VLANG();r.interimResults=true;m._r=r;let fin='';
+  r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=t}q.value=t};
+  r.onerror=e=>{if(e.error==='not-allowed')toast('Autorisez le micro pour parler')};
+  r.onend=()=>{m.classList.remove('on');const t=(fin||q.value).trim();if(t){q.value='';doAsk(t)}};
+  try{r.start();m.classList.add('on');q.value='';q.placeholder=trS('Je vous écoute…')}catch(e){toast('La dictée ne marche pas ici')}}}
+// le prénom d'un proche cité dans la phrase
+function whoIn(t){const n=norm(t);return S.contacts.find(c=>c.name&&new RegExp('\\b'+norm(c.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(n))}
+function afterWord(raw,words){const m=raw.match(new RegExp('\\b(?:'+words+')\\s+(.+)$','i'));return m?m[1].replace(/[.!?]+$/,'').trim():''}
+async function doAsk(raw){
+ const t=norm(raw).replace(/[’']/g,' ');toast('« '+raw+' »');
+ const goTo=(v,p)=>{go(v,p)};
+ if(has(t,/\b(au secours|urgence|aide[ -]moi|j ai besoin d aide|help|ayuda|socorro)\b/)){if(S.help.tel)helpSheet();else goTo('appeler');return}
+ // appeler
+ if(has(t,/\b(appel+e?r?|appelle|telephone[rz]? a|call|llama|liga)\b/)&&!has(t,/\b(message|ecri)/)){const c=whoIn(raw);
+  if(c){modal(`<h2>Appeler ${esc(c.name)} ?</h2><a class="btn" href="${telHref(c.tel)}">${svg('phone')}Appeler</a>${c.wa?`<a class="btn ghost" href="https://wa.me/${waNum(c.tel)}" target="_blank" rel="noopener">${svg('wa')}WhatsApp</a>`:''}<button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setTimeout(close,300)))});say('Appeler '+c.name+' ?')}
+  else goTo('appeler');return}
+ // écrire un message
+ if(has(t,/\b(message|ecri[sret]+|dis a|dites a|envoie[rz]? a|previen[st]?|text|tell|escrib|mensaje|mensagem|escreve)/)){const c=whoIn(raw);
+  let body=afterWord(raw,'que|qu\'|that|que|:')||'';
+  if(!body){body=raw.replace(/^.*?\b(?:message|écris|écrire|dis|dites|envoie|envoyer|préviens)\b\s*(?:un message\s*)?(?:à|a|pour)?\s*/i,'');if(c)body=body.replace(new RegExp('^'+c.name+'\\s*[,:]?\\s*','i'),'')}
+  return msgSheet(body.charAt(0).toUpperCase()+body.slice(1),c)}
+ // cuisine à plusieurs
+ const avec=afterWord(raw,'avec|with|con|com');
+ const platDit=regionPlats().find(p=>t.includes(norm(p)));
+ if(platDit||has(t,/\b(cuisin|recette|plat|gateau|prepar|a manger|cook|recipe|receta|receita|cocinar|cozinhar)/)){
+  if(avec||has(t,/\b(ensemble|plusieurs|quatre mains|petit|enfant|together|juntos)/)){go('quatremains');const plat=regionPlats().find(p=>t.includes(norm(p)))||'';setTimeout(()=>duoSheet({plat,duo:avec?`${S.name||trS('Mamie')} & ${avec}`:''}),500);return}
+  const rs=await all('recettes');const r=rs.find(x=>t.includes(norm(x.title)));if(r){go('recettes');setTimeout(()=>recView(r),400);return}
+  if(has(t,/\b(nouvelle|ajoute|ecri|dicte|note|new|add)/)){go('recettes');setTimeout(()=>recEdit({}),400);return}
+  goTo('recettes');return}
+ if(has(t,/\b(jeu|jouer|joue[rz]? a|qui est ce|devin|game|play a|juego|jogo|jugar|jogar)\b/)&&!has(t,/\b(musique|chanson|song)/))return goTo('quiz');
+ if(has(t,/\b(chanson[s]? de la famille|on chante|chanter|berceuse|sing)/))return goTo('chansons');
+ if(has(t,/\b(musique|ecouter|mets|met|joue|chanson|music|song|musica|play|pon|poe)\b/)){const q=raw.replace(/^.*?\b(?:mets|met|joue|écouter|écoute|musique|play|pon|toca)\b\s*(?:de la|du|des|moi|la|le|les|un peu de)?\s*/i,'').replace(/\bmusique\b/i,'').trim();if(q&&!/^(de la )?musique$/i.test(q)){playMusic(q);return}return goTo('musique')}
+ if(has(t,/\b(retien[st]?|rappelle[ -]moi|n oublie|pense[ -]bete|note[rz]? que|remember|recuerda|lembra)/)){const x=afterWord(raw,'que|qu\'|that')||raw.replace(/^.*?\b(?:retiens|retient|rappelle-moi|rappelle moi|note|noter)\b\s*/i,'');const b=await penseBete(true);await put('notes',{id:uid(),nb:b.id,type:'texte',text:x,date:Date.now()});toast(trS('Noté dans le Pense-bête'));say(trS('C\'est noté.'));return goTo('pensebete')}
+ const R=[[/\b(lettre|dessin|boite aux lettres|letter|drawing|carta|dibujo|desenho)/,'lettres'],[/\b(portrait du mois|a l honneur)/,'portraitmois'],[/\b(souvenir|raconte|ma vie|memoire|memory|recuerdo|lembranca)/,'memoire'],
+  [/\b(histoire|conte|story|cuento|historia)/,'histoires'],[/\b(photo|album|foto)/,'album'],[/\b(video souvenir|mes moments|film)/,'moments'],[/\b(carte|voyage|lieu|map|mapa)/,'carte'],
+  [/\b(fete|anniversaire|birthday|cumple|aniversario)/,'fetes'],[/\b(scanne|scanner|scan)/,'scanner'],[/\b(papier|document|passeport|ordonnance)/,'papiers'],[/\b(idee|carnet|dessine)/,'idees'],
+  [/\b(nouvelles|news|noticias)/,'famille'],[/\b(discussion|chat|conversation)/,'discussion'],[/\b(coffre|volonte)/,'coffre'],[/\b(objet)/,'objets'],[/\b(savoir[ -]faire|transmission)/,'savoir'],
+  [/\b(mot de la famille|mots|dicton|creole|expression)/,'mots'],[/\b(dimanche|sunday|domingo)/,'dimanche'],[/\b(ce jour la|autres annees)/,'cejour'],[/\b(futur)/,'futur'],[/\b(appel|contacts?)\b/,'appeler']];
+ for(const [re,v] of R)if(has(t,re))return goTo(v);
+ if(has(t,/\b(agenda|rendez[ -]vous|calendrier|calendar)/)){window.open(S.calUrl||'https://calendar.google.com/calendar/r','_blank');return}
+ lastQ=raw;goTo('oubli');
+}
+function msgSheet(body,c){
+ modal(`<h2>${c?esc(trS('Message pour')+' '+c.name):'Un message'}</h2>
+ <label class="field">Le message<textarea id="mb" rows="4">${esc(body)}</textarea></label>
+ <button class="btn ghost" id="rd">${svg('play')}Me le relire</button>
+ ${F?`<button class="btn" id="sf">${svg('send')}Envoyer à la famille</button>`:''}
+ ${c&&c.tel?`<a class="btn ${F?'ghost':''}" id="ss" href="#">${svg('send')}Par SMS à ${esc(c.name)}</a>${c.wa?`<a class="btn ghost" id="sw" href="#">${svg('wa')}WhatsApp à ${esc(c.name)}</a>`:''}`:''}
+ ${!F&&!(c&&c.tel)?`<p class="hint">Dites à qui l'envoyer, ou créez l'espace famille dans les réglages.</p>`:''}
+ <button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  const v=()=>el.querySelector('#mb').value.trim();
+  if(body)say(trS('Votre message :')+' '+body);
+  el.querySelector('#rd').onclick=()=>say(v());el.querySelector('#cx').onclick=close;
+  const sf=el.querySelector('#sf');if(sf)sf.onclick=async()=>{if(!v()){toast('Dites ou écrivez le message');return}sf.disabled=true;if(await chatSend((c?c.name+', ':'')+v())){close();toast('Envoyé !');say(trS('Message envoyé.'))}else sf.disabled=false};
+  const ss=el.querySelector('#ss');if(ss)ss.onclick=e=>{e.preventDefault();location.href=`sms:${c.tel.replace(/[^\d+]/g,'')}${isIOS?'&':'?'}body=${encodeURIComponent(v())}`;close()};
+  const sw=el.querySelector('#sw');if(sw)sw.onclick=e=>{e.preventDefault();window.open(`https://wa.me/${waNum(c.tel)}?text=${encodeURIComponent(v())}`,'_blank');close()};
+ });
+}
 
 /* Tuiles et dossiers de l'accueil */
 const activeIds=()=>tileOrder().filter(id=>S.tiles[id]&&TILES.find(t=>t[0]===id)&&(!['famille','discussion'].includes(id)||F));

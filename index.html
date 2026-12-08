@@ -1163,7 +1163,7 @@ VIEWS.reglages=async()=>{
   <button class="btn ghost" id="addc">${svg('plus')}Ajouter un proche</button></div>
  <div class="sec panel"><h2>Bouton Aide</h2><p class="hint">Qui prévenir quand votre parent appuie sur Aide. Ce n'est pas une téléassistance.</p>
   <label class="field">Nom<input id="hn" value="${esc(S.help.name)}" placeholder="Jimmy" autocomplete="off"></label><label class="field">Téléphone<input id="ht" value="${esc(S.help.tel)}" placeholder="0692 12 34 56" inputmode="tel" autocomplete="off"></label></div>
- ${apiBase()&&!first?'<div class="sec panel" id="famsec"></div>':''}
+ ${apiBase()&&!first?'<div class="sec panel" id="famsec"></div><div class="sec panel" id="bksec"></div>':''}
  <div class="sec panel"><h2>Code des réglages</h2><p class="hint">4 chiffres, pour éviter qu'on dérègle l'écran par erreur.</p><label class="field">Code<input id="cd" value="${esc(S.code)}" inputmode="numeric" maxlength="4" pattern="\\d{4}" autocomplete="off"></label></div>
  <button class="btn" id="fin">${first?'Terminer et ouvrir l\'accueil':'Enregistrer et revenir'}</button>
  <p class="note">Les photos et papiers restent sur ce téléphone. Pensez à « Envoyer » les plus importants vers Google Drive.</p>${LEGAL()}`;
@@ -1189,7 +1189,7 @@ VIEWS.reglages=async()=>{
  app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{keep();contactSheet(+b.dataset.ed)});
  app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{keep();const i=+b.dataset.up;[S.contacts[i-1],S.contacts[i]]=[S.contacts[i],S.contacts[i-1]];save().then(render)});
  q('addc').onclick=()=>{keep();contactSheet(-1)};
- const fs=q('famsec');if(fs)famSettings(fs);
+ const fs=q('famsec');if(fs)famSettings(fs);const bs=q('bksec');if(bs)bkSettings(bs);
  function keep(){S.music=q('msv').value;S.name=q('nm').value.trim();S.calUrl=q('cal').value.trim();S.help={name:q('hn').value.trim(),tel:q('ht').value.trim()};const c=q('cd').value.trim();if(/^\d{4}$/.test(c))S.code=c}
  const bk=app.querySelector('.back');if(bk)bk.addEventListener('click',()=>{keep();kvSet('settings',S)});
  q('fin').onclick=async()=>{keep();if(!/^\d{4}$/.test(q('cd').value.trim())){toast('Le code doit faire 4 chiffres');return}S.setup=true;unlocked=false;await save();toast('Enregistré');go('accueil')};
@@ -2579,6 +2579,77 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;d
 window.addEventListener('appinstalled',()=>{instEvt=null;document.querySelectorAll('.instb').forEach(b=>b.remove());toast('Cap Proches est sur l\'écran d\'accueil !')});
 if(document.referrer.startsWith('android-app://'))try{localStorage.setItem('cp-app','1')}catch(e){}
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||localStorage.getItem('cp-app')==='1';
+/* ---------- Sauvegarde automatique en ligne, chiffrée sur le téléphone ----------
+   Ce qui part : album (photos, vidéos), papiers (SAUF le dossier Santé, qui reste sur le téléphone), carnets et notes,
+   souvenirs, recettes, réglages et photo de fond. La musique importée n'est pas sauvegardée (trop lourde).
+   Chaque élément est chiffré ici (AES-GCM) avant l'envoi : le serveur ne garde que des données illisibles.
+   La clé reste sur ce téléphone et dans le « code de secours », que la famille garde pour tout récupérer sur un nouveau téléphone. */
+const BK_STORES=['media','docs','carnets','notes','souvenirs','recettes'],BK_MAX=24e6,BK_DAY=300;
+let BK=null,bkBusy=false;
+const b64e=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function bkState(){if(!BK)BK=await kvGet('bk')||{on:true,done:{},last:0,day:'',n:0};if(!BK.key){BK.key=b64e(crypto.getRandomValues(new Uint8Array(16)));await kvSet('bk',BK)}return BK}
+const bkSave=()=>kvSet('bk',BK);
+const bkCK=async k=>crypto.subtle.importKey('raw',b64u(k),'AES-GCM',false,['encrypt','decrypt']);
+async function bkEnc(buf,k){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await bkCK(k),buf);return new Blob([iv,c])}
+async function bkDec(buf,k){return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},await bkCK(k),new Uint8Array(buf,12))}
+async function bkPack(rec){const bl=[];const w=v=>v instanceof Blob?(bl.push(v),{__b:bl.length-1,type:v.type}):Array.isArray(v)?v.map(w):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,w(x)])):v;
+ const h=new TextEncoder().encode(JSON.stringify({r:w(rec),s:bl.map(b=>b.size)})),n=new Uint8Array(4);new DataView(n.buffer).setUint32(0,h.length);return new Blob([n,h,...bl]).arrayBuffer()}
+function bkUnpack(buf){const n=new DataView(buf).getUint32(0),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));let o=4+n;const bl=h.s.map(z=>{const b=buf.slice(o,o+z);o+=z;return b});
+ const w=v=>Array.isArray(v)?v.map(w):v&&typeof v==='object'?('__b' in v?new Blob([bl[v.__b]],{type:v.type}):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,w(x)]))):v;return w(h.r)}
+function bkSig(rec){let size=0;const j=JSON.stringify(rec,(k,v)=>v instanceof Blob?(size+=v.size,'b'+v.size):v);let h=5381;for(let i=0;i<j.length;i++)h=(h*33^j.charCodeAt(i))>>>0;return h.toString(36)+'.'+size}
+async function bkItems(){const out=[];
+ for(const st of BK_STORES)for(const r of await all(st)){if(st==='docs'&&r.folder==='sante')continue;out.push({name:st+'.'+String(r.id).replace(/[^\w-]/g,'_'),st,rec:r})}
+ out.push({name:'kv.settings',st:'kv',rec:S});const bg=await kvGet('bg');if(bg instanceof Blob)out.push({name:'kv.bg',st:'kv',rec:{bg}});return out}
+const bkCode=()=>BK&&F?`CP1.${BK.key}.${F.token}`:'';
+async function bkRun(manual){
+ if(bkBusy||!F||!F.token||!apiBase()||!navigator.onLine)return;await bkState();if(!BK.on&&!manual)return;if(!manual&&Date.now()-BK.last<20*60e3)return;
+ bkBusy=true;let sent=0,skipped=0,err=0;const today=new Date().toISOString().slice(0,10);if(BK.day!==today){BK.day=today;BK.n=0}
+ try{const items=await bkItems(),names=new Set(items.map(i=>i.name));
+  for(const it of items){const sig=bkSig(it.rec);if(BK.done[it.name]===sig)continue;if(BK.n>=BK_DAY)break;
+   const buf=await bkPack(it.rec);if(buf.byteLength>BK_MAX){skipped++;continue}
+   try{const body=await bkEnc(buf,BK.key);const r=await fetch(apiBase()+'/api/backup/'+it.name,{method:'PUT',headers:{Authorization:'Bearer '+F.token},body});
+    if(r.status===401)break;if(!r.ok){err++;continue}BK.done[it.name]=sig;BK.n++;sent++;if(sent%10===0)await bkSave()}catch(e){err++;break}}
+  for(const nm of Object.keys(BK.done))if(!names.has(nm)){try{const r=await fetch(apiBase()+'/api/backup/'+nm,{method:'DELETE',headers:{Authorization:'Bearer '+F.token}});if(r.ok)delete BK.done[nm]}catch(e){}}
+  BK.total=items.length;BK.skipped=skipped;BK.pending=items.filter(i=>!BK.done[i.name]).length-skipped;if(!err)BK.last=Date.now();await bkSave()}
+ finally{bkBusy=false}
+ if(manual)toast(err?"Sauvegarde pas terminée : vérifiez le réseau":BK.pending>0?`Sauvegarde en cours : il reste ${BK.pending} éléments, la suite se fera toute seule`:'Tout est sauvegardé');
+ const el=document.getElementById('bksec');if(el)bkSettings(el)}
+async function bkSettings(el){
+ if(!F){el.innerHTML=`<h2>Sauvegarde automatique</h2><p class="hint">Pour sauvegarder les photos, les papiers et les carnets en ligne, créez d'abord l'espace famille (juste au-dessus).</p>`;return}
+ await bkState();const d=BK.last?ago(BK.last):'jamais';
+ el.innerHTML=`<h2>Sauvegarde automatique</h2><p class="hint">Les photos, vidéos, papiers, carnets, souvenirs, recettes et réglages sont copiés en ligne, chiffrés sur ce téléphone : personne d'autre que la famille ne peut les lire. Le dossier Santé reste uniquement sur le téléphone.</p>
+ <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-bk="1" aria-pressed="${BK.on}">Activée</button><button data-bk="0" aria-pressed="${!BK.on}">Arrêtée</button></div>
+ <p style="margin:12px 0 4px"><b>Dernière sauvegarde : ${esc(d)}</b>${BK.total?`<br><small>${BK.total-(BK.pending||0)-(BK.skipped||0)} éléments sur ${BK.total}${BK.skipped?` · ${BK.skipped} vidéos trop longues (plus de 24 Mo) restent sur le téléphone`:''}</small>`:''}</p>
+ <button class="btn" id="bkn">${svg('send')}Sauvegarder maintenant</button><button class="btn ghost" id="bkc">${svg('cle')}Le code de secours</button>`;
+ el.querySelectorAll('[data-bk]').forEach(b=>b.onclick=async()=>{BK.on=b.dataset.bk==='1';await bkSave();bkSettings(el);if(BK.on)bkRun(true)});
+ el.querySelector('#bkn').onclick=()=>{toast('Sauvegarde en cours…');bkRun(true)};
+ el.querySelector('#bkc').onclick=bkCodeSheet}
+function bkCodeSheet(){const c=bkCode();
+ modal(`<h2>Le code de secours</h2><p class="hint">Avec ce code, on récupère tout sur un nouveau téléphone : photos, papiers, carnets, réglages. Gardez-le précieusement (par exemple chez un enfant), ne le donnez qu'à la famille.</p>
+ <div class="code" style="font-size:.95rem;letter-spacing:0;word-break:break-all;user-select:all">${esc(c)}</div>
+ <button class="btn" id="cs">${svg('share')}Envoyer à un proche</button><button class="btn ghost" id="cc">Copier</button><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{
+  el.querySelector('#cx').onclick=close;
+  el.querySelector('#cc').onclick=async()=>{try{await navigator.clipboard.writeText(c);toast('Code copié')}catch(e){toast('Copie impossible ici')}};
+  el.querySelector('#cs').onclick=async()=>{const t=trS('Code de secours Cap Proches (à garder, ne pas partager hors de la famille) : ')+c;if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else location.href='https://wa.me/?text='+encodeURIComponent(t)}})}
+function bkRestoreSheet(){
+ modal(`<h2>Tout récupérer</h2><p class="hint">Collez le code de secours de l'ancien téléphone (il commence par CP1). On le trouve dans les réglages de l'ancien téléphone, ou chez le proche qui l'a reçu.</p>
+ <label class="field" data-nomic>Code de secours<textarea id="rc" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+ <div id="rp" class="hint"></div><button class="btn" id="go">${svg('cle')}Récupérer</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  el.querySelector('#cx').onclick=close;
+  el.querySelector('#go').onclick=async()=>{const m=el.querySelector('#rc').value.replace(/\s+/g,'').match(/^CP1\.([\w-]{20,24})\.([\w-]{10,64})$/);if(!m){toast('Ce code ne semble pas complet');return}
+   const [,key,token]=m,rp=el.querySelector('#rp'),btn=el.querySelector('#go');btn.disabled=true;
+   try{const H={Authorization:'Bearer '+token};const r=await fetch(apiBase()+'/api/backup',{headers:H});if(r.status===401){toast("Ce code n'est plus valable");btn.disabled=false;return}if(!r.ok)throw 0;
+    const {items}=await r.json();let i=0,bad=0;const dn={};
+    for(const it of items){rp.textContent=trS('Récupération : ')+(++i)+' / '+items.length;
+     try{const b=await fetch(apiBase()+'/api/backup/'+it.name,{headers:H});const rec=bkUnpack(await bkDec(await b.arrayBuffer(),key));const st=it.name.split('.')[0];
+      if(it.name==='kv.settings')S={...DEFAULTS,...rec,tiles:{...DEFAULTS.tiles,...(rec.tiles||{})},help:{...DEFAULTS.help,...(rec.help||{})}};else if(it.name==='kv.bg')await kvSet('bg',rec.bg);else if(BK_STORES.includes(st))await put(st,rec);dn[it.name]=bkSig(it.name==='kv.settings'?null:rec)}catch(e){bad++}}
+    if(bad&&bad===items.length){toast('Le code ne correspond pas à cette sauvegarde');btn.disabled=false;return}
+    F={api:apiBase(),token};try{const me=await api('/api/me');F.role=me.me.role;F.name=me.me.name;F.parentName=me.family.parentName;if(me.me.role==='parent')F.code=me.family.code}catch(e){F.role='parent'}
+    await famSave();BK={on:true,key,done:dn,last:Date.now(),day:'',n:0};delete dn['kv.settings'];await bkSave();S.setup=true;S.mode=F.role==='proche'?'proche':'parent';await save();await loadBg();apply();
+    close();toast(trS('Tout est récupéré : ')+items.length+trS(' éléments'));await famSync().catch(()=>{});go(F.role==='proche'?'proche':'accueil');setTimeout(()=>bkRun(true),3000)}
+   catch(e){toast('Pas de réseau, réessayez');btn.disabled=false}}})}
+setTimeout(()=>bkRun(false),15000);setInterval(()=>bkRun(false),30*60e3);
+
 /* ---------- Polices au choix (chargées seulement si on les choisit) ---------- */
 const FONTS=[['auto','Selon le style',''],['lisible','Très lisible','font-family:"Atkinson Hyperlegible",sans-serif'],['ronde','Ronde et douce','font-family:Nunito,sans-serif'],['classique','Comme un livre','font-family:Lora,Georgia,serif'],['elegante','Élégante','font-family:Fraunces,Georgia,serif'],['main','Écrite à la main','font-family:Kalam,cursive']];
 const FONTURL={ronde:'nunito',classique:'lora',main:'kalam'};
@@ -2670,7 +2741,8 @@ VIEWS.bienvenue=async()=>{
  app.innerHTML=`${instBtn()}<div class="welcome"><h2>Bienvenue dans Cap Proches</h2><p>À qui est ce téléphone ?</p></div>
  <button class="fban panel glass" id="rgb">${svg('monde')}<span><b>${esc(REG().n)}</b> · ${esc((UILANGS.find(l=>l[0]===(S.ui||'fr'))||UILANGS[0])[1])}<br><small>Pays et langues : toucher pour changer</small></span></button>
  <button class="tile wide" id="par"><span class="ic">${svg('heart')}</span><b>Au parent</b><small>Maman, Papa, Mamie… On règle son écran simple.</small></button>
- <button class="tile wide" id="pro"><span class="ic">${svg('phone')}</span><b>À un proche</b><small>Enfant, petit-enfant : envoyer des photos et des rappels, savoir que tout va bien.</small></button>${LEGAL()}`;
+ <button class="tile wide" id="pro"><span class="ic">${svg('phone')}</span><b>À un proche</b><small>Enfant, petit-enfant : envoyer des photos et des rappels, savoir que tout va bien.</small></button>${apiBase()?`<button class="btn ghost" id="rst">${svg('cle')}J'avais déjà Cap Proches : tout récupérer</button>`:''}${LEGAL()}`;
+ const rb=document.getElementById('rst');if(rb)rb.onclick=()=>bkRestoreSheet();
  document.getElementById('par').onclick=async()=>{S.mode='parent';await save();go('reglages')};
  document.getElementById('pro').onclick=()=>joinSheet(code);
  document.getElementById('rgb').onclick=()=>regionSheet(render);instWire();

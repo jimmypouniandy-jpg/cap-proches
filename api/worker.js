@@ -143,6 +143,7 @@ async function route(req, env, ctx, url) {
     if (me.role === 'parent') return json({ error: 'parent' }, 400);
     const mine = (await env.DB.prepare('SELECT media_key FROM posts WHERE author_id=? AND family_id=?').bind(me.id, fam).all()).results;
     for (const x of mine) if (x.media_key) await (env.MEDIA || env.KV).delete(x.media_key);
+    ctx.waitUntil(purgeMedia(env, `${fam}/bk/${me.id}`));
     await env.DB.batch([env.DB.prepare('DELETE FROM posts WHERE author_id=? AND family_id=?').bind(me.id, fam),
       env.DB.prepare('DELETE FROM members WHERE id=?').bind(me.id)]);
     return json({ ok: true });
@@ -202,6 +203,32 @@ async function route(req, env, ctx, url) {
     const post = await env.DB.prepare('SELECT media_key FROM posts WHERE id=? AND family_id=?').bind(m[1], fam).first();
     if (!post || !post.media_key) return new Response('introuvable', { status: 404 });
     return sendMedia(env, post.media_key, req);
+  }
+
+  // Sauvegarde automatique : le téléphone envoie ses données DÉJÀ CHIFFRÉES (clé gardée sur le téléphone et dans le code de secours).
+  // Le serveur ne peut pas les lire. Rangées sous famille/bk/membre/ : effacées avec la famille (purgeMedia) ou quand le membre part.
+  const bkStore = env.MEDIA || env.KV, bkPre = `${fam}/bk/${me.id}/`;
+  if (p === '/api/backup' && M === 'GET') {
+    const items = []; let cursor;
+    do {
+      const r = await bkStore.list({ prefix: bkPre, limit: 1000, cursor });
+      if (env.MEDIA) { for (const o of r.objects) items.push({ name: o.key.slice(bkPre.length), size: o.size, t: +(o.customMetadata && o.customMetadata.t || 0) }); cursor = r.truncated ? r.cursor : null; }
+      else { for (const k of r.keys) items.push({ name: k.name.slice(bkPre.length), size: (k.metadata && k.metadata.n) || 0, t: (k.metadata && k.metadata.t) || 0 }); cursor = r.list_complete ? null : r.cursor; }
+    } while (cursor);
+    return json({ items });
+  }
+  if ((m = p.match(/^\/api\/backup\/([\w.-]{1,120})$/))) {
+    const key = bkPre + m[1];
+    if (M === 'PUT') {
+      const buf = await req.arrayBuffer();
+      if (!buf.byteLength) return json({ error: 'vide' }, 400);
+      if (buf.byteLength > (env.MEDIA ? 80e6 : 25e6)) return json({ error: 'trop gros' }, 413);
+      if (env.MEDIA) await env.MEDIA.put(key, buf, { httpMetadata: { contentType: 'application/octet-stream' }, customMetadata: { t: String(now()) } });
+      else await env.KV.put(key, buf, { metadata: { type: 'application/octet-stream', n: buf.byteLength, t: now() } });
+      return json({ ok: true });
+    }
+    if (M === 'GET') return sendMedia(env, key, req);
+    if (M === 'DELETE') { await bkStore.delete(key); return json({ ok: true }); }
   }
 
   // Trésors de la famille, tous rangés au même endroit :

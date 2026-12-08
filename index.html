@@ -295,7 +295,7 @@ const svg=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------- Données ---------- */
 const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a','#fdeee8'],['vanille','Vanille','#7a5200','#fbf3df'],['lavande','Lavande','#5a3ea6','#efeafb'],['foret','Forêt','#2d6a29','#e8f1e4'],['nuit','Nuit','#5cc8c0','#0f1716'],['contraste','Contraste fort','#ffe600','#000']];
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
-const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Créole et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
+const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Langues et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
 const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,mots:true,quatremains:true,quiz:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
 let S=structuredClone(DEFAULTS), bgURL='';
 
@@ -336,7 +336,7 @@ function loadImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectUR
 function fit(im,max){const s=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));const c=document.createElement('canvas');c.width=Math.round((im.naturalWidth||im.width)*s);c.height=Math.round((im.naturalHeight||im.height)*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
 const toBlob=(c,q=.85)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
 const toData=(c,q=.8)=>c.toDataURL('image/jpeg',q);
-const today=()=>{const d=new Date();return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
+const today=()=>{const d=new Date();return d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})};
 
 const GEM=/Android/i.test(navigator.userAgent)?'intent:#Intent;action=android.intent.action.VOICE_COMMAND;S.browser_fallback_url='+encodeURIComponent('https://gemini.google.com/app')+';end':'https://gemini.google.com/app';
 /* ---------- Navigation ---------- */
@@ -373,7 +373,7 @@ VIEWS.accueil=async()=>{
  ${famCard()}${feteBanner()}<div id="hx"></div>
  <div class="tiles">${tiles}</div>
  ${faces?`<div class="label">Appeler en un appui</div><div class="faces panel glass">${faces}</div>`:''}`;
- const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
+ const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
  tick();render.tick=setInterval(tick,15000);
  document.getElementById('gear').onclick=lock;
  const h=document.getElementById('help');if(h)h.onclick=helpSheet;
@@ -521,7 +521,7 @@ async function makeVideo(pick){
   const z=1+.08*k,s=Math.min((W-40)/iw,(H-200)/ih)*z,dx=(i%2?-1:1)*20*k;
   x.drawImage(im,(W-iw*s)/2+dx,(H-ih*s)/2-30,iw*s,ih*s);
   x.fillStyle='#fff';x.textAlign='center';x.font='700 38px "Atkinson Hyperlegible",sans-serif';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=12;
-  x.fillText(new Date(b.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}),W/2,H-70);x.shadowBlur=0};
+  x.fillText(new Date(b.date).toLocaleDateString(LOC(),{day:'numeric',month:'long'}),W/2,H-70);x.shadowBlur=0};
  const frame=t=>{
   if(t<INTRO){card(mom.title,`${bmps.length} souvenirs${S.name?' · '+S.name:''}`);if(t>INTRO-FADE){x.globalAlpha=(t-(INTRO-FADE))/FADE;photo(bmps[0],0,0);x.globalAlpha=1}return}
   const u=t-INTRO,i=Math.floor(u/PER);
@@ -566,7 +566,7 @@ VIEWS.idees=async()=>{
  const cnt=id=>notes.filter(n=>n.nb===id).length;
  app.innerHTML=bar('Mes idées')+`${actionBtns()}
  <div class="label">Mes carnets</div>
- <div class="stackv">${nbs.map(n=>`<button class="doc" data-go="carnet" data-p="${n.id}"><span class="dot" style="width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:${n.color};color:#fff;flex:none">${svg('book','width="30" height="30"')}</span><span><b>${esc(n.name)}</b><small>${cnt(n.id)} élément${cnt(n.id)>1?'s':''} · ${new Date(n.date).toLocaleDateString('fr-FR')}</small></span></button>`).join('')||`<div class="panel empty"><b>Pas encore de carnet</b>Touchez « Parler », « Dessiner »… Au moment de garder, vous donnerez un nom et ça fera un carnet.</div>`}
+ <div class="stackv">${nbs.map(n=>`<button class="doc" data-go="carnet" data-p="${n.id}"><span class="dot" style="width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:${n.color};color:#fff;flex:none">${svg('book','width="30" height="30"')}</span><span><b>${esc(n.name)}</b><small>${cnt(n.id)} élément${cnt(n.id)>1?'s':''} · ${new Date(n.date).toLocaleDateString(LOC())}</small></span></button>`).join('')||`<div class="panel empty"><b>Pas encore de carnet</b>Touchez « Parler », « Dessiner »… Au moment de garder, vous donnerez un nom et ça fera un carnet.</div>`}
  <button class="btn ghost" id="newnb">${svg('plus')}Nouveau carnet</button></div>`;
  bindActions(null);
  document.getElementById('newnb').onclick=()=>nbNameSheet(null,async n=>{go('carnet',n.id)});
@@ -574,7 +574,7 @@ VIEWS.idees=async()=>{
 VIEWS.carnet=async()=>{
  freeURLs();const nb=(await all('carnets')).find(n=>n.id===param);if(!nb){go('idees');return}
  const notes=(await all('notes')).filter(n=>n.nb===nb.id).sort((a,b)=>a.date-b.date);
- const card=n=>{const d=new Date(n.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+new Date(n.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ const card=n=>{const d=new Date(n.date).toLocaleDateString(LOC(),{day:'numeric',month:'long'})+' à '+new Date(n.date).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
   let body='';
   if(n.type==='texte')body=`<p style="margin:0;white-space:pre-wrap;font-size:1.05rem">${esc(n.text)}</p>`;
   if(n.type==='dessin'||n.type==='photo')body=`<img src="${objURL(n.blob)}" alt="${n.type==='dessin'?'Dessin':'Photo'}" style="width:100%;border-radius:12px;background:#fff;display:block">`;
@@ -640,7 +640,7 @@ function textSheet(init,listen,done){
   const tx=el.querySelector('#tx'),ml=el.querySelector('#ml'),mb=el.querySelector('#mic');
   const stop=()=>{on=false;try{rec&&rec.stop()}catch(e){}ml.textContent='Parler encore';mb.classList.remove('danger')};
   const startRec=()=>{if(!SR){toast('Utilisez le micro du clavier pour dicter');tx.focus();return}
-   rec=new SR();rec.lang='fr-FR';rec.continuous=true;rec.interimResults=true;base=tx.value?tx.value.replace(/\s*$/,' '):'';
+   rec=new SR();rec.lang=VLANG();rec.continuous=true;rec.interimResults=true;base=tx.value?tx.value.replace(/\s*$/,' '):'';
    rec.onresult=e=>{let fin='',tmp='';for(let i=0;i<e.results.length;i++){const r=e.results[i];(r.isFinal?(fin+=r[0].transcript):(tmp+=r[0].transcript))}const t=(fin+tmp).trim();tx.value=base+(t?t.charAt(0).toUpperCase()+t.slice(1):'')};
    rec.onerror=e=>{if(e.error==='not-allowed')toast('Autorisez le micro pour dicter');stop()};rec.onend=()=>{if(on)stop()};
    try{rec.start();on=true;ml.textContent='J\'écoute… toucher pour arrêter';mb.classList.add('danger')}catch(e){toast('La dictée ne marche pas ici')}};
@@ -706,7 +706,7 @@ function voiceAsk(title,hint,ph,done){
   const stop=()=>{on=false;try{rec&&rec.stop()}catch(e){}vl.textContent='Parler';vm.classList.remove('danger')};
   const fin=()=>{stop();const t=inp.value.trim();if(!t){toast('Dites ou tapez quelque chose');return}close();done(t)};
   const start=()=>{if(!SR){toast('Utilisez le micro du clavier');inp.focus();return}
-   rec=new SR();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=false;
+   rec=new SR();rec.lang=VLANG();rec.interimResults=true;rec.continuous=false;
    rec.onresult=e=>{let t='',final=false;for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)final=true}inp.value=t.trim();if(final&&t.trim())setTimeout(fin,600)};
    rec.onerror=e=>{if(e.error==='not-allowed')toast('Autorisez le micro');stop()};rec.onend=()=>{if(on)stop()};
    try{rec.start();on=true;vl.textContent='J\'écoute…';vm.classList.add('danger')}catch(e){toast('La voix ne marche pas ici')}};
@@ -756,7 +756,7 @@ async function penseBete(create){let nb=(await all('carnets')).find(b=>norm(b.na
 VIEWS.pensebete=async()=>{
  freeURLs();const nb=await penseBete(false);const notes=nb?(await all('notes')).filter(n=>n.nb===nb.id).sort((a,b)=>b.date-a.date):[];
  app.innerHTML=bar('Pense-bête')+`<button class="btn" id="keep" style="min-height:96px;font-size:1.25rem;margin-bottom:12px">${svg('mic')}Retenir quelque chose</button>
- <div class="stackv">${notes.map(n=>`<div class="panel glass" style="padding:16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><p style="margin:0;font-size:1.15rem;white-space:pre-wrap">${n.type==='texte'?esc(n.text):n.type==='voix'?`<audio controls src="${objURL(n.blob)}"></audio>`:`<img src="${objURL(n.blob)}" alt="" style="max-width:100%;border-radius:10px">`}</p><button class="mini" data-del="${n.id}" aria-label="Effacer">${svg('trash','width="22" height="22"')}</button></div><small style="color:var(--muted)">${new Date(n.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</small></div>`).join('')||`<div class="panel empty"><b>Rien à retenir pour l'instant</b>Touchez le gros bouton et dites par exemple « mes lunettes de rechange sont dans le tiroir de la cuisine ».</div>`}</div>`;
+ <div class="stackv">${notes.map(n=>`<div class="panel glass" style="padding:16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><p style="margin:0;font-size:1.15rem;white-space:pre-wrap">${n.type==='texte'?esc(n.text):n.type==='voix'?`<audio controls src="${objURL(n.blob)}"></audio>`:`<img src="${objURL(n.blob)}" alt="" style="max-width:100%;border-radius:10px">`}</p><button class="mini" data-del="${n.id}" aria-label="Effacer">${svg('trash','width="22" height="22"')}</button></div><small style="color:var(--muted)">${new Date(n.date).toLocaleDateString(LOC(),{day:'numeric',month:'long'})}</small></div>`).join('')||`<div class="panel empty"><b>Rien à retenir pour l'instant</b>Touchez le gros bouton et dites par exemple « mes lunettes de rechange sont dans le tiroir de la cuisine ».</div>`}</div>`;
  document.getElementById('keep').onclick=()=>voiceAsk('Qu\'est-ce qu\'il faut retenir ?','Dites-le simplement.','Mes lunettes sont…',async t=>{const b=await penseBete(true);await put('notes',{id:uid(),nb:b.id,type:'texte',text:t,date:Date.now()});toast('Noté');render()});
  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(await ask('Effacer ?','Cette note sera effacée.','Oui, effacer',true)){await del('notes',b.dataset.del);render()}});
 };
@@ -846,7 +846,7 @@ function scanEdit(){
 }
 function fileSheet(){
  let folder='divers';
- const d=new Date();const def='Document du '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+ const d=new Date();const def='Document du '+d.toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'});
  modal(`<h2>Où ranger ce papier ?</h2><div class="folders">${FOLDERS.map(f=>`<button class="folder${f[0]===folder?' sel':''}" data-f="${f[0]}"><span class="dot" style="background:${f[4]}">${svg(f[3])}</span><b>${f[1]}</b></button>`).join('')}</div>
  <label class="field">Son nom<input id="dn" value="${esc(def)}" autocomplete="off"></label><button class="btn" id="sv">${svg('folder')}Ranger</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{folder=b.dataset.f;el.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('sel',x===b))});
@@ -887,12 +887,12 @@ VIEWS.papiers=async()=>{
 VIEWS.dossier=async()=>{
  const f=FOLDERS.find(x=>x[0]===param)||FOLDERS[5];
  const docs=(await all('docs')).filter(d=>d.folder===f[0]).sort((a,b)=>b.date-a.date);
- app.innerHTML=bar(f[1],'papiers')+`<div class="stackv">${docs.map(d=>`<button class="doc" data-id="${d.id}"><span class="pv" style="background-image:url('${d.thumb}')"></span><span><b>${esc(d.name)}</b><small>${new Date(d.date).toLocaleDateString('fr-FR')} · ${d.pages.length} page${d.pages.length>1?'s':''}</small></span></button>`).join('')||`<div class="panel empty"><b>Ce dossier est vide</b>Les papiers scannés et rangés ici apparaîtront dans cette liste.</div>`}</div>`;
+ app.innerHTML=bar(f[1],'papiers')+`<div class="stackv">${docs.map(d=>`<button class="doc" data-id="${d.id}"><span class="pv" style="background-image:url('${d.thumb}')"></span><span><b>${esc(d.name)}</b><small>${new Date(d.date).toLocaleDateString(LOC())} · ${d.pages.length} page${d.pages.length>1?'s':''}</small></span></button>`).join('')||`<div class="panel empty"><b>Ce dossier est vide</b>Les papiers scannés et rangés ici apparaîtront dans cette liste.</div>`}</div>`;
  app.querySelectorAll('.doc').forEach(b=>b.onclick=()=>{const d=docs.find(x=>x.id===b.dataset.id);docSheet(d)});
 };
 function docSheet(d){
  const urls=d.pages.map(p=>URL.createObjectURL(p.blob));
- const m=modal(`<h2>${esc(d.name)}</h2><p>${new Date(d.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})} · ${FOLDERS.find(f=>f[0]===d.folder)[1]}</p>
+ const m=modal(`<h2>${esc(d.name)}</h2><p>${new Date(d.date).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})} · ${FOLDERS.find(f=>f[0]===d.folder)[1]}</p>
  <div class="pages">${urls.map((u,i)=>`<div class="page"><img src="${u}" alt="Page ${i+1}" style="height:240px"><span>${i+1}</span></div>`).join('')}</div>
  <button class="btn" id="sh">${svg('share')}Envoyer ou enregistrer (PDF)</button>
  <label class="field">Changer de dossier<select id="mv">${FOLDERS.map(f=>`<option value="${f[0]}"${f[0]===d.folder?' selected':''}>${f[1]}</option>`).join('')}</select></label>
@@ -940,7 +940,7 @@ VIEWS.reglages=async()=>{
  app.innerHTML=`${first?`<div class="welcome"><h2>Bienvenue dans Cap Proches</h2><p>Réglez l'écran pour votre parent : son prénom, ses couleurs et ses proches. Vous pourrez tout changer plus tard avec le code (au départ : 1234).</p></div>`:bar('Réglages')}
  <div class="sec panel"><h2>Taille de l'écran</h2><p class="hint">Touchez pour essayer. Sobre pour ceux qui voient bien, plus grand pour ceux qui voient moins bien.</p><div class="sizes">${[['compact','Compact',14],['normal','Normal',17],['grand','Grand',20],['tres','Très grand',23],['enorme','Énorme',27]].map(z=>`<button data-sz="${z[0]}" aria-pressed="${S.size===z[0]}"><b style="font-size:${z[2]}px">Aa</b><small>${z[1]}</small></button>`).join('')}</div></div>
  <div class="sec panel"><h2>Pour qui ?</h2><p class="hint">Affiché en haut : « Bonjour Maman ».</p><label class="field">Prénom ou surnom<input id="nm" value="${esc(S.name)}" placeholder="Maman" autocomplete="off"></label>
-  ${first?'':`<h2 style="margin-top:14px">Notre famille</h2><p class="hint">Le nom et l'emblème de la famille, en haut de l'accueil.</p><button class="btn ghost" id="emb">${svg('arbre')}Nom et emblème de la famille</button>`}</div>
+  ${first?'':`<h2 style="margin-top:14px">Notre famille</h2><p class="hint">Le nom et l'emblème de la famille, en haut de l'accueil.</p><button class="btn ghost" id="emb">${svg('arbre')}Nom et emblème de la famille</button>`}<button class="btn ghost" id="rgn">${svg('monde')}Pays et langues : ${esc(REG().n)}</button></div>
  <div class="sec panel"><h2>Couleurs</h2><p class="hint">Touchez un thème pour l'essayer.</p><div class="swatches">${SKINS.map(s=>`<button class="sw" data-sk="${s[0]}" aria-pressed="${S.skin===s[0]}"><i style="background:linear-gradient(135deg,${s[3]} 50%,${s[2]} 50%)"></i>${s[1]}</button>`).join('')}</div></div>
  <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(${bgURL?3:2},minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button>${bgURL?`<button data-bg="photo" aria-pressed="${S.bg==='photo'}" style="background:center/cover url('${bgURL}');color:#fff;text-shadow:0 1px 3px #000">Ma photo</button>`:''}<button data-bg="new">${bgURL?'Autre photo':'Choisir une photo'}</button></div>
  <h2 style="margin-top:16px">Style des boutons</h2><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-look="cadres" aria-pressed="${(S.look||'cadres')==='cadres'}">Cadres</button><button data-look="icones" aria-pressed="${S.look==='icones'}">Icônes, comme un téléphone</button></div>
@@ -970,6 +970,7 @@ VIEWS.reglages=async()=>{
  function stay(){const y=scrollY;render().then(()=>scrollTo(0,y))}
  const opr=q('op');if(opr)opr.oninput=()=>{S.op=+opr.value;apply()},opr&&(opr.onchange=()=>save());
  q('shop').onclick=()=>{keep();save().then(()=>go('boutique'))};
+ q('rgn').onclick=()=>{keep();save().then(()=>regionSheet(render))};
  const emb=q('emb');if(emb)emb.onclick=()=>{keep();save().then(()=>tileEditor('_emblem',stay))};
  app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{keep();contactSheet(+b.dataset.ed)});
  app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{keep();const i=+b.dataset.up;[S.contacts[i-1],S.contacts[i]]=[S.contacts[i],S.contacts[i-1]];save().then(render)});
@@ -1097,9 +1098,9 @@ function tileEditor(id,done){
 }
 
 /* ---------- Fêtes et dates sacrées, selon les croyances de la famille ---------- */
-const TRADS=[['famille','Fêtes de famille'],['republique','France et Réunion'],['chretien','Chrétiennes'],['tamoul','Tamoules et hindoues'],['chinois','Chinoises'],['musulman','Musulmanes'],['juif','Juives']];
+const TRADS=[['famille','Fêtes de famille'],['republique','France'],['chretien','Chrétiennes'],['tamoul','Hindoues et tamoules'],['chinois','Chinoises'],['musulman','Musulmanes'],['juif','Juives']];
 const FIX={
- republique:[['01-01',"Jour de l'an",'Une nouvelle année commence : on se souhaite le meilleur.'],['05-01','Fête du Travail','On offre du muguet, il porte bonheur.'],['05-08','Victoire de 1945','On se souvient de la paix revenue.'],['07-14','Fête nationale','Le 14 juillet, bals et feux d\'artifice.'],['11-11','Armistice de 1918','On honore ceux de la Grande Guerre.'],['12-20','Fèt Kaf, 20 désanm','À La Réunion, on fête l\'abolition de l\'esclavage, en 1848.']],
+ republique:[['01-01',"Jour de l'an",'Une nouvelle année commence : on se souhaite le meilleur.'],['05-01','Fête du Travail','On offre du muguet, il porte bonheur.'],['05-08','Victoire de 1945','On se souvient de la paix revenue.'],['07-14','Fête nationale','Le 14 juillet, bals et feux d\'artifice.'],['11-11','Armistice de 1918','On honore ceux de la Grande Guerre.']],
  chretien:[['01-06','Épiphanie','On partage la galette et on tire les rois.'],['08-15','Assomption','On fête Marie.'],['11-01','Toussaint','On fleurit les tombes et on pense à nos défunts.'],['11-02','Jour des défunts','Une prière pour ceux qui sont partis.'],['12-24','Veillée de Noël','La famille se réunit le soir.'],['12-25','Noël','La naissance de Jésus, la famille réunie.']],
  tamoul:[['01-14','Pongal','Fête des récoltes : on fait déborder le riz au lait, signe d\'abondance.'],['04-14','Nouvel an tamoul','Puthandu, la nouvelle année tamoule.']],
  chinois:[['04-04','Qingming','On nettoie les tombes des ancêtres et on leur rend hommage.']],
@@ -1108,12 +1109,110 @@ const DIPAVALI={2025:'10-20',2026:'11-08',2027:'10-29',2028:'10-17',2029:'11-05'
 const LUNAR={chinois:[['chinese','1','1','Nouvel An chinois','Fête du printemps : on se souhaite bonheur et prospérité, pétards et enveloppes rouges.'],['chinese','1','15','Fête des lanternes','On allume les lanternes, fin du Nouvel An.'],['chinese','8','15','Fête de la lune','On partage les gâteaux de lune en famille.']],
  musulman:[['islamic-umalqura','1','1','Nouvel an hégirien','Début de la nouvelle année musulmane.'],['islamic-umalqura','3','12','Mawlid','On célèbre la naissance du Prophète.'],['islamic-umalqura','9','1','Début du Ramadan','Un mois de jeûne, de partage et de prière.'],['islamic-umalqura','10','1','Aïd el-Fitr','La fin du Ramadan, on fête en famille.'],['islamic-umalqura','12','10','Aïd el-Kébir','La fête du sacrifice, on partage avec les proches.']],
  juif:[['hebrew','Tishri','1','Roch Hachana','Le Nouvel An juif : pomme trempée dans le miel.'],['hebrew','Tishri','10','Yom Kippour','Le jour du Grand Pardon.'],['hebrew','Kislev','25','Hanoucca','La fête des lumières, huit bougies.'],['hebrew','Nisan','15','Pessah','La Pâque juive, la sortie d\'Égypte.']]};
+
+/* ---------- Une appli pour toutes les familles : pays, langues, traditions ----------
+   Chaque famille choisit son pays ou sa région : fêtes, plats, exemples et voix suivent. */
+const REGIONS={
+ fr:{n:'France métropolitaine',tz:'Europe/Paris',voice:'fr-FR',ui:'fr',nat:['republique'],old:'patois, breton, occitan, alsacien…',
+  plats:['Blanquette de veau','Pot-au-feu','Bœuf bourguignon','Hachis parmentier','Gratin dauphinois','Quiche lorraine','Crêpes','Tarte aux pommes','Clafoutis','Riz au lait','Soupe de légumes','Gâteau au yaourt'],
+  ex:{lieu:'Lyon, Brest, Marseille, Alger…',mot:'Chocolatine, Pochon, Gavé…',sens:'Pain au chocolat / Sac / Beaucoup',motEx:'Il fait gavé beau !',conte:'Le loup et les sept chevreaux',souv:'La ferme de mes grands-parents',semaine:'Le marché du dimanche avec Lucas',kids:'Lucas, Léa'}},
+ re:{n:'La Réunion',tz:'Indian/Reunion',voice:'fr-FR',ui:'fr',nat:['republique','reunion'],old:'créole réunionnais',trads:['tamoul','chinois'],
+  plats:['Rougail saucisses','Cari poulet','Bonbons piment','Samoussas','Bouchons','Gâteau patate','Macatia','Achards de légumes','Riz chauffé','Gâteau marbré','Crêpes','Confiture de goyavier'],
+  ex:{lieu:'Saint-Pierre, Cilaos, Paris, Madagascar…',mot:'Lé la, Kosa ou di ?, Marmay…',sens:'Je suis là / Qu\'est-ce que tu dis ? / Les enfants',motEx:'Marmay, vien manzé !',conte:'Ti Jean et le grand diable',souv:'La maison de Saint-Gilles',semaine:'Le marché de Saint-Paul avec Lucas',kids:'Lucas, Léa'}},
+ an:{n:'Antilles et Guyane',tz:'America/Martinique',voice:'fr-FR',ui:'fr',nat:['republique','antilles'],old:'créole',
+  plats:['Colombo de poulet','Accras de morue','Boudin créole','Court-bouillon de poisson','Dombrés','Chiquetaille de morue','Blaff','Gâteau patate','Sorbet coco','Blanc-manger coco','Pâté en pot','Jus de groseille pays'],
+  ex:{lieu:'Fort-de-France, Pointe-à-Pitre, Cayenne, Paris…',mot:'Sa ou fè ?, An ka vini…',sens:'Comment ça va ? / J\'arrive',motEx:'Sa ou fè, ti moun ?',conte:'Compère Lapin et Compère Zamba',souv:'La case de mon grand-père',semaine:'La plage le dimanche avec Lucas',kids:'Lucas, Léa'}},
+ mu:{n:'Maurice et Madagascar',tz:'Indian/Mauritius',voice:'fr-FR',ui:'fr',nat:['ocean'],old:'créole mauricien, malgache',trads:['tamoul','chinois','musulman'],
+  plats:['Rougaille','Mine frit','Dholl puri','Gâteaux piments','Romazava','Ravitoto','Mofo gasy','Vindaye de poisson','Briani','Achards','Napolitaines','Koba'],
+  ex:{lieu:'Port-Louis, Antananarivo, Curepipe, Paris…',mot:'Ki manyer ?, Misaotra…',sens:'Comment ça va ? / Merci',motEx:'Ki manyer, mo zanfan ?',conte:'Les contes de Ti Zan',souv:'La maison de Rose-Hill',semaine:'Le marché de Port-Louis avec Lucas',kids:'Lucas, Léa'}},
+ be:{n:'Belgique',tz:'Europe/Brussels',voice:'fr-BE',ui:'fr',nat:['belgique'],old:'wallon, flamand, bruxellois…',
+  plats:['Carbonnade flamande','Moules-frites','Waterzooi','Chicons au gratin','Stoemp','Boulets liégeois','Gaufres','Speculoos','Tarte au riz','Cramique','Croquettes de crevettes','Vol-au-vent'],
+  ex:{lieu:'Liège, Bruxelles, Namur, Ostende…',mot:'Une fois, Septante, Dikkenek…',sens:'Donc / Soixante-dix / Prétentieux',motEx:'Viens une fois ici !',conte:'Les géants de la ducasse',souv:'La maison de Liège',semaine:'La brocante du dimanche avec Lucas',kids:'Lucas, Léa'}},
+ ch:{n:'Suisse',tz:'Europe/Zurich',voice:'fr-CH',ui:'fr',nat:['suisse'],old:'patois, suisse allemand, romanche…',
+  plats:['Fondue','Raclette','Rösti','Papet vaudois','Émincé zurichois','Tarte au vin cuit','Croûte au fromage','Birchermüesli','Meringues double crème','Malakoffs','Saucisse aux choux','Biscômes'],
+  ex:{lieu:'Lausanne, Genève, Fribourg, Zermatt…',mot:'Septante, Huitante, Natel…',sens:'Soixante-dix / Quatre-vingts / Téléphone portable',motEx:'On se voit à septante ans !',conte:'Guillaume Tell',souv:'Le chalet de mes grands-parents',semaine:'La balade au lac avec Lucas',kids:'Lucas, Léa'}},
+ qc:{n:'Québec et Canada',tz:'America/Toronto',voice:'fr-CA',ui:'fr',nat:['quebec'],old:'joual, langues autochtones…',
+  plats:['Pâté chinois','Tourtière','Soupe aux pois','Pouding chômeur','Tarte au sucre','Fèves au lard','Ragoût de boulettes','Cretons','Grands-pères au sirop d\'érable','Galettes à la mélasse','Sucre à la crème','Crêpes au sirop'],
+  ex:{lieu:'Montréal, Québec, Gaspé, Paris…',mot:'Pantoute, Char, Tuque…',sens:'Pas du tout / Voiture / Bonnet',motEx:'Mets ta tuque, il fait frette !',conte:'La chasse-galerie',souv:'La cabane à sucre de mon père',semaine:'La patinoire avec Lucas',kids:'Lucas, Léa'}},
+ ma:{n:'Maghreb',tz:'Africa/Casablanca',voice:'fr-FR',ui:'fr',nat:[],old:'arabe dialectal, tamazight…',trads:['musulman'],
+  plats:['Couscous','Tajine','Harira','Chorba','Msemen','Pastilla','Cornes de gazelle','Makrout','Baghrir','Loubia','Chakchouka','Zlabia'],
+  ex:{lieu:'Casablanca, Oran, Tunis, Marseille…',mot:'Inchallah, Saha, Bsahtek…',sens:'Si Dieu le veut / Santé / Bon appétit',motEx:'Bsahtek, mon fils !',conte:'Les contes de Djeha',souv:'La maison de la médina',semaine:'Le hammam avec Yasmine',kids:'Yanis, Inès'}},
+ af:{n:'Afrique de l\'Ouest et centrale',tz:'Africa/Dakar',voice:'fr-FR',ui:'fr',nat:[],old:'wolof, bambara, lingala, dioula…',
+  plats:['Thiéboudienne','Yassa poulet','Mafé','Attiéké poisson','Alloco','Poulet DG','Ndolé','Foutou','Jus de bissap','Beignets','Riz gras','Sauce graine'],
+  ex:{lieu:'Dakar, Abidjan, Bamako, Douala, Paris…',mot:'Nanga def ?, Djarama…',sens:'Comment ça va ? / Merci',motEx:'Nanga def, sama doom ?',conte:'Leuk le lièvre',souv:'La concession de mon grand-père',semaine:'Le marché avec Aminata',kids:'Moussa, Aminata'}},
+ pt:{n:'Portugal',tz:'Europe/Lisbon',voice:'pt-PT',ui:'pt',nat:['portugal'],old:'mirandês, dialetos…',
+  plats:['Bacalhau à Brás','Caldo verde','Cozido à portuguesa','Arroz de pato','Francesinha','Pastéis de nata','Arroz doce','Bolinhos de bacalhau','Sopa de pedra','Pão de ló','Leite creme','Feijoada à transmontana'],
+  ex:{lieu:'Lisboa, Porto, Braga, Paris…',mot:'Saudade, Fixe, Bué…',sens:'Nostalgie / Génial / Beaucoup',motEx:'Isto é bué fixe!',conte:'A Carochinha',souv:'A casa da aldeia',semaine:'O almoço de domingo com a Maria',kids:'João, Maria'}},
+ br:{n:'Brésil',tz:'America/Sao_Paulo',voice:'pt-BR',ui:'pt',nat:['bresil'],old:'tupi, dialetos…',
+  plats:['Feijoada','Pão de queijo','Moqueca','Coxinha','Brigadeiro','Escondidinho','Farofa','Bolo de fubá','Quindim','Pamonha','Arroz carreteiro','Canjica'],
+  ex:{lieu:'São Paulo, Salvador, Recife, Lisboa…',mot:'Cafuné, Saudade, Oxente…',sens:'Caresse dans les cheveux / Nostalgie / Oh là là',motEx:'Oxente, menino!',conte:'O Saci-Pererê',souv:'A fazenda do meu avô',semaine:'A feira de domingo com a Ana',kids:'Pedro, Ana'}},
+ es:{n:'Espagne',tz:'Europe/Madrid',voice:'es-ES',ui:'es',nat:['espagne'],old:'catalán, gallego, euskera, andaluz…',
+  plats:['Paella','Tortilla de patatas','Gazpacho','Croquetas','Cocido','Fabada','Churros con chocolate','Arroz con leche','Torrijas','Lentejas','Salmorejo','Flan'],
+  ex:{lieu:'Madrid, Sevilla, Barcelona, París…',mot:'Guay, Majo, Ojú…',sens:'Génial / Gentil / Oh là là',motEx:'¡Qué majo es tu niño!',conte:'Ratoncito Pérez',souv:'La casa del pueblo',semaine:'El paseo del domingo con Lucía',kids:'Pablo, Lucía'}},
+ la:{n:'Amérique latine',tz:'America/Mexico_City',voice:'es-MX',ui:'es',nat:['latam'],old:'náhuatl, quechua, guaraní…',
+  plats:['Tamales','Empanadas','Arepas','Mole','Pozole','Ceviche','Arroz con pollo','Tortillas','Frijoles','Dulce de leche','Alfajores','Arroz con leche'],
+  ex:{lieu:'Ciudad de México, Bogotá, Lima, Buenos Aires…',mot:'Chévere, Ahorita, Che…',sens:'Génial / Tout de suite (ou jamais) / Hé',motEx:'¡Qué chévere, mijo!',conte:'La Llorona',souv:'La casa de mi abuela',semaine:'El mercado con Sofía',kids:'Mateo, Sofía'}},
+ gb:{n:'Royaume-Uni et Irlande',tz:'Europe/London',voice:'en-GB',ui:'en',nat:['uk'],old:'Scots, Welsh, Irish, Cockney…',
+  plats:['Shepherd\'s pie','Sunday roast','Fish pie','Scones','Apple crumble','Victoria sponge','Irish stew','Bread and butter pudding','Shortbread','Toad in the hole','Cornish pasties','Soda bread'],
+  ex:{lieu:'London, Dublin, Leeds, Glasgow…',mot:'Cuppa, Wee, Grand…',sens:'Une tasse de thé / Petit / Très bien',motEx:'Fancy a cuppa, love?',conte:'Jack and the Beanstalk',souv:'Our house in Leeds',semaine:'Sunday lunch with Oliver',kids:'Oliver, Amelia'}},
+ us:{n:'États-Unis',tz:'America/New_York',voice:'en-US',ui:'en',nat:['usa'],old:'Spanish, Southern English, Gullah…',
+  plats:['Apple pie','Mac and cheese','Pancakes','Cornbread','Chili','Meatloaf','Fried chicken','Banana bread','Pumpkin pie','Chocolate chip cookies','Pot roast','Biscuits and gravy'],
+  ex:{lieu:'Boston, Chicago, New Orleans, Paris…',mot:'Y\'all, Bless your heart…',sens:'Vous tous / Le pauvre',motEx:'Y\'all come back now!',conte:'Johnny Appleseed',souv:'Grandpa\'s farm in Ohio',semaine:'Sunday game with Jack',kids:'Jack, Emma'}},
+ in:{n:'Inde',tz:'Asia/Kolkata',voice:'en-IN',ui:'en',nat:['inde'],old:'hindi, tamil, bengali, marathi…',trads:['tamoul','musulman'],
+  plats:['Dal','Biryani','Chapati','Samosa','Kheer','Paneer butter masala','Idli sambar','Dosa','Aloo paratha','Gulab jamun','Chole','Upma'],
+  ex:{lieu:'Chennai, Mumbai, Delhi, Pondichéry…',mot:'Accha, Jugaad, Arre…',sens:'D\'accord / Débrouille / Hé',motEx:'Arre, beta, come and eat!',conte:'Panchatantra',souv:'Our house in Madurai',semaine:'The temple visit with Ananya',kids:'Arjun, Ananya'}},
+ xx:{n:'Autre pays',tz:'',voice:'',ui:'fr',nat:[],old:'la langue de nos anciens',
+  plats:['Soupe de légumes','Poulet rôti','Ragoût','Omelette','Pain maison','Confiture','Gâteau au chocolat','Crêpes','Riz au lait','Tarte aux fruits','Biscuits','Salade de fruits'],
+  ex:{lieu:'La ville où vous êtes né, un voyage…',mot:'Un mot de chez nous…',sens:'Ce que ça veut dire',motEx:'Une phrase de tous les jours',conte:'Le conte que racontait Mamie',souv:'La maison de mon enfance',semaine:'Le repas du dimanche avec Lucas',kids:'Lucas, Léa'}}};
+// fêtes nationales et régionales, en plus des traditions religieuses
+const NATFIX={
+ reunion:['La Réunion',[['12-20','Fèt Kaf, 20 désanm','On fête l\'abolition de l\'esclavage, en 1848.']]],
+ antilles:['Antilles et Guyane',[['05-22','Abolition de l\'esclavage (Martinique)','On célèbre la liberté conquise en 1848.'],['05-27','Abolition de l\'esclavage (Guadeloupe)','On célèbre la liberté conquise en 1848.'],['06-10','Abolition de l\'esclavage (Guyane)','On célèbre la liberté conquise en 1848.'],['07-21','Fête de Victor Schœlcher','On se souvient de celui qui a fait abolir l\'esclavage.']]],
+ ocean:['Maurice et Madagascar',[['02-01','Abolition de l\'esclavage (Maurice)','On se souvient de 1835.'],['03-12','Fête de l\'indépendance (Maurice)','Drapeaux et fête nationale.'],['03-29','Commémoration de 1947 (Madagascar)','On honore les martyrs de l\'insurrection.'],['06-26','Fête de l\'indépendance (Madagascar)','Défilés, lampions et feux d\'artifice.']]],
+ belgique:['Belgique',[['07-21','Fête nationale belge','Défilé et feux d\'artifice.'],['11-11','Armistice','On honore ceux de la Grande Guerre.']]],
+ suisse:['Suisse',[['08-01','Fête nationale suisse','Feux sur les montagnes et lampions.']]],
+ quebec:['Québec et Canada',[['06-24','Fête nationale du Québec','La Saint-Jean, feux de joie et chansons.'],['07-01','Fête du Canada','Feux d\'artifice et drapeau à la feuille d\'érable.']]],
+ portugal:['Portugal',[['04-25','Dia da Liberdade','La révolution des Œillets, 1974.'],['06-10','Dia de Portugal','La fête du Portugal et de Camões.'],['06-13','Santo António','Sardines grillées et basilic à Lisbonne.'],['12-01','Restauração da Independência','On fête l\'indépendance retrouvée en 1640.']]],
+ bresil:['Brésil',[['04-21','Tiradentes','On honore le héros de l\'indépendance.'],['06-24','Festa Junina (São João)','Feux de joie, danses et maïs.'],['09-07','Fête de l\'indépendance','Défilés dans tout le pays.'],['11-20','Jour de la conscience noire','On honore Zumbi et la mémoire afro-brésilienne.']]],
+ espagne:['Espagne',[['10-12','Fête nationale espagnole','La Fiesta Nacional.'],['12-06','Jour de la Constitution','On fête la Constitution de 1978.']]],
+ latam:['Amérique latine',[['09-16','Indépendance du Mexique','El Grito, drapeaux et fête.'],['11-02','Día de Muertos','On fleurit les autels pour accueillir nos défunts.'],['12-12','Vierge de Guadalupe','Pèlerinage et chants.']]],
+ uk:['Royaume-Uni et Irlande',[['03-17','Saint Patrick','La fête de l\'Irlande, tout en vert.'],['11-05','Guy Fawkes Night','Feux de joie et feux d\'artifice.'],['11-11','Remembrance Day','Le coquelicot pour ceux de la guerre.']]],
+ usa:['États-Unis',[['07-04','Independence Day','Pique-niques et feux d\'artifice.'],['11-11','Veterans Day','On honore les anciens combattants.']]],
+ inde:['Inde',[['01-26','Republic Day','La fête de la République, grand défilé.'],['08-15','Fête de l\'indépendance','Cerfs-volants et drapeaux.'],['10-02','Gandhi Jayanti','La naissance de Gandhi.']]]};
+const UILANGS=[['fr','Français',1],['en','English',0],['es','Español',0],['pt','Português',0],['rcf','Kréol rényoné',0]];
+const REG=()=>REGIONS[S.region]||REGIONS.xx;
+const EX=k=>REG().ex[k]||REGIONS.xx.ex[k];
+const regionPlats=()=>REG().plats;
+const VLANG=()=>S.voice||REG().voice||(navigator.language||'fr-FR');
+const LOC=()=>({fr:'fr-FR',en:'en-GB',es:'es-ES',pt:'pt-PT',rcf:'fr-FR'})[S.ui||'fr']||'fr-FR';
+const oldLang=()=>S.old||REG().old;
+const defTrads=r=>['famille',...(REGIONS[r]||REGIONS.xx).nat,'chretien',...((REGIONS[r]||{}).trads||[])];
+function guessRegion(){const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'',l=(navigator.language||'fr').toLowerCase();
+ const byTz={'Indian/Reunion':'re','America/Martinique':'an','America/Guadeloupe':'an','America/Cayenne':'an','Indian/Mauritius':'mu','Indian/Antananarivo':'mu','Europe/Brussels':'be','Europe/Zurich':'ch','America/Toronto':'qc','America/Montreal':'qc','Africa/Casablanca':'ma','Africa/Algiers':'ma','Africa/Tunis':'ma','Africa/Dakar':'af','Africa/Abidjan':'af','Africa/Bamako':'af','Africa/Douala':'af','Africa/Kinshasa':'af','Europe/Lisbon':'pt','America/Sao_Paulo':'br','Europe/Madrid':'es','America/Mexico_City':'la','America/Bogota':'la','America/Lima':'la','America/Argentina/Buenos_Aires':'la','Europe/London':'gb','Europe/Dublin':'gb','America/New_York':'us','America/Chicago':'us','America/Los_Angeles':'us','Asia/Kolkata':'in','Europe/Paris':'fr'};
+ if(byTz[tz])return byTz[tz];if(l.startsWith('pt'))return l.includes('br')?'br':'pt';if(l.startsWith('es'))return 'es';if(l.startsWith('en'))return l.includes('us')?'us':'gb';return l.startsWith('fr')?'fr':'xx'}
+function regionSheet(done){
+ const cur=S.region||guessRegion();let ui=S.ui||REGIONS[cur].ui;
+ modal(`<h2>Notre pays et nos langues</h2><p class="hint">Les fêtes, les idées de plats, les exemples et la voix s'adaptent à votre famille.</p>
+ <label class="field">Pays ou région<select id="rg">${Object.entries(REGIONS).map(([k,r])=>`<option value="${k}"${k===cur?' selected':''}>${esc(r.n)}</option>`).join('')}</select></label>
+ <label class="field">Langue de l'appli<select id="ui">${UILANGS.map(l=>`<option value="${l[0]}"${l[0]===ui?' selected':''}${l[2]?'':' disabled'}>${esc(l[1])}${l[2]?'':' (bientôt)'}</option>`).join('')}</select></label>
+ <label class="field">La langue de nos anciens<input id="ol" value="${esc(S.old||'')}" placeholder="${esc(REGIONS[cur].old)}" autocomplete="off"></label>
+ <p class="hint">Pour « Les mots de la famille » : un créole, un patois, une langue d'ailleurs…</p>
+ <button class="btn" id="ok">C'est notre famille</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  const rg=el.querySelector('#rg');rg.onchange=()=>{el.querySelector('#ol').placeholder=REGIONS[rg.value].old;const u=REGIONS[rg.value].ui;if(UILANGS.find(l=>l[0]===u)[2])el.querySelector('#ui').value=u};
+  el.querySelector('#cx').onclick=close;
+  el.querySelector('#ok').onclick=async()=>{const r=rg.value,changed=r!==S.region;S.region=r;S.ui=el.querySelector('#ui').value||'fr';S.old=el.querySelector('#ol').value.trim();
+   if(changed){S.trads=defTrads(r);S.voice=''}feteCache={};await save();close();done&&done()};
+ });
+}
+
+for(const k in NATFIX){FIX[k]=NATFIX[k][1];TRADS.push([k,NATFIX[k][0]])}
+const RELIG=['chretien','tamoul','chinois','musulman','juif'];
 const ymd=d=>d.toISOString().slice(0,10);
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(Date.UTC(y,mo-1,da,12))}
 const addD=(d,n)=>new Date(d.getTime()+n*864e5);
 function nthSunday(y,mo,n){const d=new Date(Date.UTC(y,mo,1,12));while(d.getUTCDay())d.setUTCDate(d.getUTCDate()+1);return addD(d,7*(n-1))}
 function lastSunday(y,mo){const d=new Date(Date.UTC(y,mo+1,0,12));while(d.getUTCDay())d.setUTCDate(d.getUTCDate()-1);return d}
-let feteCache={};
+let feteCache={},fetAll=false;
 function feteYear(y){
  if(feteCache[y])return feteCache[y];const map={};const addE=(d,tr,n,m)=>{(map[typeof d==='string'?d:ymd(d)]=map[typeof d==='string'?d:ymd(d)]||[]).push({tr,n,m})};
  for(const tr in FIX)FIX[tr].forEach(f=>addE(`${y}-${f[0]}`,tr,f[1],f[2]));
@@ -1131,23 +1230,25 @@ const zodiac=(m,d)=>ZOD.find(z=>m<z[1]||(m===z[1]&&d<=z[2]))[0];
 function lifePath(s){let n=s.replace(/\D/g,'').split('').reduce((a,b)=>a+ +b,0);while(n>9&&n!==11&&n!==22)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n}
 const DKINDS=[['anniv','Anniversaire','🎂'],['mariage','Mariage','💍'],['souvenir','En souvenir de','🕯️'],['autre','Autre date','⭐']];
 function upcoming(days){
- const out=[],now=new Date(),t0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate(),12),trs=new Set(S.trads||['famille','republique','chretien']);
+ const out=[],now=new Date(),t0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate(),12),trs=new Set(S.trads||defTrads(S.region));
  for(let i=0;i<days;i++){const d=new Date(t0+i*864e5),k=ymd(d),y=d.getUTCFullYear();
   (feteYear(y)[k]||[]).filter(e=>trs.has(e.tr)).forEach(e=>out.push({i,d,...e}));
   (S.dates||[]).forEach(x=>{if(x.date.slice(5)===k.slice(5)){const yr=+x.date.slice(0,4),age=yr>1800?y-yr:null,kd=DKINDS.find(z=>z[0]===x.kind)||DKINDS[3];
    const n=x.kind==='anniv'?`Anniversaire de ${x.name}${age?' ('+age+' ans)':''}`:x.kind==='mariage'?`Mariage de ${x.name}${age?' : '+age+' ans':''}`:x.kind==='souvenir'?`On pense à ${x.name}`:x.name;
    out.push({i,d,tr:'nous',n,m:kd[2],fam:x})}})}
  return out}
-const whenLabel=(i,d)=>i===0?'Aujourd\'hui':i===1?'Demain':i<7?d.toLocaleDateString('fr-FR',{weekday:'long',timeZone:'UTC'}):d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+const whenLabel=(i,d)=>i===0?'Aujourd\'hui':i===1?'Demain':i<7?d.toLocaleDateString(LOC(),{weekday:'long',timeZone:'UTC'}):d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 function feteBanner(){if(!S.tiles.fetes)return'';const u=upcoming(8);if(!u.length)return'';
  return `<button class="fban panel glass" data-go="fetes">${svg('bougie')}<span>${u.slice(0,2).map(e=>`<b>${esc(cap(whenLabel(e.i,e.d)))}</b> · ${esc(e.n)}`).join('<br>')}</span></button>`}
 VIEWS.fetes=async()=>{
- const u=upcoming(75),trs=S.trads||['famille','republique','chretien'];
+ const u=upcoming(75),trs=S.trads||defTrads(S.region);
+ const showT=TRADS.filter(t=>fetAll||t[0]==='famille'||RELIG.includes(t[0])||REG().nat.includes(t[0])||trs.includes(t[0]));
  app.innerHTML=`${bar('Fêtes et dates')}
  <div class="label">Ce qui arrive</div><div class="stackv">${u.map(e=>`<div class="fete panel glass${e.i===0?' today':''}"><small>${esc(cap(whenLabel(e.i,e.d)))}${e.tr!=='nous'?' · '+esc((TRADS.find(t=>t[0]===e.tr)||['',''])[1]):''}</small><b>${e.tr==='nous'?esc(e.m)+' ':''}${esc(e.n)}</b>${e.tr!=='nous'&&e.m?`<p>${esc(e.m)}</p>`:''}</div>`).join('')||'<p class="hint">Rien dans les semaines à venir.</p>'}</div>
- <div class="label">Nos dates de famille</div><div class="panel glass sec">${(S.dates||[]).map(x=>{const k=DKINDS.find(z=>z[0]===x.kind)||DKINDS[3];return `<button class="rem dline" data-dt="${x.id}"><span class="ric">${k[2]}</span><div><b>${esc(x.name)}</b><small>${esc(k[1])} · ${new Date(x.date+'T12:00:00Z').toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC',...(+x.date.slice(0,4)>1800?{year:'numeric'}:{})})}</small></div></button>`}).join('')||'<p class="hint">Anniversaires, mariages, et ceux à qui on pense.</p>'}
+ <div class="label">Nos dates de famille</div><div class="panel glass sec">${(S.dates||[]).map(x=>{const k=DKINDS.find(z=>z[0]===x.kind)||DKINDS[3];return `<button class="rem dline" data-dt="${x.id}"><span class="ric">${k[2]}</span><div><b>${esc(x.name)}</b><small>${esc(k[1])} · ${new Date(x.date+'T12:00:00Z').toLocaleDateString(LOC(),{day:'numeric',month:'long',timeZone:'UTC',...(+x.date.slice(0,4)>1800?{year:'numeric'}:{})})}</small></div></button>`}).join('')||'<p class="hint">Anniversaires, mariages, et ceux à qui on pense.</p>'}
   <button class="btn ghost" id="ad">${svg('plus')}Ajouter une date</button></div>
- <div class="label">Nos traditions</div><div class="chips">${TRADS.map(t=>`<button data-tr="${t[0]}" aria-pressed="${trs.includes(t[0])}">${esc(t[1])}</button>`).join('')}</div>`;
+ <div class="label">Nos traditions</div><div class="chips">${showT.map(t=>`<button data-tr="${t[0]}" aria-pressed="${trs.includes(t[0])}">${esc(t[1])}</button>`).join('')}${fetAll?'':`<button id="fall">+ Autres pays</button>`}</div>`;
+ const fa=document.getElementById('fall');if(fa)fa.onclick=()=>{fetAll=true;render()};
  app.querySelectorAll('[data-tr]').forEach(b=>b.onclick=async()=>{const s=new Set(S.trads||trs);s.has(b.dataset.tr)?s.delete(b.dataset.tr):s.add(b.dataset.tr);S.trads=[...s];await save();const y=scrollY;await render();scrollTo(0,y)});
  document.getElementById('ad').onclick=()=>dateSheet();
  app.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>dateInfo((S.dates||[]).find(x=>x.id===b.dataset.dt)));
@@ -1156,7 +1257,7 @@ function dateSheet(x0){
  const x={kind:'anniv',...x0};const known=!x.date||+x.date.slice(0,4)>1800;
  modal(`<h2>${x.id?'Modifier':'Ajouter'} une date</h2>
  <label class="field">Quoi<select id="dk">${DKINDS.map(k=>`<option value="${k[0]}"${k[0]===x.kind?' selected':''}>${k[2]} ${k[1]}</option>`).join('')}</select></label>
- <label class="field">Qui (ou quoi)<input id="dn" value="${esc(x.name||'')}" placeholder="Lucas, Papy Jean, Maman et Papa…" autocomplete="off"></label>
+ <label class="field">Qui (ou quoi)<input id="dn" value="${esc(x.name||'')}" placeholder="${esc(EX('kids'))}, Papy, Maman et Papa…" autocomplete="off"></label>
  <label class="field">Date<input type="date" id="dd" value="${x.date&&known?x.date:x.date?'2000'+x.date.slice(4):''}"></label>
  <label class="check"><input type="checkbox" id="dy"${known?'':' checked'}>Je ne connais pas l'année</label>
  <button class="btn" id="ok">Enregistrer</button>${x.id?`<button class="btn danger" id="rm">${svg('trash')}Supprimer</button>`:''}<button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
@@ -1189,7 +1290,7 @@ VIEWS.futur=async()=>{
  await loadTr();const list=TR.filter(t=>t.kind==='capsule');
  app.innerHTML=`${bar('Messages du futur')}
  <div class="qday panel glass"><h2>Un message à ouvrir plus tard</h2><p class="hint">Pour les 18 ans d'un petit-enfant, un mariage, ou pour plus tard. Il reste scellé jusqu'au jour dit.</p><button class="btn" id="nw">${svg('lettre')}Écrire un message du futur</button></div>
- <div class="stackv">${list.map(t=>{const when=t.openAt?'le '+new Date(t.openAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):t.event?'pour '+t.event:'';
+ <div class="stackv">${list.map(t=>{const when=t.openAt?'le '+new Date(t.openAt).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}):t.event?'pour '+t.event:'';
   return `<div class="caps panel glass${t.locked?' sealed':''}"><small>De ${esc(t.author||'?')}${t.to?' · pour '+esc(t.to):''}</small><b>${t.locked?'🔒 ':'📬 '}${esc(t.title)}</b>
   ${t.locked?`<p class="hint">S'ouvrira ${esc(when)}.</p>${t.mine?`<details><summary>Relire mon message</summary>${t.text?`<p class="souvtxt">${esc(t.text)}</p>`:''}${trMedia(t)}</details>`:''}${!t.openAt&&!t.mine?`<button class="mini" data-op="${t.id}">C'est arrivé : l'ouvrir</button>`:''}`
    :`${t.text?`<p class="souvtxt">${esc(t.text)}</p>`:''}${trMedia(t)}`}
@@ -1201,7 +1302,7 @@ VIEWS.futur=async()=>{
 function capsSheet(c){
  c.mode=c.mode||'event';
  modal(`<h2>Message du futur</h2>
- <label class="field">Pour qui<input id="cto" value="${esc(c.to||'')}" placeholder="Lucas, ma petite-fille Léa…" autocomplete="off"></label>
+ <label class="field">Pour qui<input id="cto" value="${esc(c.to||'')}" placeholder="${esc(EX('kids'))}…" autocomplete="off"></label>
  <label class="field">Titre<input id="cti" value="${esc(c.title||'')}" placeholder="Pour tes 18 ans" autocomplete="off"></label>
  <h3>Quand l'ouvrir</h3><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-md="event" aria-pressed="${c.mode==='event'}">Un grand jour</button><button data-md="date" aria-pressed="${c.mode==='date'}">À une date</button></div>
  ${c.mode==='date'?`<label class="field" style="margin-top:10px">Date d'ouverture<input type="date" id="cda" value="${esc(c.day||'')}"></label>`:`<div class="chips" style="margin-top:10px">${EVENTS.map(e=>`<button data-ev="${esc(e)}" aria-pressed="${c.event===e}">${esc(e)}</button>`).join('')}</div>`}
@@ -1227,8 +1328,8 @@ VIEWS.histoires=async()=>{
  await loadTr();const list=TR.filter(t=>t.kind==='histoire');
  app.innerHTML=`${bar('Histoires du soir')}
  <div class="night"><h2>${svg('nuit')} La voix de la famille</h2><p>Mamie, Papy, racontez une histoire, un conte, un souvenir. Elle restera ici pour les petits-enfants, pour toujours.</p><button class="btn" id="nw">${svg('mic')}Enregistrer une histoire</button></div>
- <div class="stackv">${list.map(t=>`<div class="story panel glass"><small>Racontée par ${esc(t.author||'?')} · ${new Date(t.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</small><b>${esc(t.title)}</b>${trMedia(t)}${t.text?`<p class="souvtxt">${esc(t.text)}</p>`:''}${t.mine||F.role==='parent'?`<button class="mini" data-del="${t.id}">${svg('trash')}</button>`:''}</div>`).join('')||'<p class="hint" style="margin:12px 4px">Pas encore d\'histoire.</p>'}</div>`;
- document.getElementById('nw').onclick=()=>voiceAsk('Le titre de l\'histoire','Par exemple : « Ti Jean et le grand diable », « Quand j\'étais petite à Cilaos ».','Titre',title=>voiceSheet(async b=>{toast('Envoi…');if(await sendTr({kind:'histoire',title},b,'histoire.'+(b.type.includes('mp4')?'m4a':'webm'))){toast('Histoire gardée');render()}}));
+ <div class="stackv">${list.map(t=>`<div class="story panel glass"><small>Racontée par ${esc(t.author||'?')} · ${new Date(t.created).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</small><b>${esc(t.title)}</b>${trMedia(t)}${t.text?`<p class="souvtxt">${esc(t.text)}</p>`:''}${t.mine||F.role==='parent'?`<button class="mini" data-del="${t.id}">${svg('trash')}</button>`:''}</div>`).join('')||'<p class="hint" style="margin:12px 4px">Pas encore d\'histoire.</p>'}</div>`;
+ document.getElementById('nw').onclick=()=>voiceAsk('Le titre de l\'histoire','Par exemple : « '+EX('conte')+' », « Quand j\'étais petite à Cilaos ».','Titre',title=>voiceSheet(async b=>{toast('Envoi…');if(await sendTr({kind:'histoire',title},b,'histoire.'+(b.type.includes('mp4')?'m4a':'webm'))){toast('Histoire gardée');render()}}));
  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer cette histoire ?','Elle sera effacée pour toujours.','Oui, supprimer',true))return;try{await api('/api/tresors/'+b.dataset.del,{method:'DELETE'});render()}catch(e){toast('Pas de réseau')}});
 };
 
@@ -1245,7 +1346,7 @@ function pickVideo(){return new Promise(res=>{modal(`<h2>Une vidéo</h2><p class
  const pick=async id=>{close();const f=await readFile(document.getElementById(id));res(f.length?f[0]:null)};
  el.querySelector('#pc').onclick=()=>pick('fileVid');el.querySelector('#pg').onclick=()=>pick('fileVidPick');el.querySelector('#cx').onclick=()=>{close();res(null)}})})}
 function piecesHTML(id){const k=kids(id);if(!k.length)return'<p class="hint" style="margin:4px">Rien encore. Ajoutez une photo, votre voix, un récit ou une vidéo.</p>';
- return `<div class="stackv">${k.map(p=>`<div class="caps panel glass">${trMedia(p)}${p.text?`<p class="souvtxt">${esc(p.text)}</p>`:''}<small>${esc(p.author||'')} · ${new Date(p.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</small>${canEdit(p)?`<button class="mini" data-delp="${p.id}" aria-label="Supprimer">${svg('trash')}</button>`:''}</div>`).join('')}</div>`}
+ return `<div class="stackv">${k.map(p=>`<div class="caps panel glass">${trMedia(p)}${p.text?`<p class="souvtxt">${esc(p.text)}</p>`:''}<small>${esc(p.author||'')} · ${new Date(p.created).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</small>${canEdit(p)?`<button class="mini" data-delp="${p.id}" aria-label="Supprimer">${svg('trash')}</button>`:''}</div>`).join('')}</div>`}
 const addBar=()=>`<div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px"><button data-add="photo">${svg('photo')}<br>Photo</button><button data-add="voix">${svg('mic')}<br>Ma voix</button><button data-add="texte">${svg('pen')}<br>Raconter</button><button data-add="video">${svg('film')}<br>Vidéo</button></div>`;
 function wirePieces(parent){
  app.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addPiece(parent,b.dataset.add));
@@ -1315,7 +1416,7 @@ function placeSheet(p){
  p.type=p.type||'vecu';
  modal(`<h2>${p.id?'Modifier le lieu':'Un lieu de la vie'}</h2>
  <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${PKINDS.map(k=>`<button data-k="${k[0]}" aria-pressed="${p.type===k[0]}">${k[2]}<br>${k[1]}</button>`).join('')}</div>
- <label class="field" style="margin-top:12px">Où ?<span class="srow"><input id="pq" value="${esc(p.q||p.place||'')}" placeholder="Saint-Pierre, Cilaos, Paris, Madagascar…" autocomplete="off"><button class="mini" id="ps">Chercher</button></span></label>
+ <label class="field" style="margin-top:12px">Où ?<span class="srow"><input id="pq" value="${esc(p.q||p.place||'')}" placeholder="${esc(EX('lieu'))}" autocomplete="off"><button class="mini" id="ps">Chercher</button></span></label>
  <div id="pr">${p.lat!=null?`<p class="hint">📍 ${esc(p.place||p.title||'')} ✓</p>`:''}</div>
  <button class="mini" id="here" style="margin-bottom:12px">📍 Je suis à cet endroit maintenant</button>
  <label class="field">Nom affiché<input id="pt" value="${esc(p.title||'')}" placeholder="La maison de la rue des Bougainvilliers" autocomplete="off"></label>
@@ -1391,7 +1492,7 @@ VIEWS.savoir=async()=>{
  if(!F){app.innerHTML=bar('Transmissions')+needFam('Les savoir-faire');return}
  await loadTr();const all=TR.filter(t=>t.kind==='savoir'),list=savF?all.filter(t=>(t.data||{}).cat===savF):all;
  app.innerHTML=`${bar('Transmissions')}
- <div class="qday panel glass"><h2>Les gestes qui ne s'écrivent pas</h2><p class="hint">Le cari de Mamie, tresser, greffer un manguier, une chanson… Filmez-le en une petite vidéo, il restera à la famille.</p><button class="btn" id="nw">${svg('film')}Filmer un savoir-faire</button></div>
+ <div class="qday panel glass"><h2>Les gestes qui ne s'écrivent pas</h2><p class="hint">${esc(regionPlats()[1])} de Mamie, tresser, greffer un manguier, une chanson… Filmez-le en une petite vidéo, il restera à la famille.</p><button class="btn" id="nw">${svg('film')}Filmer un savoir-faire</button></div>
  ${all.length?`<div class="chips"><button data-c="" aria-pressed="${!savF}">Tout</button>${SCATS.filter(c=>all.some(t=>(t.data||{}).cat===c)).map(c=>`<button data-c="${esc(c)}" aria-pressed="${savF===c}">${esc(c)}</button>`).join('')}</div>`:''}
  <div class="stackv">${list.map(t=>{const n=kids(t.id).length;return `<button class="place panel glass" data-sv="${t.id}"><span class="pin" style="background:var(--accent)">${svg('play')}</span><span><b>${esc(t.title)}</b><small>${esc((t.data||{}).cat||'')} · par ${esc(t.author||'?')}${n?` · ${n} étape${n>1?'s':''} en plus`:''}</small></span></button>`}).join('')||'<p class="hint" style="margin:12px 4px">Pas encore de savoir-faire filmé.</p>'}</div>`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{savF=b.dataset.c;render()});
@@ -1400,7 +1501,7 @@ VIEWS.savoir=async()=>{
 };
 function savSheet(s){
  modal(`<h2>Un savoir-faire</h2>
- <label class="field">Quoi ?<input id="st" value="${esc(s.title||'')}" placeholder="Le rougail saucisses de Mamie" autocomplete="off"></label>
+ <label class="field">Quoi ?<input id="st" value="${esc(s.title||'')}" placeholder="${esc(regionPlats()[0])} de Mamie" autocomplete="off"></label>
  <div class="chips">${SCATS.map(c=>`<button data-c="${esc(c)}" aria-pressed="${s.cat===c}">${esc(c)}</button>`).join('')}</div>
  ${s.blob?`<p class="hint">✓ Vidéo prête (${Math.round(s.blob.size/1e6)} Mo)</p>`:''}
  <button class="btn ${s.blob?'ghost':''}" id="vd">${svg('cam')}${s.blob?'Changer la vidéo':'Filmer ou choisir la vidéo'}</button>
@@ -1432,8 +1533,8 @@ VIEWS.transmission=async()=>{
 /* ---------- Rituel du dimanche ---------- */
 const lymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const weekKey=(ts=Date.now())=>{const d=new Date(ts);d.setDate(d.getDate()+((7-d.getDay())%7));return lymd(d)}; // le dimanche qui termine la semaine
-const dayLong=k=>new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-const weekLbl=k=>{const e=new Date(k+'T12:00:00'),b=new Date(e);b.setDate(e.getDate()-6);return `Semaine du ${b.getDate()}${b.getMonth()!==e.getMonth()?' '+b.toLocaleDateString('fr-FR',{month:'long'}):''} au ${dayLong(k)}`};
+const dayLong=k=>new Date(k+'T12:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'});
+const weekLbl=k=>{const e=new Date(k+'T12:00:00'),b=new Date(e);b.setDate(e.getDate()-6);return `Semaine du ${b.getDate()}${b.getMonth()!==e.getMonth()?' '+b.toLocaleDateString(LOC(),{month:'long'}):''} au ${dayLong(k)}`};
 VIEWS.dimanche=async()=>{
  if(mom.result&&mom.back==='dimanche')return momResult();
  if(!F){app.innerHTML=bar('Rituel du dimanche')+needFam('Les photos du dimanche');return}
@@ -1456,7 +1557,7 @@ VIEWS.dimanche=async()=>{
 };
 function dimSheet(blob){const u=URL.createObjectURL(blob);
  modal(`<h2>Ma semaine</h2><img src="${u}" alt="" style="width:100%;max-height:40vh;object-fit:contain;border-radius:14px">
- <label class="field" style="margin-top:12px">Un petit mot (facultatif)<input id="dw" placeholder="Le marché de Saint-Paul avec Lucas" autocomplete="off" maxlength="140"></label>
+ <label class="field" style="margin-top:12px">Un petit mot (facultatif)<input id="dw" placeholder="${esc(EX('semaine'))}" autocomplete="off" maxlength="140"></label>
  <button class="btn" id="ok">${svg('send')}Envoyer à la famille</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
   el.querySelector('#cx').onclick=()=>{URL.revokeObjectURL(u);close()};
   el.querySelector('#ok').onclick=async()=>{const b=el.querySelector('#ok');b.disabled=true;b.textContent='Envoi…';
@@ -1492,7 +1593,7 @@ function volSheet(c){
  c.type=c.type||'souhait';if(c.sealed==null)c.sealed=true;
  modal(`<h2>Dans le coffre</h2>
  <div class="seg">${VKINDS.map(k=>`<button data-k="${k[0]}" aria-pressed="${c.type===k[0]}">${svg(k[3])}<br>${esc(k[1])}</button>`).join('')}</div>
- ${c.type==='mot'?`<label class="field" style="margin-top:12px">Pour qui<input id="vto" value="${esc(c.to||'')}" placeholder="Pour ma fille, pour Lucas…" autocomplete="off"></label>`:''}
+ ${c.type==='mot'?`<label class="field" style="margin-top:12px">Pour qui<input id="vto" value="${esc(c.to||'')}" placeholder="Pour ma fille, pour ${esc(EX('kids').split(',')[0])}…" autocomplete="off"></label>`:''}
  <label class="field" style="margin-top:12px">Titre<input id="vti" value="${esc(c.title||'')}" placeholder="${c.type==='papier'?'Où trouver les papiers de la maison':c.type==='mot'?'Pour toi, ma chérie':'Mes souhaits pour plus tard'}" autocomplete="off"></label>
  ${c.text?`<p class="souvtxt">${esc(c.text)}</p>`:''}${c.blob?`<p class="hint">✓ ${/^audio/.test(c.blob.type)?'Voix':'Photo'} ajoutée</p>`:''}
  <div class="seg"><button id="tx">${svg('mic')}<br>${c.text?'Compléter':'Parler'}</button><button id="vx">${svg('wave')}<br>Ma voix</button><button id="ph">${svg('cam')}<br>Photo</button></div>
@@ -1527,7 +1628,7 @@ async function cejourData(){
  items.sort((a,b)=>a.y-b.y);near.sort((a,b)=>b.ts-a.ts);
  CJ={key,at:Date.now(),items,near:near.slice(0,12),yr};return CJ}
 function cjItem(it){
- if(it.kind==='photo'){const m=it.m;return `<button class="obj panel glass" data-cjm="${m.id}"><img src="${m.thumb||''}" alt=""><small>${new Date(it.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</small></button>`}
+ if(it.kind==='photo'){const m=it.m;return `<button class="obj panel glass" data-cjm="${m.id}"><img src="${m.thumb||''}" alt=""><small>${new Date(it.ts).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</small></button>`}
  if(it.kind==='souv')return `<div class="caps panel glass"><small>Vous avez raconté</small><b>${esc(it.s.q||'')}</b>${it.s.text?`<p class="souvtxt">${esc(it.s.text.slice(0,300))}</p>`:''}</div>`;
  if(it.kind==='date'){const k=DKINDS.find(z=>z[0]===it.x.kind)||DKINDS[3];return `<div class="caps panel glass"><small>${k[2]} ${esc(k[1])}</small><b>${esc(it.x.name)}</b></div>`}
  if(it.kind==='post'){const p=it.p;return `<div class="caps panel glass"><small>${esc(p.author||'')} a partagé</small>${p.media&&/^(image|video|audio)/.test(p.media_type||'')?trMedia({media:p.media,media_type:p.media_type}):''}${p.text?`<p class="souvtxt">${esc(p.text)}</p>`:''}</div>`}
@@ -1566,7 +1667,7 @@ VIEWS.mots=async()=>{
  const card=t=>`<div class="caps panel glass mot"><b>${esc(t.title)}</b>${t.text?`<p style="margin:0">${esc(t.text)}</p>`:''}${(t.data||{}).ex?`<p class="hint" style="margin:0">« ${esc(t.data.ex)} »</p>`:''}
   <div class="row">${t.media?`<button class="mini" data-pl="${t.id}">${svg('play')} Écouter ${esc(t.author||'')}</button>`:`<button class="mini" data-vx="${t.id}">${svg('mic')} Ajouter la voix</button>`}${canEdit(t)?`<button class="mini" data-del="${t.id}">${svg('trash')}</button>`:''}</div></div>`;
  app.innerHTML=`${bar(face('mots').name)}
- ${jour?`<div class="qday panel glass"><small>Le mot du jour</small>${card(jour).replace('caps panel glass mot','mot')}</div>`:`<div class="qday panel glass"><h2>Les mots et expressions de la famille</h2><p class="hint">Le créole de Papy, les dictons de Mamie, les mots qu'on ne dit que chez nous. Avec sa voix, pour que les petits apprennent à bien les dire.</p></div>`}
+ ${jour?`<div class="qday panel glass"><small>Le mot du jour</small>${card(jour).replace('caps panel glass mot','mot')}</div>`:`<div class="qday panel glass"><h2>Les mots et expressions de la famille</h2><p class="hint">La langue de nos anciens (${esc(oldLang())}), les dictons de Mamie, les mots qu'on ne dit que chez nous. Avec sa voix, pour que les petits apprennent à bien les dire.</p></div>`}
  <button class="btn" id="nw">${svg('mic')}Ajouter un mot ou une expression</button>
  ${all.length>4?`<label class="field" style="margin-top:12px"><input id="mq" value="${esc(motQ)}" placeholder="Chercher un mot…" autocomplete="off"></label>`:''}
  <div class="stackv" style="margin-top:12px">${list.map(card).join('')||(all.length?'<p class="hint">Aucun mot trouvé.</p>':'')}</div>`;
@@ -1579,9 +1680,9 @@ VIEWS.mots=async()=>{
 };
 function motSheet(m){
  modal(`<h2>Un mot de la famille</h2>
- <label class="field">Le mot ou l'expression<input id="mw" value="${esc(m.title||'')}" placeholder="Lé la, Kosa ou di ?, Marmay…" autocomplete="off"></label>
- <label class="field">Ce que ça veut dire<input id="mm" value="${esc(m.text||'')}" placeholder="Je suis là / Qu'est-ce que tu dis ? / Les enfants" autocomplete="off"></label>
- <label class="field">Un exemple (facultatif)<input id="me" value="${esc(m.ex||'')}" placeholder="Marmay, vien manzé !" autocomplete="off"></label>
+ <label class="field">Le mot ou l'expression<input id="mw" value="${esc(m.title||'')}" placeholder="${esc(EX('mot'))}" autocomplete="off"></label>
+ <label class="field">Ce que ça veut dire<input id="mm" value="${esc(m.text||'')}" placeholder="${esc(EX('sens'))}" autocomplete="off"></label>
+ <label class="field">Un exemple (facultatif)<input id="me" value="${esc(m.ex||'')}" placeholder="${esc(EX('motEx'))}" autocomplete="off"></label>
  ${m.blob?'<p class="hint">✓ Voix enregistrée</p>':''}
  <button class="btn ${m.blob?'ghost':''}" id="vx">${svg('mic')}${m.blob?'Réenregistrer':'Le dire avec ma voix'}</button>
  <button class="btn" id="ok">${svg('send')}Garder pour la famille</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
@@ -1637,23 +1738,23 @@ VIEWS.portraits=async()=>{
 
 /* ---------- Cuisine à quatre mains : le petit-enfant cuisine en vidéo avec Mamie ou Papy ---------- */
 const DUOCAT='À quatre mains';
-const PLATS=['Rougail saucisses','Cari poulet','Bonbons piment','Samoussas','Bouchons','Gâteau patate','Macatia','Achards de légumes','Riz chauffé','Gâteau marbré','Crêpes','Confiture de goyavier'];
+const PLATS_RE=['Rougail saucisses','Cari poulet','Bonbons piment','Samoussas','Bouchons','Gâteau patate','Macatia','Achards de légumes','Riz chauffé','Gâteau marbré','Crêpes','Confiture de goyavier'];
 VIEWS.quatremains=async()=>{
  if(!F){app.innerHTML=bar('Cuisine à quatre mains')+needFam('Les vidéos de cuisine');return}
  await loadTr();const list=TR.filter(t=>t.kind==='savoir'&&(t.data||{}).cat===DUOCAT),done=new Set(list.map(t=>(t.data||{}).plat||t.title));
- const idee=PLATS.filter(p=>!done.has(p));const defi=idee.length?idee[dayIndex(idee.length)]:null;
+ const PL=regionPlats(),idee=PL.filter(p=>!done.has(p));const defi=idee.length?idee[dayIndex(idee.length)]:null;
  app.innerHTML=`${bar('Cuisine à quatre mains')}
  <div class="duo"><h2>${svg('pot')} On cuisine ensemble</h2><p>Un petit-enfant et Mamie (ou Papy) préparent un plat. On filme, et la recette reste à la famille pour toujours.</p>
  ${defi?`<p><b>Idée de la semaine : ${esc(defi)}</b></p>`:''}<button class="btn" id="nw">${svg('cam')}Filmer notre recette</button></div>
  <div class="stackv">${list.map(t=>`<button class="place panel glass" data-sv="${t.id}"><span class="pin" style="background:#b9432a">${svg('pot')}</span><span><b>${esc(t.title)}</b><small>${esc((t.data||{}).duo||t.author||'')}</small></span></button>`).join('')||'<p class="hint" style="margin:12px 4px">Pas encore de recette à quatre mains.</p>'}</div>
- <div class="label">Des idées de plats</div><div class="chips">${PLATS.map(p=>`<button data-p="${esc(p)}" aria-pressed="${done.has(p)}">${done.has(p)?'✓ ':''}${esc(p)}</button>`).join('')}</div>`;
+ <div class="label">Des idées de plats</div><div class="chips">${PL.map(p=>`<button data-p="${esc(p)}" aria-pressed="${done.has(p)}">${done.has(p)?'✓ ':''}${esc(p)}</button>`).join('')}</div>`;
  app.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>go('transmission',b.dataset.sv));
  document.getElementById('nw').onclick=()=>duoSheet({plat:defi||''});
  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>duoSheet({plat:b.dataset.p}));
 };
 function duoSheet(s){
  modal(`<h2>Notre recette</h2>
- <label class="field">Le plat<input id="dp" value="${esc(s.plat||'')}" placeholder="Rougail saucisses" autocomplete="off"></label>
+ <label class="field">Le plat<input id="dp" value="${esc(s.plat||'')}" placeholder="${esc(regionPlats()[0])}" autocomplete="off"></label>
  <label class="field">Qui cuisine ?<input id="dd" value="${esc(s.duo||'')}" placeholder="Mamie et Léa" autocomplete="off"></label>
  ${s.blob?`<p class="hint">✓ Vidéo prête (${Math.round(s.blob.size/1e6)} Mo)</p>`:''}
  <button class="btn ${s.blob?'ghost':''}" id="vd">${svg('cam')}${s.blob?'Changer la vidéo':'Filmer ou choisir la vidéo'}</button>
@@ -1701,7 +1802,7 @@ VIEWS.memoire=async()=>{
  ${list.length?'':`<p class="note">Chaque jour, une question. Vous répondez en parlant, et vos souvenirs deviennent un livre pour la famille.</p>`}`;
  const q$=s=>document.getElementById(s);
  if(q){q$('rp').onclick=()=>souvSheet({q:q.q,ch:q.ch});q$('ot').onclick=()=>{vieSkip++;render()}}
- q$('fr').onclick=()=>voiceAsk('Raconter un souvenir','Donnez-lui un titre : « Mon service militaire », « La maison de Saint-Gilles »…','Le titre du souvenir',t=>souvSheet({q:t,ch:'libre'}));
+ q$('fr').onclick=()=>voiceAsk('Raconter un souvenir','Donnez-lui un titre : « Mon service militaire », « '+EX('souv')+' »…','Le titre du souvenir',t=>souvSheet({q:t,ch:'libre'}));
  const bk=q$('bk');if(bk)bk.onclick=()=>go('livre','vie');
  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=list.find(x=>x.id===b.dataset.s);souvSheet(s)});
 };
@@ -1746,7 +1847,7 @@ VIEWS.recettes=async()=>{
 function recEdit(r0){
  const r={cat:'Plats',...r0};
  modal(`<h2>${r.id?'Modifier la recette':'Nouvelle recette'}</h2>
- <label class="field">Nom du plat<input id="rt" value="${esc(r.title||'')}" placeholder="Cari poulet de Mamie" autocomplete="off"></label>
+ <label class="field">Nom du plat<input id="rt" value="${esc(r.title||'')}" placeholder="${esc(regionPlats()[1])} de Mamie" autocomplete="off"></label>
  <label class="field">Sorte<select id="rc">${RCATS.map(c=>`<option${c===r.cat?' selected':''}>${c}</option>`).join('')}</select></label>
  <label class="field">Ingrédients<textarea id="ri" rows="4" placeholder="1 poulet&#10;3 tomates&#10;…">${esc(r.ingr||'')}</textarea></label><button class="mini" id="di">${svg('mic')}Dire les ingrédients</button>
  <label class="field" style="margin-top:12px">Préparation<textarea id="rs" rows="5" placeholder="Faire revenir les oignons…">${esc(r.steps||'')}</textarea></label><button class="mini" id="ds">${svg('mic')}Dire la préparation</button>
@@ -1775,7 +1876,7 @@ function recView(r){
   el.querySelector('#rm').onclick=async()=>{close();if(await ask('Supprimer cette recette ?','Elle sera effacée de ce téléphone.','Oui, supprimer',true)){await del('recettes',r.id);render()}};
  });
 }
-function say(t){if(!('speechSynthesis' in window)){toast('La lecture à voix haute ne marche pas ici');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.92;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+function say(t){if(!('speechSynthesis' in window)){toast('La lecture à voix haute ne marche pas ici');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VLANG();u.rate=.92;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(VLANG().slice(0,2).toLowerCase()));if(v)u.voice=v;speechSynthesis.speak(u)}
 
 /* ---------- Le livre : souvenirs ou cuisine, à feuilleter, imprimer et transmettre ---------- */
 const blobData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
@@ -1788,9 +1889,9 @@ async function bookData(kind){
  return{title:'La vie de '+who,sub:'Racontée par '+who+', pour sa famille',cover:(list.find(s=>s.photo)||{}).photo,
   chapters:VIE.concat([['libre','Autres souvenirs']]).map(c=>({name:c[1],items:list.filter(s=>(s.ch||'libre')===c[0]).map(s=>({h:s.q,photo:s.photo,audio:s.audio,date:s.date,blocks:s.text?[['',s.text]]:[]}))})).filter(c=>c.items.length)}}
 function bookHTML(b,src){ // src : fonction qui donne l'adresse d'une image ou d'un son
- return `<section class="bpage bcover"${b.cover?` style="background-image:linear-gradient(transparent 40%,rgba(0,0,0,.65)),url('${src(b.cover)}')"`:''}><div><h1>${esc(b.title)}</h1><p>${esc(b.sub)}</p><p class="bdate">${new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</p></div></section>
+ return `<section class="bpage bcover"${b.cover?` style="background-image:linear-gradient(transparent 40%,rgba(0,0,0,.65)),url('${src(b.cover)}')"`:''}><div><h1>${esc(b.title)}</h1><p>${esc(b.sub)}</p><p class="bdate">${new Date().toLocaleDateString(LOC(),{month:'long',year:'numeric'})}</p></div></section>
  <section class="bpage"><h2>Sommaire</h2><ol class="btoc">${b.chapters.map(c=>`<li>${esc(c.name)} <span>${c.items.length}</span></li>`).join('')}</ol></section>
- ${b.chapters.map(c=>`<section class="bpage bch"><h2>${esc(c.name)}</h2></section>${c.items.map(it=>`<section class="bpage"><h3>${esc(it.h)}</h3>${it.photo?`<img src="${src(it.photo)}" alt="">`:''}${it.audio?`<p class="bvoice">🎙️ Sa voix :</p><audio controls src="${src(it.audio)}"></audio>`:''}${it.blocks.map(x=>`${x[0]?`<h4>${esc(x[0])}</h4>`:''}<p>${esc(x[1]).replace(/\n/g,'<br>')}</p>`).join('')}${it.date?`<p class="bdate">${new Date(it.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</p>`:''}</section>`).join('')}`).join('')}`}
+ ${b.chapters.map(c=>`<section class="bpage bch"><h2>${esc(c.name)}</h2></section>${c.items.map(it=>`<section class="bpage"><h3>${esc(it.h)}</h3>${it.photo?`<img src="${src(it.photo)}" alt="">`:''}${it.audio?`<p class="bvoice">🎙️ Sa voix :</p><audio controls src="${src(it.audio)}"></audio>`:''}${it.blocks.map(x=>`${x[0]?`<h4>${esc(x[0])}</h4>`:''}<p>${esc(x[1]).replace(/\n/g,'<br>')}</p>`).join('')}${it.date?`<p class="bdate">${new Date(it.date).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</p>`:''}</section>`).join('')}`).join('')}`}
 const BOOKCSS=`.book{font-family:Georgia,'Times New Roman',serif;color:#2b2118}.bpage{background:#fffaf0;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:28px 24px;margin:0 auto 18px;max-width:640px;min-height:300px}
 .bpage h2{font-size:1.7rem;text-align:center;margin:40px 0}.bpage h3{font-size:1.35rem;margin:0 0 14px;color:#6b3e1e}.bpage h4{margin:14px 0 4px;color:#6b3e1e}.bpage p{font-size:1.1rem;line-height:1.6}.bpage img{width:100%;border-radius:4px;margin:8px 0}.bpage audio{width:100%}
 .bcover{min-height:480px;display:flex;align-items:flex-end;background:#6b3e1e center/cover;color:#fff}.bcover h1{font-size:2.2rem;margin:0 0 6px}.bcover p{margin:0}.bdate{color:#8a7560;font-size:.9rem!important;text-align:right}.bcover .bdate{color:#fff;text-align:left}
@@ -1858,9 +1959,9 @@ const parentName=()=>(FD.me&&FD.me.family.parentName)||(F&&F.parentName)||'votre
 function zparts(tz,t=Date.now()){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return{day:`${p.year}-${p.month}-${p.day}`,hm:`${p.hour}:${p.minute}`,p}}
 // heure "chez le parent" -> instant réel
 function zoned(day,hm,tz){const [y,m,d]=day.split('-').map(Number),[H,M]=hm.split(':').map(Number);let t=Date.UTC(y,m-1,d,H,M);for(let i=0;i<2;i++){const q=zparts(tz,t).p;const asUTC=Date.UTC(+q.year,q.month-1,+q.day,+q.hour,+q.minute);t+=Date.UTC(y,m-1,d,H,M)-asUTC}return t}
-const fmtAt=t=>new Date(t).toLocaleString('fr-FR',{timeZone:famTz(),weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-const fmtHM=t=>new Date(t).toLocaleTimeString('fr-FR',{timeZone:famTz(),hour:'2-digit',minute:'2-digit'});
-function ago(t){const s=(Date.now()-t)/1000;if(s<90)return"à l'instant";if(s<3600)return'il y a '+Math.round(s/60)+' min';if(s<86400)return'il y a '+Math.round(s/3600)+' h';if(s<172800)return'hier';return new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}
+const fmtAt=t=>new Date(t).toLocaleString(LOC(),{timeZone:famTz(),weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const fmtHM=t=>new Date(t).toLocaleTimeString(LOC(),{timeZone:famTz(),hour:'2-digit',minute:'2-digit'});
+function ago(t){const s=(Date.now()-t)/1000;if(s<90)return"à l'instant";if(s<3600)return'il y a '+Math.round(s/60)+' min';if(s<86400)return'il y a '+Math.round(s/3600)+' h';if(s<172800)return'hier';return new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'long'})}
 const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const famSave=()=>kvSet('fam',F);
 
@@ -2023,7 +2124,7 @@ VIEWS.proche=async()=>{
   <button class="tile" data-go="dimanche"><span class="ic">${svg('soleil')}</span><b>Rituel du dimanche</b><small>La photo de ma semaine</small></button>
   <button class="tile" data-go="coffre"><span class="ic">${svg('coffre')}</span><b>Coffre des volontés</b><small>Ouvert en douceur</small></button>
   <button class="tile" data-go="cejour"><span class="ic">${svg('horloge')}</span><b>Ce jour-là</b><small>Les autres années</small></button>
-  <button class="tile" data-go="mots"><span class="ic">${svg('bulle')}</span><b>Les mots de la famille</b><small>Créole, dictons</small></button>
+  <button class="tile" data-go="mots"><span class="ic">${svg('bulle')}</span><b>Les mots de la famille</b><small>Langues, dictons</small></button>
   <button class="tile" data-go="quatremains"><span class="ic">${svg('pot')}</span><b>Cuisine à quatre mains</b><small>En vidéo avec les petits</small></button>
   <button class="tile" data-go="quiz"><span class="ic">${svg('sourire')}</span><b>Qui est-ce ?</b><small>Le jeu des photos</small></button>
  </div>
@@ -2056,10 +2157,12 @@ function shareCode(code){const link=location.origin+location.pathname+'?join='+c
 VIEWS.bienvenue=async()=>{
  const code=new URLSearchParams(location.search).get('join')||'';
  app.innerHTML=`<div class="welcome"><h2>Bienvenue dans Cap Proches</h2><p>À qui est ce téléphone ?</p></div>
+ <button class="fban panel glass" id="rgb">${svg('monde')}<span><b>${esc(REG().n)}</b> · ${esc((UILANGS.find(l=>l[0]===(S.ui||'fr'))||UILANGS[0])[1])}<br><small>Pays et langues : toucher pour changer</small></span></button>
  <button class="tile wide" id="par"><span class="ic">${svg('heart')}</span><b>Au parent</b><small>Maman, Papa, Mamie… On règle son écran simple.</small></button>
  <button class="tile wide" id="pro"><span class="ic">${svg('phone')}</span><b>À un proche</b><small>Enfant, petit-enfant : envoyer des photos et des rappels, savoir que tout va bien.</small></button>`;
  document.getElementById('par').onclick=async()=>{S.mode='parent';await save();go('reglages')};
  document.getElementById('pro').onclick=()=>joinSheet(code);
+ document.getElementById('rgb').onclick=()=>regionSheet(render);
  if(code)joinSheet(code);
 };
 function joinSheet(code){
@@ -2084,7 +2187,7 @@ async function famSettings(el){
   el.querySelector('#fcr').onclick=async()=>{try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;const r=await fetch(apiBase()+'/api/family',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentName:S.name||'Maman',tz})});const d=await r.json();if(!r.ok)throw 0;
    F={api:apiBase(),token:d.token,role:'parent',code:d.code,parentName:S.name||'Maman',name:S.name||'Maman'};await famSave();S.mode='parent';await save();await famSync();famSettings(el);famNotif()}catch(e){toast("L'espace famille n'a pas pu être créé. Vérifiez le réseau.")}};return}
  if(!FD.me)await famSync();const me=FD.me;if(!me){el.innerHTML=`<h2>Famille en ligne</h2><p class="hint">Pas de réseau pour le moment.</p>`;return}
- const tzs=[['Europe/Paris','France (métropole)'],['Indian/Reunion','La Réunion'],['Indian/Mauritius','Maurice'],['America/Martinique','Antilles'],['Pacific/Noumea','Nouvelle-Calédonie']];if(!tzs.some(t=>t[0]===me.family.tz))tzs.push([me.family.tz,me.family.tz]);
+ const tzs=[...Object.values(REGIONS).filter(r=>r.tz).map(r=>[r.tz,r.n]),['Pacific/Noumea','Nouvelle-Calédonie']];if(!tzs.some(t=>t[0]===me.family.tz))tzs.push([me.family.tz,me.family.tz]);
  el.innerHTML=`<h2>Famille en ligne</h2><p class="hint">Donnez ce code aux proches : ils installent Cap Proches sur leur téléphone et choisissent « À un proche ».</p>
  <div class="code">${esc(me.family.code)}</div><button class="btn ghost" id="fsh">Partager le code</button>
  <label class="field" style="margin-top:14px">Heure du « Tout va bien » (plein écran)<input type="time" id="fck" value="${esc(me.family.checkTime)}"></label>
@@ -2101,6 +2204,7 @@ async function famSettings(el){
 /* ---------- Démarrage ---------- */
 (async()=>{
  try{const s=await kvGet('settings');if(s)S={...DEFAULTS,...s,tiles:{...DEFAULTS.tiles,...(s.tiles||{})},help:{...DEFAULTS.help,...(s.help||{})}}}catch(e){}
+ if(!S.region){S.region=S.setup?'re':guessRegion();if(S.setup&&S.trads&&S.trads.includes('republique')&&!S.trads.includes('reunion'))S.trads.push('reunion');if(S.setup)save()}
  await loadBg();
  const qa=new URLSearchParams(location.search).get('api');if(qa&&/^https?:\/\//.test(qa))localStorage.setItem('capApi',qa);
  try{F=await kvGet('fam')||null;const c=await kvGet('famcache');if(F&&c)FD=c}catch(e){}

@@ -1,6 +1,6 @@
 // Cap Proches : garde l'appli disponible sans réseau. Changer VERSION à chaque mise à jour.
-const VERSION='cap-proches-v19';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css'];
+const VERSION='cap-proches-v20';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css','./fonts/atkinson.css','./fonts/atkinson-400-latin.woff2','./fonts/atkinson-700-latin.woff2','./legal.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -8,10 +8,11 @@ self.addEventListener('fetch',e=>{
   const u=new URL(r.url);
   if(u.origin===location.origin&&(r.mode==='navigate')){
     // page : réseau d'abord (pour recevoir les mises à jour), sinon copie locale
-    e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(VERSION).then(x=>x.put('./index.html',c));return res}).catch(()=>caches.match('./index.html')));
+    const legal=/\/legal\.html$/.test(u.pathname),key=legal?'./legal.html':'./index.html';
+    e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(VERSION).then(x=>x.put(key,c))}return res}).catch(()=>caches.match(key)));
     return;
   }
-  if(u.origin===location.origin||u.host.endsWith('fonts.googleapis.com')||u.host.endsWith('fonts.gstatic.com')){
+  if(u.origin===location.origin){
     e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const c=res.clone();caches.open(VERSION).then(x=>x.put(r,c))}return res})));
   }
 });

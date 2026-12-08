@@ -130,6 +130,24 @@ async function route(req, env, ctx, url) {
     return json({ ok: true });
   }
 
+  // Droit à l'effacement (RGPD) : le parent supprime tout l'espace famille, un proche peut quitter la famille
+  if (p === '/api/family' && M === 'DELETE') {
+    if (me.role !== 'parent') return json({ error: 'interdit' }, 403);
+    await env.DB.batch(['posts', 'checks', 'reminders', 'tresors', 'members'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE family_id=?`).bind(fam))
+      .concat([env.DB.prepare('DELETE FROM families WHERE id=?').bind(fam),
+        env.DB.prepare('INSERT OR REPLACE INTO config (k, v) VALUES (?, ?)').bind('purge:' + fam, String(now()))]));
+    ctx.waitUntil(purgeMedia(env, fam));
+    return json({ ok: true });
+  }
+  if (p === '/api/me' && M === 'DELETE') {
+    if (me.role === 'parent') return json({ error: 'parent' }, 400);
+    const mine = (await env.DB.prepare('SELECT media_key FROM posts WHERE author_id=? AND family_id=?').bind(me.id, fam).all()).results;
+    for (const x of mine) if (x.media_key) await (env.MEDIA || env.KV).delete(x.media_key);
+    await env.DB.batch([env.DB.prepare('DELETE FROM posts WHERE author_id=? AND family_id=?').bind(me.id, fam),
+      env.DB.prepare('DELETE FROM members WHERE id=?').bind(me.id)]);
+    return json({ ok: true });
+  }
+
   if (p === '/api/name' && M === 'PUT') {
     const b = await req.json().catch(() => ({}));
     await env.DB.prepare('UPDATE members SET name=? WHERE id=?').bind(String(b.name || me.name).slice(0, 40), me.id).run();
@@ -354,6 +372,8 @@ async function route(req, env, ctx, url) {
 
 // Toutes les 10 minutes : question du matin, alerte aux proches, rappels à l'heure
 async function tick(env) {
+  const purges = (await env.DB.prepare("SELECT k FROM config WHERE k LIKE 'purge:%' LIMIT 2").all()).results;
+  for (const x of purges) await purgeMedia(env, x.k.slice(6)).catch(() => {});
   const fams = (await env.DB.prepare('SELECT * FROM families').all()).results;
   for (const f of fams) {
     const t = local(f.tz);
@@ -391,6 +411,18 @@ async function tick(env) {
     await env.DB.prepare('UPDATE reminders SET notified=1 WHERE id=?').bind(r.id).run();
     await notify(env, r.family_id, `⏰ ${r.title}`, 'Touchez « C\'est fait » quand c\'est fait.', { role: 'parent', tag: 'rappel-' + r.id, urgent: true });
   }
+}
+
+// Efface les photos, voix et vidéos d'une famille supprimée (par lots ; le cron reprend s'il en reste)
+async function purgeMedia(env, fam) {
+  const store = env.MEDIA || env.KV; let n = 0, cursor;
+  do {
+    const r = await store.list({ prefix: fam + '/', limit: 200, cursor });
+    const keys = env.MEDIA ? r.objects.map(o => o.key) : r.keys.map(k => k.name);
+    for (const k of keys) { await store.delete(k); n++; }
+    cursor = env.MEDIA ? (r.truncated ? r.cursor : null) : (r.list_complete ? null : r.cursor);
+  } while (cursor && n < 600);
+  if (!cursor) await env.DB.prepare('DELETE FROM config WHERE k=?').bind('purge:' + fam).run();
 }
 
 async function sendMedia(env, key, req) {

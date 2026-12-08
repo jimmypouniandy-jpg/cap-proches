@@ -206,6 +206,9 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 .souv img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none}.souv span{min-width:0}.souv small{display:block;color:var(--muted);font-size:.82rem}.souvtxt{white-space:pre-wrap;font-size:1.05rem;line-height:1.5}
 .seg button svg{vertical-align:middle}
 @media print{body{background:#fff!important}body *{visibility:hidden}.book,.book *{visibility:visible}.book{position:absolute;left:0;top:0;width:100%}}
+.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:96px}.msg{max-width:84%;align-self:flex-start;background:var(--card);border:2px solid var(--line);border-radius:18px 18px 18px 6px;padding:8px 12px}.msg.me{align-self:flex-end;background:var(--soft);border-color:var(--accent);border-radius:18px 18px 6px 18px}.msg small{color:var(--muted);font-size:.78rem}.msg p{margin:4px 0 0;font-size:1.05rem;white-space:pre-wrap;overflow-wrap:anywhere}.msg img,.msg video{width:100%;border-radius:12px;margin-top:6px;display:block}.msg audio{width:240px;max-width:100%;margin-top:6px}
+.composer{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:624px;margin:0 auto;display:flex;align-items:flex-end;gap:6px;padding:8px;z-index:15;box-shadow:0 6px 24px rgba(0,0,0,.2)}.composer textarea{flex:1;min-width:0;font:inherit;font-size:17px;min-height:48px;padding:11px 12px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:none}
+.cbtn{width:48px;height:48px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--accent)}.cbtn svg{width:24px;height:24px}.cbtn.send{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.booklink{margin-top:6px;min-height:52px}
 </style>
 </head>
 <body>
@@ -268,8 +271,8 @@ const svg=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------- Données ---------- */
 const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a','#fdeee8'],['vanille','Vanille','#7a5200','#fbf3df'],['lavande','Lavande','#5a3ea6','#efeafb'],['foret','Forêt','#2d6a29','#e8f1e4'],['nuit','Nuit','#5cc8c0','#0f1716'],['contraste','Contraste fort','#ffe600','#000']];
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
-const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
-const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
+const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
+const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
 let S=structuredClone(DEFAULTS), bgURL='';
 
 let dbp=null;
@@ -333,7 +336,7 @@ const VIEWS={};
 VIEWS.accueil=async()=>{
  if(F&&F.role==='proche'){go('proche');return}
  if(!S.setup){go(apiBase()&&!S.mode?'bienvenue':'reglages');return}
- const tiles=tileOrder().map(id=>TILES.find(t=>t[0]===id)).filter(t=>S.tiles[t[0]]&&(t[0]!=='famille'||F)).map(t=>{
+ const tiles=tileOrder().map(id=>TILES.find(t=>t[0]===id)).filter(t=>S.tiles[t[0]]&&(!['famille','discussion'].includes(t[0])||F)).map(t=>{
   if(t[0]==='regarder')return `<a class="tile" href="https://gemini.google.com/app" target="_blank" rel="noopener"><span class="ic">${svg(t[3])}</span><b>${t[1]}</b><small>${t[2]}</small></a>`;
   if(t[0]==='agenda')return `<a class="tile" href="${esc(S.calUrl||'https://calendar.google.com/calendar/r')}" target="_blank" rel="noopener"><span class="ic">${svg(t[3])}</span><b>${t[1]}</b><small>${t[2]}</small></a>`;
   return `<button class="tile" data-go="${t[0]}"><span class="ic">${svg(t[3])}</span><b>${t[1]}</b><small>${t[2]}</small></button>`}).join('');
@@ -966,7 +969,7 @@ function contactSheet(i){
 
 /* ---------- Boutique d'activités : chaque famille choisit ses tuiles ---------- */
 const CATS=[
- ['essentiel','L\'essentiel','Pour tous les jours',['appeler','famille','agenda','pensebete','oubli']],
+ ['essentiel','L\'essentiel','Pour tous les jours',['appeler','discussion','famille','agenda','pensebete','oubli']],
  ['souvenirs','Souvenirs et famille','Raconter, garder, transmettre',['memoire','recettes','album','moments']],
  ['loisirs','Loisirs et passions','Ce qui fait plaisir',['musique','idees','lecture','peinture','jardin']],
  ['papiers','Papiers et pratique','Ranger, lire, se déplacer',['scanner','papiers','regarder','meteo','trajets']],
@@ -1122,14 +1125,44 @@ VIEWS.livre=async()=>{
  <style>${BOOKCSS}</style><div class="book">${bookHTML(b,objURL)}</div>
  <p class="note">« Offrir le livre » crée un fichier à envoyer par WhatsApp ou mail : il s'ouvre sur n'importe quel téléphone, avec les photos et la voix.</p>`;
  document.getElementById('pr').onclick=()=>window.print();
- document.getElementById('sh').onclick=async()=>{const bt=document.getElementById('sh');bt.disabled=true;bt.textContent='Préparation…';
+ document.getElementById('sh').onclick=()=>{if(!F)return offer(false);modal(`<h2>Offrir le livre</h2><button class="btn" id="o1">${svg('send')}Dans la discussion de famille</button><button class="btn ghost" id="o2">${svg('share')}Ailleurs : Drive, mail…</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{el.querySelector('#o1').onclick=()=>{close();offer(true)};el.querySelector('#o2').onclick=()=>{close();offer(false)};el.querySelector('#cx').onclick=close})};
+ const offer=async toFam=>{const bt=document.getElementById('sh');bt.disabled=true;bt.textContent='Préparation…';
   try{const cache=new Map();const blobs=[];b.chapters.forEach(c=>c.items.forEach(it=>{if(it.photo)blobs.push(it.photo);if(it.audio)blobs.push(it.audio)}));if(b.cover)blobs.push(b.cover);
    for(const x of blobs)if(!cache.has(x))cache.set(x,await blobData(x));
    const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(b.title)}</title><style>body{margin:0;padding:16px;background:#e9dcc6}${BOOKCSS}</style></head><body><div class="book">${bookHTML(b,x=>cache.get(x))}</div><p style="text-align:center;font-family:sans-serif;color:#6b5a48">Fait avec Cap Proches</p></body></html>`;
-   await shareFile(new File([html],fileName(b.title).replace(/\.pdf$/,'.html'),{type:'text/html'}))}
+   const file=new File([html],fileName(b.title).replace(/\.pdf$/,'.html'),{type:'text/html'});
+   if(toFam){if(file.size>25e6)toast('Livre trop gros pour la discussion (25 Mo). Utilisez « Ailleurs ».');else if(await chatSend('📖 '+b.title+' : je vous ai préparé ce livre.',file,file.name))toast('Livre envoyé à la famille')}
+   else await shareFile(file)}
   catch(e){toast("Le livre n'a pas pu être préparé")}
   bt.disabled=false;bt.innerHTML=`${svg('share')}Offrir le livre`};
 };
+
+/* ---------- Discussion de famille : notre propre messagerie ---------- */
+let chatDraft='';
+function bubble(p){return `<div class="msg${p.mine?' me':''}"><small>${p.mine?'':esc(p.author||'Famille')+' · '}${esc(ago(p.created))}</small>${postMedia(p)}${p.text?`<p>${esc(p.text)}</p>`:''}</div>`}
+async function chatSend(text,blob,name){
+ const fd=new FormData();if(text)fd.append('text',text.slice(0,2000));if(blob)fd.append('file',blob,name);
+ try{await api('/api/posts',{method:'POST',body:fd});await famSync();if(view==='discussion')render();return true}
+ catch(e){toast(e.status===413?'Trop gros (25 Mo maximum)':"Pas envoyé : vérifiez le réseau");return false}}
+VIEWS.discussion=async()=>{
+ if(!F){toast("Créez d'abord l'espace famille dans les réglages");go('accueil');return}
+ const msgs=[...FD.feed].reverse();
+ app.innerHTML=`${bar('Discussion de famille',F.role==='proche'?'proche':'accueil')}
+ <div class="chat">${msgs.map(bubble).join('')||`<div class="panel empty"><b>Pas encore de message</b>Écrivez, parlez ou envoyez une photo à toute la famille.</div>`}</div>
+ <div class="composer panel glass"><button class="cbtn" id="cp" aria-label="Envoyer une photo">${svg('cam')}</button><button class="cbtn" id="cv" aria-label="Message vocal">${svg('mic')}</button>
+ <textarea id="ct" rows="1" placeholder="Écrire un message…">${esc(chatDraft)}</textarea><button class="cbtn send" id="cs" aria-label="Envoyer">${svg('send')}</button></div>`;
+ const ct=document.getElementById('ct');
+ ct.oninput=()=>{chatDraft=ct.value;ct.style.height='auto';ct.style.height=Math.min(140,ct.scrollHeight)+'px'};
+ document.getElementById('cs').onclick=async()=>{const t=ct.value.trim();if(!t)return;ct.disabled=true;chatDraft='';if(!await chatSend(t)){chatDraft=t;ct.disabled=false}};
+ document.getElementById('cv').onclick=()=>voiceSheet(b=>chatSend('',b,'message-vocal.'+(b.type.includes('mp4')?'m4a':'webm')));
+ document.getElementById('cp').onclick=async()=>{const f=await readFile(document.getElementById('fileFam'));if(!f.length)return;let up=f[0];
+  if(/^image/.test(up.type)&&!/gif/.test(up.type)){try{const im=await loadImg(up);up=await toBlob(fit(im,1600),.85);URL.revokeObjectURL(im.src)}catch(e){}}
+  toast('Envoi…');chatSend('',up,f[0].name||'photo.jpg')};
+ feedWire(app);
+ if(FD.feed.length)kvSet('famSeen',Math.max(...FD.feed.map(x=>x.created)));
+ setTimeout(()=>scrollTo(0,document.body.scrollHeight),60);
+};
+setInterval(()=>{if(view==='discussion'&&document.visibilityState==='visible')famSync()},10e3);
 
 /* ---------- Espace famille en ligne (serveur Cloudflare) ---------- */
 // Adresse du serveur : remplie après la mise en ligne. On peut aussi la donner avec ?api=https://...
@@ -1159,7 +1192,7 @@ async function famSync(){
  catch(e){if(e.status===401)toast("Ce téléphone n'est plus relié à l'espace famille")}
  finally{famBusy=false}
  const sig=JSON.stringify([FD.me&&FD.me.today,FD.feed.map(p=>p.id),FD.rem.map(r=>r.id+r.done_at)]);
- if(sig!==famSig){famSig=sig;if(['accueil','famille','proche'].includes(view)&&!document.querySelector('.modal')&&!document.querySelector('.ovl')){const y=scrollY;await render();scrollTo(0,y)}}
+ if(sig!==famSig){famSig=sig;if(['accueil','famille','proche','discussion'].includes(view)&&!(document.activeElement&&document.activeElement.id==='ct')&&!document.querySelector('.modal')&&!document.querySelector('.ovl')){const y=scrollY;await render();scrollTo(0,y)}}
  famAlerts();
 }
 
@@ -1188,6 +1221,7 @@ async function famAlerts(){
    o.querySelector('#lt').onclick=async()=>{snz[r.id]=Date.now()+15*60e3;await kvSet('snooze',snz);close();setTimeout(famAlerts,15*60e3+2000)};
   });return}
  // 3. une nouvelle photo ou un mot de la famille
+ if(view==='discussion')return;
  const seen=(await kvGet('famSeen'))||0;const p=FD.feed.find(x=>!x.mine&&x.created>seen);
  if(p){overlay(`<p class="who">Nouvelle de ${esc(p.author||'la famille')}</p>${postMedia(p,true)}${p.text?`<h1 class="txt">${esc(p.text)}</h1>`:''}
    <button class="big" id="ok">Merci !</button><button class="small" id="all">Voir toutes les nouvelles</button>`,(o,close)=>{
@@ -1217,6 +1251,7 @@ async function famNotif(silent){
 function postMedia(p,big){if(!p.media)return'';const src=esc(mediaSrc(p));
  if(/^video/.test(p.media_type))return `<video src="${src}" controls playsinline preload="metadata"${big?' autoplay muted':''}></video>`;
  if(/^audio/.test(p.media_type))return `<audio src="${src}" controls></audio>`;
+ if(/html/.test(p.media_type))return `<a class="btn ghost booklink" href="${src}" target="_blank" rel="noopener">${svg('book')}Ouvrir le livre</a>`;
  return `<img src="${src}" alt="Photo de ${esc(p.author||'la famille')}" loading="lazy" data-zoom>`}
 function feedHTML(list){if(!list.length)return `<div class="panel empty"><b>Pas encore de nouvelles</b>Les photos, vidéos et mots de la famille arriveront ici.</div>`;
  return list.map(p=>`<div class="post panel glass"><div class="meta"><b>${esc(p.author||'Famille')}</b><span>${ago(p.created)}</span></div>${postMedia(p)}${p.text?`<p>${esc(p.text)}</p>`:''}${p.mine||(F&&F.role==='parent')?`<button class="mini" data-delp="${p.id}">${svg('trash')}Retirer</button>`:''}</div>`).join('')}
@@ -1299,13 +1334,13 @@ VIEWS.proche=async()=>{
  <div class="stat panel glass">${st}</div>
  ${notifOk?'':`<button class="btn ghost" id="nt" style="margin-bottom:12px">${svg('bell')}Recevoir les alertes sur ce téléphone</button>`}
  <div class="tiles">
-  <button class="tile" id="sp"><span class="ic">${svg('photo')}</span><b>Envoyer</b><small>Une photo, une vidéo, un mot</small></button>
+  <button class="tile" data-go="discussion"><span class="ic">${svg('send')}</span><b>Discussion</b><small>Messages, voix, photos</small></button>
   <button class="tile" id="sr"><span class="ic">${svg('bell')}</span><b>Un rappel</b><small>S'affiche en grand chez ${esc(pn)}</small></button>
  </div>
  <div class="label">Rappels</div><div class="panel glass sec">${remHTML(FD.rem)}</div>
- <div class="label">Le fil de la famille</div><div id="fd">${feedHTML(FD.feed)}</div>`;
+`;
  const nt=document.getElementById('nt');if(nt)nt.onclick=async()=>{if(await famNotif())render()};
- document.getElementById('sp').onclick=postSheet;document.getElementById('sr').onclick=remSheet;
+ document.getElementById('sr').onclick=remSheet;
  app.querySelectorAll('[data-delr]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer ce rappel ?','Il ne s\'affichera pas chez '+pn+'.','Oui, supprimer',true))return;try{await api('/api/reminders/'+b.dataset.delr,{method:'DELETE'});await famSync();render()}catch(e){toast('Pas de réseau')}});
  feedWire(app);
 };

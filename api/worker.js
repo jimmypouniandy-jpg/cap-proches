@@ -154,14 +154,14 @@ async function route(req, env, ctx, url) {
     if (file && typeof file === 'object' && file.size) {
       if (file.size > (env.MEDIA ? 80e6 : 25e6)) return json({ error: 'trop gros' }, 413);
       mtype = file.type || 'application/octet-stream';
-      kind = mtype.startsWith('video') ? 'video' : mtype.startsWith('audio') ? 'voix' : 'photo';
+      kind = mtype.startsWith('video') ? 'video' : mtype.startsWith('audio') ? 'voix' : mtype === 'text/html' ? 'livre' : 'photo';
       if (env.MEDIA) await env.MEDIA.put(`${fam}/${id}`, file.stream(), { httpMetadata: { contentType: mtype } });
       else await env.KV.put(`${fam}/${id}`, await file.arrayBuffer(), { metadata: { type: mtype } }); // KV gratuit, sans carte : 25 Mo max
     }
     if (!text && !mtype) return json({ error: 'vide' }, 400);
     await env.DB.prepare('INSERT INTO posts (id, family_id, author_id, kind, text, media_key, media_type, created) VALUES (?,?,?,?,?,?,?,?)')
       .bind(id, fam, me.id, kind, text, mtype ? `${fam}/${id}` : null, mtype, now()).run();
-    const what = kind === 'photo' ? 'une photo' : kind === 'video' ? 'une vidéo' : kind === 'voix' ? 'un message vocal' : 'un message';
+    const what = kind === 'photo' ? 'une photo' : kind === 'video' ? 'une vidéo' : kind === 'voix' ? 'un message vocal' : kind === 'livre' ? 'un livre' : 'un message';
     ctx.waitUntil(notify(env, fam, `${me.name} vous envoie ${what}`, text || 'Ouvrez Cap Proches pour la voir.', { except: me.id, tag: 'post' }));
     return json({ ok: true, id });
   }
@@ -192,12 +192,14 @@ async function route(req, env, ctx, url) {
         return new Response(value.slice(a, b + 1), { status: 206, headers: h });
       }
       h.set('content-length', String(size));
+      if (/html/.test(h.get('content-type') || '')) h.set('content-security-policy', "sandbox; default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'");
       return new Response(value, { headers: h });
     }
     const obj = await env.MEDIA.get(post.media_key, range ? { range: req.headers } : {});
     if (!obj) return new Response('introuvable', { status: 404 });
     const h = new Headers({ 'cache-control': 'private, max-age=31536000, immutable', 'accept-ranges': 'bytes' });
     obj.writeHttpMetadata(h);
+    if (/html/.test(h.get('content-type') || '')) h.set('content-security-policy', "sandbox; default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'");
     if (range && obj.range) {
       const s = obj.range.offset || 0, l = obj.range.length ?? (obj.size - s);
       h.set('content-range', `bytes ${s}-${s + l - 1}/${obj.size}`); h.set('content-length', String(l));

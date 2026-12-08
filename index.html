@@ -960,7 +960,7 @@ function contactSheet(i){
 
 /* ---------- Espace famille en ligne (serveur Cloudflare) ---------- */
 // Adresse du serveur : remplie après la mise en ligne. On peut aussi la donner avec ?api=https://...
-const API_URL='';
+const API_URL='https://cap-proches-api.jimmypouniandy.workers.dev';
 let F=null,FD={me:null,feed:[],rem:[]},famSig='',famBusy=false;
 const apiBase=()=>((F&&F.api)||localStorage.getItem('capApi')||API_URL||'').replace(/\/$/,'');
 async function api(path,o={}){

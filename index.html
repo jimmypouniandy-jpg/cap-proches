@@ -169,6 +169,19 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 .sizes button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
 .sizes button b{line-height:1}.sizes button small{font-size:11px;color:var(--muted);font-weight:700}
 .sizes button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+
+/* Style « Icônes » : comme l'écran d'accueil d'un téléphone, la photo reste visible */
+[data-look=icones] .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 4px}
+:is([data-size=grand],[data-size=tres],[data-size=enorme])[data-look=icones] .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-look=icones] .tile,[data-look=icones] body.photo .tile{background:none!important;border:0;box-shadow:none;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;align-items:center;text-align:center;padding:2px;min-height:0;gap:6px}
+[data-look=icones] .tile .ic{width:3.4em;height:3.4em;border-radius:1em;background:var(--card);box-shadow:0 3px 10px rgba(0,0,0,.22)}
+[data-look=icones] .tile .ic svg{width:55%;height:55%}
+[data-look=icones] .tile small{display:none}
+[data-look=icones] .tile b{font-size:.82rem;font-weight:700}
+[data-look=icones] body.photo .tile b,[data-look=icones] body.photo .face span{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+[data-look=icones] body.photo :is(.top,.faces){background:none!important;border:0;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+[data-look=icones] body.photo :is(.clock,.date,.hello){color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+[data-look=icones] body.photo .label{background:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 @media (prefers-reduced-motion:no-preference){.tile,.btn{transition:transform .08s}}
 @media (max-width:360px){.faces{grid-template-columns:repeat(3,minmax(0,1fr))}.clock{font-size:2rem}}
 </style>
@@ -247,7 +260,7 @@ async function save(){await kvSet('settings',S);apply()}
 
 /* ---------- Apparence ---------- */
 function apply(){
- const r=document.documentElement;r.dataset.skin=S.skin;r.dataset.size=S.size;
+ const r=document.documentElement;r.dataset.skin=S.skin;r.dataset.size=S.size;r.dataset.look=S.look||'cadres';
  const sk=SKINS.find(x=>x[0]===S.skin)||SKINS[0];
  document.querySelector('meta[name=theme-color]').content=sk[3];
  const photo=S.bg==='photo'&&bgURL;
@@ -870,8 +883,9 @@ VIEWS.reglages=async()=>{
  <div class="sec panel"><h2>Taille de l'écran</h2><p class="hint">Touchez pour essayer. Sobre pour ceux qui voient bien, plus grand pour ceux qui voient moins bien.</p><div class="sizes">${[['compact','Compact',14],['normal','Normal',17],['grand','Grand',20],['tres','Très grand',23],['enorme','Énorme',27]].map(z=>`<button data-sz="${z[0]}" aria-pressed="${S.size===z[0]}"><b style="font-size:${z[2]}px">Aa</b><small>${z[1]}</small></button>`).join('')}</div></div>
  <div class="sec panel"><h2>Pour qui ?</h2><p class="hint">Affiché en haut : « Bonjour Maman ».</p><label class="field">Prénom ou surnom<input id="nm" value="${esc(S.name)}" placeholder="Maman" autocomplete="off"></label></div>
  <div class="sec panel"><h2>Couleurs</h2><p class="hint">Touchez un thème pour l'essayer.</p><div class="swatches">${SKINS.map(s=>`<button class="sw" data-sk="${s[0]}" aria-pressed="${S.skin===s[0]}"><i style="background:linear-gradient(135deg,${s[3]} 50%,${s[2]} 50%)"></i>${s[1]}</button>`).join('')}</div></div>
- <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button><button data-bg="photo" aria-pressed="${S.bg==='photo'}">${bgURL?'Changer la photo':'Choisir une photo'}</button></div>
- ${S.bg==='photo'?`<label class="field" style="margin-top:14px">Transparence des cadres : on voit plus ou moins la photo<input type="range" id="op" min="25" max="100" step="5" value="${S.op??86}" style="min-height:44px;accent-color:var(--accent)"></label><div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Photo très visible</span><span>Cadres pleins</span></div>`:''}</div>
+ <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(${bgURL?3:2},minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button>${bgURL?`<button data-bg="photo" aria-pressed="${S.bg==='photo'}" style="background:center/cover url('${bgURL}');color:#fff;text-shadow:0 1px 3px #000">Ma photo</button>`:''}<button data-bg="new">${bgURL?'Autre photo':'Choisir une photo'}</button></div>
+ <h2 style="margin-top:16px">Style des boutons</h2><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-look="cadres" aria-pressed="${(S.look||'cadres')==='cadres'}">Cadres</button><button data-look="icones" aria-pressed="${S.look==='icones'}">Icônes, comme un téléphone</button></div>
+ ${S.bg==='photo'&&S.look!=='icones'?`<label class="field" style="margin-top:14px">Transparence des cadres : on voit plus ou moins la photo<input type="range" id="op" min="0" max="100" step="5" value="${S.op??86}" style="min-height:44px;accent-color:var(--accent)"></label><div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Photo très visible</span><span>Cadres pleins</span></div>`:''}</div>
  <div class="sec panel"><h2>Boutons de l'accueil</h2>${TILES.map(t=>`<label class="check"><input type="checkbox" data-tile="${t[0]}"${S.tiles[t[0]]?' checked':''}>${t[1]}</label>`).join('')}
   <label class="field" style="margin-top:10px">Lien de l'agenda (facultatif)<input id="cal" value="${esc(S.calUrl)}" placeholder="https://calendar.google.com/…" inputmode="url"></label></div>
  <div class="sec panel"><h2>Musique</h2><p class="hint">Les chansons s'ajoutent dans l'écran Musique. Ici, l'appli utilisée pour chercher sur internet ce qui n'est pas dans Ma musique.</p><label class="field">Recherche sur internet<select id="msv">${Object.entries(MUSIC).map(([k,v])=>`<option value="${k}"${(S.music||'ytmusic')===k?' selected':''}>${v[0]}</option>`).join('')}</select></label>
@@ -887,10 +901,13 @@ VIEWS.reglages=async()=>{
  app.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{S.skin=b.dataset.sk;app.querySelectorAll('[data-sk]').forEach(x=>x.setAttribute('aria-pressed',x===b));save()});
  app.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{S.size=b.dataset.sz;app.querySelectorAll('[data-sz]').forEach(x=>x.setAttribute('aria-pressed',x===b));save()});
  app.querySelectorAll('[data-bg]').forEach(b=>b.onclick=async()=>{
-  if(b.dataset.bg==='theme'){S.bg='theme';await save();keep();render();return}
+  keep();if(b.dataset.bg==='theme'){S.bg='theme';await save();stay();return}
+  if(b.dataset.bg==='photo'){S.bg='photo';await save();stay();return}
   const f=await readFile(document.getElementById('fileImg'));if(!f.length)return;
-  try{const im=await loadImg(f[0]);await kvSet('bg',await toBlob(fit(im,1800),.82));URL.revokeObjectURL(im.src);await loadBg();S.bg='photo';await save();keep();render()}catch(e){toast("Cette photo n'a pas pu être utilisée")}
+  try{const im=await loadImg(f[0]);await kvSet('bg',await toBlob(fit(im,1800),.82));URL.revokeObjectURL(im.src);await loadBg();S.bg='photo';await save();stay()}catch(e){toast("Cette photo n'a pas pu être utilisée")}
  });
+ app.querySelectorAll('[data-look]').forEach(b=>b.onclick=async()=>{keep();S.look=b.dataset.look;await save();stay()});
+ function stay(){const y=scrollY;render().then(()=>scrollTo(0,y))}
  const opr=q('op');if(opr)opr.oninput=()=>{S.op=+opr.value;apply()},opr&&(opr.onchange=()=>save());
  app.querySelectorAll('[data-tile]').forEach(c=>c.onchange=()=>{S.tiles[c.dataset.tile]=c.checked;save()});
  app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{keep();contactSheet(+b.dataset.ed)});

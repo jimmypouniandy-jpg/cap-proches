@@ -51,6 +51,9 @@ body.photo[data-ink] .app .tile .ic svg{filter:drop-shadow(0 0 2px var(--card))}
 .ask{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;margin-bottom:6px;border-radius:99px}.ask input{flex:1;border:0;background:none;font-size:1.05rem;min-height:52px;outline:none;color:var(--ink)}.ask input::placeholder{color:var(--muted)}
 .askmic{width:64px;height:64px;flex:none;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink,#fff);display:grid;place-items:center;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}.askmic svg{width:32px;height:32px;stroke:currentColor}.askmic.on{background:var(--alert);animation:pulse 1s infinite}
 .askex span{white-space:nowrap}.askex{margin:0 8px 12px;font-size:.8rem;color:var(--muted);text-align:center}
+.instb{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;margin-bottom:12px;border-radius:22px;border:0;background:var(--accent);color:var(--accent-ink,#fff);text-align:left;font-size:1.15rem;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 60%,#000)}.instb svg{width:40px;height:40px;flex:none;stroke:currentColor}.instb b{display:block}.instb small{display:block;font-size:.8rem;opacity:.92}
+.istep{display:flex;gap:12px;align-items:flex-start;margin:12px 0}.istep p{margin:4px 0 8px;font-size:1.05rem}.inum{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink,#fff);display:grid;place-items:center;font-weight:700}
+.ipic{display:block}.ibar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:#f1f3f4;color:#333;font-size:.85rem;max-width:260px}.ibar.ishare{justify-content:center}.ibar b{font-size:1.4rem}.imenu{display:flex;flex-direction:column;max-width:260px;border-radius:10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);overflow:hidden;color:#333;font-size:.9rem}.imenu i{font-style:normal;padding:9px 12px}.ihl{outline:3px solid #e8453c;outline-offset:-3px;border-radius:8px;font-weight:700}
 .player{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:10px;padding:10px 12px;max-width:624px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .player .pt{flex:1;min-width:0}.player .pt b,.player .pt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player .pt small{color:var(--muted);font-size:.8rem}
 .player .pc{display:flex;gap:6px}.player button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}.player button.main{width:60px;height:60px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.player svg{width:26px;height:26px}
@@ -392,14 +395,14 @@ VIEWS.accueil=async()=>{
  <div class="top panel glass"><div>${S.custom&&S.custom._emblem?(()=>{const f=face('_emblem');return `<div class="famhead">${f.icon}<span>${esc(f.name)}</span></div>`})():''}<div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
   <button class="icon-btn" id="gear" aria-label="Réglages">${svg('gear')}</button></div>
  ${S.help.tel?`<button class="help" id="help">${svg('sos')}<span>Aide<small>Prévenir ${esc(S.help.name||'un proche')} ou appeler</small></span></button>`:''}
- ${askBar()}${famCard()}${feteBanner()}<div id="hx"></div>
+ ${instBtn()}${askBar()}${famCard()}${feteBanner()}<div id="hx"></div>
  <div class="tiles">${tiles}</div>
  ${faces?`<div class="label">Appeler en un appui</div><div class="faces panel glass">${faces}</div>`:''}`;
  const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
  tick();render.tick=setInterval(tick,15000);
  document.getElementById('gear').onclick=lock;
  const h=document.getElementById('help');if(h)h.onclick=helpSheet;
- askWire();homeExtras();
+ askWire();instWire();homeExtras();
 };
 
 /* ---------- L'assistant de l'accueil : on dit ce qu'on veut faire, l'appli s'occupe du reste ---------- */
@@ -2435,7 +2438,7 @@ VIEWS.proche=async()=>{
  else if(me.today.checkAt)st=`<span class="dot ok">✓</span><div><b>${esc(pn)} va bien</b><small>Confirmé à ${esc(fmtHM(me.today.checkAt))} (heure chez ${esc(pn)})</small></div>`;
  else{const late=zparts(famTz()).hm>=me.family.alertTime;st=`<span class="dot ${late?'ko':''}">${late?'!':'…'}</span><div><b>${late?'Pas encore de nouvelles':'En attente du « Tout va bien »'}</b><small>Demandé chaque jour à ${esc(me.family.checkTime)}, vous êtes alerté à ${esc(me.family.alertTime)} sans réponse</small></div>`}
  const notifOk='Notification' in window&&Notification.permission==='granted';
- app.innerHTML=`<div class="top panel glass"><div><div class="hello" style="margin:0">Espace famille</div><div class="date">${esc(pn)}</div></div><button class="icon-btn" data-go="preg" aria-label="Réglages">${svg('gear')}</button></div>
+ app.innerHTML=`${instBtn()}<div class="top panel glass"><div><div class="hello" style="margin:0">Espace famille</div><div class="date">${esc(pn)}</div></div><button class="icon-btn" data-go="preg" aria-label="Réglages">${svg('gear')}</button></div>
  <div class="stat panel glass">${st}</div>
  ${notifOk?'':`<button class="btn ghost" id="nt" style="margin-bottom:12px">${svg('bell')}Recevoir les alertes sur ce téléphone</button>`}
  <div class="tiles">
@@ -2460,7 +2463,7 @@ VIEWS.proche=async()=>{
  <div class="label">Rappels</div><div class="panel glass sec">${remHTML(FD.rem)}</div>
 `;
  const nt=document.getElementById('nt');if(nt)nt.onclick=async()=>{if(await famNotif())render()};
- document.getElementById('sr').onclick=remSheet;
+ document.getElementById('sr').onclick=remSheet;instWire();
  app.querySelectorAll('[data-delr]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer ce rappel ?','Il ne s\'affichera pas chez '+pn+'.','Oui, supprimer',true))return;try{await api('/api/reminders/'+b.dataset.delr,{method:'DELETE'});await famSync();render()}catch(e){toast('Pas de réseau')}});
  feedWire(app);
 };
@@ -2483,15 +2486,43 @@ function shareCode(code){const link=location.origin+location.pathname+'?join='+c
  if(navigator.share)navigator.share({title:'Cap Proches',text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);toast('Message copié, collez-le dans WhatsApp')}}
 
 /* Premier lancement : à qui est ce téléphone ? */
+/* ---------- Installer l'appli sur l'écran d'accueil ---------- */
+let instEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;document.querySelectorAll('.instb').forEach(b=>b.classList.add('ready'))});
+window.addEventListener('appinstalled',()=>{instEvt=null;document.querySelectorAll('.instb').forEach(b=>b.remove());toast('Cap Proches est sur l\'écran d\'accueil !')});
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const instBtn=()=>isApp()?'':`<button class="instb${instEvt?' ready':''}" id="inst">${svg('plus')}<span><b>Installer l'appli</b><small>Une icône Cap Proches sur l'écran du téléphone</small></span></button>`;
+function instWire(){const b=document.getElementById('inst');if(b)b.onclick=installApp}
+async function installApp(){
+ if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>({}));if(r.outcome==='accepted')instEvt=null;return}
+ const ua=navigator.userAgent,url=location.origin+location.pathname;
+ const ios=isIOS,and=/Android/i.test(ua),inApp=/FBAN|FBAV|Instagram|WhatsApp|Messenger|; wv\)|Line\//i.test(ua),
+  chrome=/Chrome\//.test(ua)&&!/EdgA|OPR|SamsungBrowser|MiuiBrowser|XiaoMi|HeyTap|UCBrowser|YaBrowser|Firefox/i.test(ua)&&!inApp,
+  samsung=/SamsungBrowser/i.test(ua),firefox=/Firefox/i.test(ua),safari=ios&&/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS/i.test(ua)&&!inApp;
+ const step=(n,t,pic)=>`<div class="istep"><span class="inum">${n}</span><div><p>${t}</p>${pic||''}</div></div>`;
+ const dots='<span class="ipic"><span class="ibar">cap-proches <span class="ihl">⋮</span></span></span>';
+ const menu=t=>`<span class="ipic"><span class="imenu"><i>Nouvel onglet</i><i class="ihl">${t}</i><i>Paramètres</i></span></span>`;
+ let h;
+ if(ios&&!safari)h=step(1,'Copiez le lien, puis ouvrez-le dans Safari (la boussole bleue).')+`<button class="btn ghost" id="cp">${svg('send')}Copier le lien</button>`;
+ else if(ios)h=step(1,'Touchez le bouton Partager en bas de l\'écran (le carré avec une flèche vers le haut).','<span class="ipic"><span class="ibar ishare"><span class="ihl">⬆︎</span></span></span>')+step(2,'Descendez et touchez « Sur l\'écran d\'accueil ».',menu('Sur l\'écran d\'accueil'))+step(3,'Touchez Ajouter en haut à droite.');
+ else if(and&&!chrome&&!samsung&&!firefox)h=`<p class="hint">Ce navigateur ne sait pas installer l'appli. Ouvrez-la dans Chrome : c'est le plus simple.</p><a class="btn" href="intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome')};end">${svg('eye')}Ouvrir dans Chrome</a>`+step(1,'Ensuite, dans Chrome, touchez à nouveau « Installer l\'appli ».');
+ else if(samsung)h=step(1,'Touchez le menu ☰ en bas à droite.')+step(2,'Touchez « Ajouter page à », puis « Écran d\'accueil ».',menu('Ajouter page à'));
+ else if(firefox)h=step(1,'Touchez ⋮ en haut ou en bas à droite.')+step(2,'Touchez « Installer » ou « Ajouter à l\'écran d\'accueil ».',menu('Installer'));
+ else if(and)h=step(1,'Touchez les 3 petits points ⋮ en haut à droite de Chrome.',dots)+step(2,'Touchez « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».',menu('Ajouter à l\'écran d\'accueil'))+step(3,'Touchez Installer (ou Ajouter). L\'icône arrive sur l\'écran du téléphone.');
+ else h=step(1,'Sur ordinateur, cliquez sur l\'icône d\'installation à droite de la barre d\'adresse, ou ouvrez ce lien sur le téléphone.')+`<button class="btn ghost" id="cp">${svg('send')}Copier le lien</button>`;
+ modal(`<h2>Installer Cap Proches</h2>${h}<p class="note">Ensuite, ouvrez toujours Cap Proches depuis son icône, comme une vraie appli.</p><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{
+  el.querySelector('#cx').onclick=close;const cp=el.querySelector('#cp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Lien copié')}catch(e){toast(url)}}});
+}
+
 VIEWS.bienvenue=async()=>{
  const code=new URLSearchParams(location.search).get('join')||'';
- app.innerHTML=`<div class="welcome"><h2>Bienvenue dans Cap Proches</h2><p>À qui est ce téléphone ?</p></div>
+ app.innerHTML=`${instBtn()}<div class="welcome"><h2>Bienvenue dans Cap Proches</h2><p>À qui est ce téléphone ?</p></div>
  <button class="fban panel glass" id="rgb">${svg('monde')}<span><b>${esc(REG().n)}</b> · ${esc((UILANGS.find(l=>l[0]===(S.ui||'fr'))||UILANGS[0])[1])}<br><small>Pays et langues : toucher pour changer</small></span></button>
  <button class="tile wide" id="par"><span class="ic">${svg('heart')}</span><b>Au parent</b><small>Maman, Papa, Mamie… On règle son écran simple.</small></button>
  <button class="tile wide" id="pro"><span class="ic">${svg('phone')}</span><b>À un proche</b><small>Enfant, petit-enfant : envoyer des photos et des rappels, savoir que tout va bien.</small></button>`;
  document.getElementById('par').onclick=async()=>{S.mode='parent';await save();go('reglages')};
  document.getElementById('pro').onclick=()=>joinSheet(code);
- document.getElementById('rgb').onclick=()=>regionSheet(render);
+ document.getElementById('rgb').onclick=()=>regionSheet(render);instWire();
  if(code)joinSheet(code);
 };
 function joinSheet(code){

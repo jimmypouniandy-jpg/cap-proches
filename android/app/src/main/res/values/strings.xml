@@ -1,0 +1,4 @@
+<resources>
+  <string name="app_name">Cap Proches</string>
+  <string name="asset_statements">[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"web","site":"https://jimmypouniandy-jpg.github.io"}}]</string>
+</resources>

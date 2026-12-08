@@ -38,6 +38,16 @@ button{cursor:pointer}
 .panel{background:var(--card);border:2px solid var(--line);border-radius:22px}
 body.photo .glass,body.photo .tile,body.photo .folder,body.photo .doc,body.photo .icon-btn,body.photo .back,body.photo .panel{background:color-mix(in srgb,var(--card) var(--op,86%),transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 body.photo .tile b,body.photo .hello,body.photo .clock,body.photo .doc b{text-shadow:0 0 6px color-mix(in srgb,var(--card) 80%,transparent)}
+body.photo[data-ink=dark] .app{--ink:#101a19;--muted:#26302f;text-shadow:0 0 2px #fff,0 0 6px rgba(255,255,255,.95),0 0 12px rgba(255,255,255,.7)}
+body.photo[data-ink=light] .app{--ink:#fff;--muted:#f2f2f2;text-shadow:0 0 2px #000,0 0 6px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6)}
+body.photo[data-ink] .app :is(.btn,.help,input,select,textarea,.chips button,.seg button,.mini){text-shadow:none}
+body.photo[data-ink] .app .tile .ic svg{filter:drop-shadow(0 0 2px var(--card))}
+[data-look=icones] body.photo[data-ink=dark] :is(.tile b,.face span,.clock,.date,.hello){color:#101a19;text-shadow:0 0 2px #fff,0 0 6px rgba(255,255,255,.95)}
+.micw{position:relative;display:flex;flex-direction:column}.micw>input,.micw>textarea{width:100%;padding-right:58px!important}
+.micb{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--accent);display:grid;place-items:center;padding:0}.micw>textarea+.micb{top:5px;transform:none}
+.micb svg{width:24px;height:24px}.micb.on{background:var(--alert);color:var(--alert-ink);animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.6}}
+.tile.dos .dmini{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;width:54px;height:54px;padding:5px;border-radius:16px;background:var(--soft)}.dmini i{display:grid;place-items:center}.dmini svg{width:17px;height:17px;stroke:var(--accent)}
+[data-look=icones] .tile.dos .dmini{width:3.4em;height:3.4em;border-radius:1em;background:var(--card);box-shadow:0 3px 10px rgba(0,0,0,.22)}
 .player{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:10px;padding:10px 12px;max-width:624px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .player .pt{flex:1;min-width:0}.player .pt b,.player .pt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player .pt small{color:var(--muted);font-size:.8rem}
 .player .pc{display:flex;gap:6px}.player button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}.player button.main{width:60px;height:60px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.player svg{width:26px;height:26px}
@@ -301,7 +311,7 @@ const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a',
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
 const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Langues et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['chansons','Chansons de la famille','Les paroles et nos voix','music'],['portraitmois','Le portrait du mois','Quelqu\'un à l\'honneur','etoile'],['lettres','Boîte aux lettres','Les dessins des petits','lettre'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
 const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,mots:true,quatremains:true,quiz:true,chansons:true,portraitmois:true,lettres:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
-let S=structuredClone(DEFAULTS), bgURL='';
+let S=structuredClone(DEFAULTS), bgURL='', bgLum=.5;
 
 let dbp=null;
 function db(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('capproches',4);r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('kv'))d.createObjectStore('kv');for(const n of ['media','docs','carnets','notes','songs','souvenirs','recettes'])if(!has(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
@@ -322,9 +332,12 @@ function apply(){
  document.querySelector('meta[name=theme-color]').content=sk[3];
  const photo=S.bg==='photo'&&bgURL;
  document.body.classList.toggle('photo',!!photo);
- document.body.style.setProperty('--op',(S.op??86)+'%');document.body.style.setProperty('--photo',photo?`url("${bgURL}")`:'none');
+ document.body.style.setProperty('--op',(S.op??86)+'%');document.body.dataset.ink=inkMode();document.body.style.setProperty('--photo',photo?`url("${bgURL}")`:'none');
 }
-async function loadBg(){if(bgURL)URL.revokeObjectURL(bgURL);bgURL='';const b=await kvGet('bg');if(b instanceof Blob)bgURL=URL.createObjectURL(b)}
+async function loadBg(){if(bgURL)URL.revokeObjectURL(bgURL);bgURL='';const b=await kvGet('bg');if(b instanceof Blob){bgURL=URL.createObjectURL(b);bgLum=await lumOf(bgURL)}}
+// clarté moyenne de la photo de fond (0 = noire, 1 = blanche) : sert à choisir un texte lisible
+function lumOf(u){return new Promise(r=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let t=0;for(let i=0;i<d.length;i+=4)t+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;r(t/(d.length/4))}catch(e){r(.5)}};im.onerror=()=>r(.5);im.src=u})}
+function inkMode(){if(!(S.bg==='photo'&&bgURL))return'';const k=S.ink||'auto';if(k!=='auto')return k;return (S.look==='icones'||(S.op??86)<65)?(bgLum>.55?'dark':'light'):''}
 
 /* ---------- Outils ---------- */
 let toastT;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),3200)}
@@ -346,17 +359,23 @@ const GEM=/Android/i.test(navigator.userAgent)?'intent:#Intent;action=android.in
 /* ---------- Navigation ---------- */
 const app=document.getElementById('app');
 let view='accueil',param=null,unlocked=false;
-function go(v,p){param=p??null;if(location.hash!=='#'+v)location.hash=v;else render()}
-window.addEventListener('hashchange',()=>{view=(location.hash.slice(1)||'accueil');if(view==='reglages'&&!unlocked&&S.setup){view='accueil';history.replaceState(null,'','#accueil')}render()});
+// on garde la position de chaque écran : en revenant en arrière, on retrouve l'endroit où l'on était
+const NAV=[],SCR={};let backTap=false,lastDos=null;const navKey=()=>view+'|'+(param??'');
+function go(v,p){SCR[navKey()]=scrollY;param=p??null;if(location.hash!=='#'+v)location.hash=v;else render()}
+window.addEventListener('hashchange',()=>{const prev=view;view=(location.hash.slice(1)||'accueil');if(view==='reglages'&&!unlocked&&S.setup){view='accueil';history.replaceState(null,'','#accueil')}
+ const back=backTap||(NAV.length>1&&NAV[NAV.length-2]===view);backTap=false;
+ if(back){while(NAV.length&&NAV[NAV.length-1]!==view)NAV.pop()}else if(NAV[NAV.length-1]!==view)NAV.push(view);if(NAV.length>30)NAV.shift();
+ render(back)});
 const backBtn=(to='accueil')=>`<button class="back" data-go="${to}">${svg('back')}Retour</button>`;
 const bar=(title,to)=>`<div class="bar panel glass">${backBtn(to)}<h1>${esc(title)}</h1></div>`;
-app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go,g.dataset.p)}});
+app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.classList.contains('back')){backTap=true;if(g.dataset.go==='accueil'&&NAV[NAV.length-2]==='groupe'&&lastDos){go('groupe',lastDos);return}}go(g.dataset.go,g.dataset.p)}});
 
-async function render(){
- apply();clearInterval(render.tick);
+async function render(back){
+ if(view==='groupe')lastDos=param;
+ apply();clearInterval(render.tick);const y0=back===true?(SCR[navKey()]||0):0;
  const v=VIEWS[view]||VIEWS.accueil;
  try{await v()}catch(err){console.error(err);app.innerHTML=`<div class="panel empty"><b>Petit souci</b>Cet écran n'a pas pu s'ouvrir.<br><br><button class="btn" data-go="accueil">Revenir à l'accueil</button></div>`}
- window.scrollTo(0,0);
+ window.scrollTo(0,y0);
 }
 
 /* ---------- Écrans ---------- */
@@ -364,11 +383,7 @@ const VIEWS={};
 VIEWS.accueil=async()=>{
  if(F&&F.role==='proche'){go('proche');return}
  if(!S.setup){go(apiBase()&&!S.mode?'bienvenue':'reglages');return}
- const tiles=tileOrder().map(id=>TILES.find(t=>t[0]===id)).filter(t=>S.tiles[t[0]]&&(!['famille','discussion'].includes(t[0])||F)).map(t=>{
-  const f=face(t[0]),inner=`${f.icon}<b>${esc(f.name)}</b><small>${esc(f.sub)}</small>`;
-  if(t[0]==='regarder')return `<a class="tile" href="https://gemini.google.com/app" target="_blank" rel="noopener">${inner}</a>`;
-  if(t[0]==='agenda')return `<a class="tile" href="${esc(S.calUrl||'https://calendar.google.com/calendar/r')}" target="_blank" rel="noopener">${inner}</a>`;
-  return `<button class="tile" data-go="${t[0]}">${inner}</button>`}).join('');
+ const tiles=homeItems().map(x=>x.dos?dosTile(x):tileHTML(x.id)).join('');
  const faces=S.contacts.slice(0,4).map(c=>`<a class="face" href="${telHref(c.tel)}">${avatar(c)}<span>${esc(c.name)}</span></a>`).join('');
  app.innerHTML=`
  <div class="top panel glass"><div>${S.custom&&S.custom._emblem?(()=>{const f=face('_emblem');return `<div class="famhead">${f.icon}<span>${esc(f.name)}</span></div>`})():''}<div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
@@ -383,6 +398,26 @@ VIEWS.accueil=async()=>{
  const h=document.getElementById('help');if(h)h.onclick=helpSheet;
  homeExtras();
 };
+
+/* Tuiles et dossiers de l'accueil */
+const activeIds=()=>tileOrder().filter(id=>S.tiles[id]&&TILES.find(t=>t[0]===id)&&(!['famille','discussion'].includes(id)||F));
+function tileHTML(id){const f=face(id),inner=`${f.icon}<b>${esc(f.name)}</b><small>${esc(f.sub)}</small>`;
+ if(id==='regarder')return `<a class="tile" href="https://gemini.google.com/app" target="_blank" rel="noopener">${inner}</a>`;
+ if(id==='agenda')return `<a class="tile" href="${esc(S.calUrl||'https://calendar.google.com/calendar/r')}" target="_blank" rel="noopener">${inner}</a>`;
+ return `<button class="tile" data-go="${id}">${inner}</button>`}
+// dossiers : les activités proches sont rangées ensemble, l'accueil reste léger
+const DOSSIERS=[['cuisine','Cuisine','Recettes et plats en famille','pot',['recettes','quatremains']],
+ ['memoire','Mémoire de famille','Souvenirs, lieux, objets, messages','livre',['memoire','histoires','futur','coffre','cejour','carte','objets','savoir','chansons','mots']],
+ ['ensemble','En famille','Jeux, lettres, rituels, fêtes','heart',['lettres','portraitmois','dimanche','quiz','fetes']],
+ ['photos','Photos et vidéos','Album et films souvenirs','photo',['album','moments']],
+ ['notes','Mes notes','Idées, pense-bête, questions','pen',['idees','pensebete','oubli']],
+ ['pratique','Papiers et pratique','Scanner, ranger, lire','folder',['scanner','papiers','regarder']]];
+function homeItems(){const ids=activeIds();if(S.folders===false)return ids.map(id=>({id}));const out=[],done=new Set();
+ ids.forEach(id=>{if(done.has(id))return;const d=DOSSIERS.find(x=>x[4].includes(id));const ins=d?ids.filter(x=>d[4].includes(x)):[];
+  if(d&&ins.length>1){ins.forEach(x=>done.add(x));out.push({dos:d,ids:ins})}else{done.add(id);out.push({id})}});return out}
+const dosTile=x=>`<button class="tile dos" data-go="groupe" data-p="${x.dos[0]}"><span class="dmini">${x.ids.slice(0,4).map(id=>`<i>${svg(tileInfo(id).ic)}</i>`).join('')}</span><b>${esc(x.dos[1])}</b><small>${x.ids.length} activités</small></button>`;
+VIEWS.groupe=async()=>{const x=homeItems().find(i=>i.dos&&i.dos[0]===param);if(!x){go('accueil');return}
+ app.innerHTML=`${bar(x.dos[1])}<p class="hint" style="margin:0 4px 12px">${esc(x.dos[2])}</p><div class="tiles">${x.ids.map(tileHTML).join('')}</div>`};
 
 VIEWS.appeler=async()=>{
  const list=S.contacts.map(c=>`<div class="person panel glass">${avatar(c)}<h2>${esc(c.name)}</h2>
@@ -700,6 +735,24 @@ function voiceSheet(done){
  });
 }
 
+/* Un micro sur chaque champ où l'on écrit : on parle, ça s'écrit */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let dictRec=null;
+function micUp(root){if(!SRC||!root.querySelectorAll)return;
+ root.querySelectorAll('input:not([type]),input[type=text],input[type=search],textarea').forEach(inp=>{
+  if(inp.dataset.mic||inp.id==='tx'||inp.id==='ct'||inp.closest('[data-nomic]')||/tel|numeric|url|email|decimal/.test(inp.inputMode||''))return;
+  inp.dataset.mic=1;const w=document.createElement('span');w.className='micw';inp.parentNode.insertBefore(w,inp);w.append(inp);
+  const b=document.createElement('button');b.type='button';b.className='micb';b.setAttribute('aria-label','Dicter');b.innerHTML=svg('mic');w.append(b);
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();dictate(inp,b)}})}
+function dictate(inp,b){
+ if(dictRec){const was=dictRec._b;try{dictRec.stop()}catch(e){}dictRec=null;if(was===b)return}
+ const r=new SRC();r.lang=VLANG();r.interimResults=true;r.continuous=inp.tagName==='TEXTAREA';r._b=b;dictRec=r;
+ const base=inp.value?inp.value.replace(/\s*$/,' '):'';
+ r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;t=t.trim();if(!base&&t)t=t.charAt(0).toUpperCase()+t.slice(1);inp.value=base+t;inp.dispatchEvent(new Event('input',{bubbles:true}))};
+ r.onerror=e=>{if(e.error==='not-allowed')toast('Autorisez le micro pour dicter')};
+ r.onend=()=>{b.classList.remove('on');if(dictRec===r)dictRec=null;inp.dispatchEvent(new Event('change',{bubbles:true}))};
+ try{r.start();b.classList.add('on');toast('Parlez, ça s\'écrit')}catch(e){toast('La dictée ne marche pas ici');dictRec=null}}
+new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===1)micUp(n)})}).observe(document.body,{childList:true,subtree:true});
+
 /* Dire puis valider : dictée courte avec repli clavier */
 function voiceAsk(title,hint,ph,done){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false;
@@ -948,7 +1001,8 @@ VIEWS.reglages=async()=>{
  <div class="sec panel"><h2>Couleurs</h2><p class="hint">Touchez un thème pour l'essayer.</p><div class="swatches">${SKINS.map(s=>`<button class="sw" data-sk="${s[0]}" aria-pressed="${S.skin===s[0]}"><i style="background:linear-gradient(135deg,${s[3]} 50%,${s[2]} 50%)"></i>${s[1]}</button>`).join('')}</div></div>
  <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(${bgURL?3:2},minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button>${bgURL?`<button data-bg="photo" aria-pressed="${S.bg==='photo'}" style="background:center/cover url('${bgURL}');color:#fff;text-shadow:0 1px 3px #000">Ma photo</button>`:''}<button data-bg="new">${bgURL?'Autre photo':'Choisir une photo'}</button></div>
  <h2 style="margin-top:16px">Style des boutons</h2><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-look="cadres" aria-pressed="${(S.look||'cadres')==='cadres'}">Cadres</button><button data-look="icones" aria-pressed="${S.look==='icones'}">Icônes, comme un téléphone</button></div>
- ${S.bg==='photo'&&S.look!=='icones'?`<label class="field" style="margin-top:14px">Transparence des cadres : on voit plus ou moins la photo<input type="range" id="op" min="0" max="100" step="5" value="${S.op??86}" style="min-height:44px;accent-color:var(--accent)"></label><div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Photo très visible</span><span>Cadres pleins</span></div>`:''}</div>
+ ${S.bg==='photo'&&S.look!=='icones'?`<label class="field" style="margin-top:14px">Transparence des cadres : on voit plus ou moins la photo<input type="range" id="op" min="0" max="100" step="5" value="${S.op??86}" style="min-height:44px;accent-color:var(--accent)"></label><div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Photo très visible</span><span>Cadres pleins</span></div>`:''}
+ ${S.bg==='photo'?`<h2 style="margin-top:16px">Couleur du texte sur la photo</h2><p class="hint">« Automatique » choisit un texte foncé ou clair selon la photo, pour qu'il reste toujours lisible.</p><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['auto','Automatique'],['dark','Foncé'],['light','Clair']].map(k=>`<button data-ink="${k[0]}" aria-pressed="${(S.ink||'auto')===k[0]}">${k[1]}</button>`).join('')}</div>`:''}</div>
  <div class="sec panel"><h2>Les activités</h2><p class="hint">Choisissez les tuiles de l'accueil et leur ordre : musique, recettes, souvenirs…</p><button class="btn" id="shop">${svg('plus')}Ajouter ou retirer des activités</button>
   <label class="field" style="margin-top:12px">Lien de l'agenda (facultatif)<input id="cal" value="${esc(S.calUrl)}" placeholder="https://calendar.google.com/…" inputmode="url"></label></div>
  <div class="sec panel"><h2>Musique</h2><p class="hint">Les chansons s'ajoutent dans l'écran Musique. Ici, l'appli utilisée pour chercher sur internet ce qui n'est pas dans Ma musique.</p><label class="field">Recherche sur internet<select id="msv">${Object.entries(MUSIC).map(([k,v])=>`<option value="${k}"${(S.music||'ytmusic')===k?' selected':''}>${v[0]}</option>`).join('')}</select></label>
@@ -971,6 +1025,7 @@ VIEWS.reglages=async()=>{
   try{const im=await loadImg(f[0]);await kvSet('bg',await toBlob(fit(im,1800),.82));URL.revokeObjectURL(im.src);await loadBg();S.bg='photo';await save();stay()}catch(e){toast("Cette photo n'a pas pu être utilisée")}
  });
  app.querySelectorAll('[data-look]').forEach(b=>b.onclick=async()=>{keep();S.look=b.dataset.look;await save();stay()});
+ app.querySelectorAll('[data-ink]').forEach(b=>b.onclick=async()=>{keep();S.ink=b.dataset.ink;app.querySelectorAll('[data-ink]').forEach(x=>x.setAttribute('aria-pressed',x===b));await save()});
  function stay(){const y=scrollY;render().then(()=>scrollTo(0,y))}
  const opr=q('op');if(opr)opr.oninput=()=>{S.op=+opr.value;apply()},opr&&(opr.onchange=()=>save());
  q('shop').onclick=()=>{keep();save().then(()=>go('boutique'))};
@@ -1020,6 +1075,7 @@ VIEWS.boutique=async()=>{
  const on=tileOrder().filter(id=>S.tiles[id]);
  app.innerHTML=`${bar('Les activités','reglages')}
  <p class="hint" style="margin:0 4px 12px">Ajoutez ce qui plaît, retirez le reste. Touchez « Modifier » pour choisir le nom, le symbole et la couleur de chaque tuile. Tout est compris.</p>
+ <div class="panel glass sec"><h2>Ranger en dossiers</h2><p class="hint">Les activités proches se regroupent dans un dossier (Cuisine, Mémoire de famille…) pour un accueil plus léger.</p><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-fo="1" aria-pressed="${S.folders!==false}">En dossiers</button><button data-fo="0" aria-pressed="${S.folders===false}">Toutes à plat</button></div></div>
  <div class="label">Sur l'accueil, dans cet ordre</div><div class="panel glass sec">${on.map((id,i)=>{const t=tileInfo(id);const f=face(id);return `<div class="rem bq">${f.icon}<div><b>${esc(f.name)}</b></div><button class="mini" data-ed="${id}">Modifier</button>${i?`<button class="mini" data-up="${id}" aria-label="Monter">▲</button>`:''}<button class="mini" data-off="${id}" aria-label="Retirer">✕</button></div>`}).join('')||'<p class="hint">Aucune activité.</p>'}</div>
  ${CATS.map(c=>`<div class="label">${c[1]} · <span style="font-weight:400">${c[2]}</span></div><div class="shop">${c[3].map(id=>{const t=tileInfo(id);if(!t||id==='famille')return'';const act=!t.soon&&S.tiles[id];
   return `<div class="shopi panel glass${t.soon?' soon':''}">${t.soon?`<span class="ic">${svg(t.ic)}</span>`:face(id).icon}<b>${esc(t.name)}</b><small>${esc(t.sub)}</small>${t.soon?'<em>Bientôt</em>':act?`<button class="mini" data-off="${id}">✓ Ajoutée</button>`:`<button class="mini add" data-on="${id}">${svg('plus')}Ajouter</button>`}</div>`}).join('')}</div>`).join('')}
@@ -1028,6 +1084,7 @@ VIEWS.boutique=async()=>{
  app.querySelectorAll('[data-on]').forEach(b=>b.onclick=async()=>{S.tiles[b.dataset.on]=true;const o=tileOrder().filter(x=>x!==b.dataset.on);o.push(b.dataset.on);S.order=o;await save();stay()});
  app.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{S.tiles[b.dataset.off]=false;await save();stay()});
  app.querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{const o=tileOrder(),i=o.indexOf(b.dataset.up);let j=i-1;while(j>=0&&!S.tiles[o[j]])j--;if(j>=0){[o[j],o[i]]=[o[i],o[j]];S.order=o;await save();stay()}});
+ app.querySelectorAll('[data-fo]').forEach(b=>b.onclick=async()=>{S.folders=b.dataset.fo==='1';await save();stay()});
  function stay(){const y=scrollY;render().then(()=>scrollTo(0,y))}
 };
 
@@ -1696,7 +1753,7 @@ async function homeExtras(){
   const nl=S.tiles.lettres?nonLues():[];if(nl.length){const t=nl[0];h=(nl.length>1?`<button class="fban panel glass neuf" data-go="lettres">${svg('lettre')}<span><b>${nl.length} lettres dans la boîte !</b> Touchez pour les voir.</span></button>`:`<button class="fban panel glass neuf" data-go="lettre" data-p="${t.id}">${svg('lettre')}<span><b>Une lettre de ${esc(t.author||'?')} !</b> Touchez pour la voir.</span></button>`)+h}
   const m=S.tiles.portraitmois&&curMois();if(m)h+=`<button class="fban panel glass" data-go="mois" data-p="${m.id}">${svg('etoile')}<span><b>À l'honneur ce mois-ci : ${esc(m.title)}</b> · ${kids(m.id).length} mot${kids(m.id).length>1?'s':''} de la famille</span></button>`;
   else if(S.tiles.portraitmois&&new Date().getDate()<=7)h+=`<button class="fban panel glass" data-go="portraitmois">${svg('etoile')}<span><b>Nouveau mois !</b> Qui met-on à l'honneur ?</span></button>`}catch(e){}}
- if(view==='accueil'&&box.isConnected)box.innerHTML=h;
+ if(view==='accueil'&&box.isConnected){const h0=box.offsetHeight,y=scrollY;box.innerHTML=h;if(y>box.offsetTop)scrollTo(0,y+box.offsetHeight-h0)}
 }
 
 /* ---------- La chanson de la famille : paroles et voix de chacun ---------- */
@@ -2050,14 +2107,12 @@ function recEdit(r0){
  modal(`<h2>${r.id?'Modifier la recette':'Nouvelle recette'}</h2>
  <label class="field">Nom du plat<input id="rt" value="${esc(r.title||'')}" placeholder="${esc(regionPlats()[1])} de Mamie" autocomplete="off"></label>
  <label class="field">Sorte<select id="rc">${RCATS.map(c=>`<option${c===r.cat?' selected':''}>${c}</option>`).join('')}</select></label>
- <label class="field">Ingrédients<textarea id="ri" rows="4" placeholder="1 poulet&#10;3 tomates&#10;…">${esc(r.ingr||'')}</textarea></label><button class="mini" id="di">${svg('mic')}Dire les ingrédients</button>
- <label class="field" style="margin-top:12px">Préparation<textarea id="rs" rows="5" placeholder="Faire revenir les oignons…">${esc(r.steps||'')}</textarea></label><button class="mini" id="ds">${svg('mic')}Dire la préparation</button>
+ <label class="field">Ingrédients<textarea id="ri" rows="4" placeholder="1 poulet&#10;3 tomates&#10;…">${esc(r.ingr||'')}</textarea></label>
+ <label class="field" style="margin-top:12px">Préparation<textarea id="rs" rows="5" placeholder="Faire revenir les oignons…">${esc(r.steps||'')}</textarea></label>
  <div id="rp" style="margin:12px 0">${r.photo?`<img src="${objURL(r.photo)}" style="width:100%;border-radius:14px" alt="">`:''}</div><button class="btn ghost" id="ph">${svg('cam')}${r.photo?'Changer la photo':'Photo du plat'}</button>
  ${F&&F.role==='parent'?`<label class="check"><input type="checkbox" id="fam"${r.id?'':' checked'}>L'envoyer aussi à la famille</label>`:''}
  <button class="btn" id="ok">Enregistrer</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
   const keep=()=>{r.title=el.querySelector('#rt').value.trim();r.cat=el.querySelector('#rc').value;r.ingr=el.querySelector('#ri').value.trim();r.steps=el.querySelector('#rs').value.trim()};
-  el.querySelector('#di').onclick=()=>{keep();close();textSheet(r.ingr||'',true,t=>{r.ingr=t;recEdit(r)})};
-  el.querySelector('#ds').onclick=()=>{keep();close();textSheet(r.steps||'',true,t=>{r.steps=t;recEdit(r)})};
   el.querySelector('#ph').onclick=async()=>{const f=await readFile(document.getElementById('fileImg'));if(!f.length)return;try{const im=await loadImg(f[0]);r.photo=await toBlob(fit(im,1600),.85);URL.revokeObjectURL(im.src);el.querySelector('#rp').innerHTML=`<img src="${objURL(r.photo)}" style="width:100%;border-radius:14px" alt="">`}catch(e){toast("Cette photo n'a pas pu être ouverte")}};
   el.querySelector('#cx').onclick=close;
   el.querySelector('#ok').onclick=async()=>{keep();if(!r.title){toast('Donnez un nom au plat');return}const isNew=!r.id;if(isNew){r.id=uid();r.date=Date.now()}await put('recettes',r);const fam=el.querySelector('#fam');close();toast('Recette gardée');

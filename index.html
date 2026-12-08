@@ -1110,6 +1110,41 @@ const LUNAR={chinois:[['chinese','1','1','Nouvel An chinois','Fête du printemps
  musulman:[['islamic-umalqura','1','1','Nouvel an hégirien','Début de la nouvelle année musulmane.'],['islamic-umalqura','3','12','Mawlid','On célèbre la naissance du Prophète.'],['islamic-umalqura','9','1','Début du Ramadan','Un mois de jeûne, de partage et de prière.'],['islamic-umalqura','10','1','Aïd el-Fitr','La fin du Ramadan, on fête en famille.'],['islamic-umalqura','12','10','Aïd el-Kébir','La fête du sacrifice, on partage avec les proches.']],
  juif:[['hebrew','Tishri','1','Roch Hachana','Le Nouvel An juif : pomme trempée dans le miel.'],['hebrew','Tishri','10','Yom Kippour','Le jour du Grand Pardon.'],['hebrew','Kislev','25','Hanoucca','La fête des lumières, huit bougies.'],['hebrew','Nisan','15','Pessah','La Pâque juive, la sortie d\'Égypte.']]};
 
+/* ---------- Langue de l'appli : traduction de l'écran (français par défaut) ---------- */
+let I18={on:false,ex:new Map(),pats:[]};
+function i18Build(dict){
+ const ex=new Map(),pats=[];
+ const add=(k,v)=>{k=k.trim();v=v.trim();if(!k)return;if(!k.includes('{}')){if(!ex.has(k))ex.set(k,v);return}
+  const re=new RegExp('^'+k.split('{}').map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.*?)')+'$','s');pats.push([re,v])};
+ for(const [k0,v0] of Object.entries(dict)){add(k0,v0);
+  let k=k0,v=v0;while(k.startsWith('{}')&&v.startsWith('{}')){k=k.slice(2);v=v.slice(2)}while(k.endsWith('{}')&&v.endsWith('{}')){k=k.slice(0,-2);v=v.slice(0,-2)}
+  if(k!==k0)add(k,v)}
+ pats.sort((a,b)=>b[0].source.length-a[0].source.length);
+ I18={on:true,ex,pats}}
+function trS(s){if(!I18.on||!s)return s;const t=s.trim();if(!t)return s;
+ let r=I18.ex.get(t);
+ if(r==null)for(const [re,v] of I18.pats){const m=t.match(re);if(m){let i=1;r=v.replace(/\{\}/g,()=>{const g=m[i++]||'';return I18.ex.get(g.trim())??g});break}}
+ if(r==null)return s;const lead=s.match(/^\s*/)[0],tail=s.match(/\s*$/)[0];return lead+r+tail}
+const TA=['placeholder','aria-label','title','alt'];
+function trAttrs(e){for(const a of TA)if(e.hasAttribute(a)){const v=e.getAttribute(a),t=trS(v);if(t!==v)e.setAttribute(a,t)}}
+function trText(n){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||(p.closest&&p.closest('[translate=no],.souvtxt,svg')))return;const v=n.nodeValue,t=trS(v);if(t!==v)n.nodeValue=t}
+const trFilter={acceptNode:x=>{if(x.nodeType!==1)return NodeFilter.FILTER_ACCEPT;if(x.nodeName==='TEXTAREA'){trAttrs(x);return NodeFilter.FILTER_REJECT}
+ return (x.getAttribute('translate')==='no'||x.classList.contains('souvtxt')||/^(SCRIPT|STYLE|svg)$/i.test(x.nodeName))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}};
+function trNode(n){if(!I18.on)return;
+ if(n.nodeType===3)return trText(n);
+ if(n.nodeType!==1||(n.closest&&n.closest('[translate=no],.souvtxt,svg')))return;
+ trAttrs(n);const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,trFilter);let c;while((c=w.nextNode())){if(c.nodeType===1)trAttrs(c);else trText(c)}}
+let i18Obs=null;
+async function i18Init(){
+ const l=S.ui||'fr';document.documentElement.lang=l==='rcf'?'fr':l;
+ if(i18Obs){i18Obs.disconnect();i18Obs=null}
+ if(l==='fr'){I18={on:false,ex:new Map(),pats:[]};return}
+ try{const r=await fetch('lang/'+l+'.json');if(!r.ok)throw 0;i18Build(await r.json())}catch(e){I18.on=false;return}
+ trNode(document.body);
+ i18Obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')continue;m.addedNodes.forEach(trNode);if(m.type==='attributes')trNode(m.target)}});
+ i18Obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['placeholder','aria-label']});
+}
+
 /* ---------- Une appli pour toutes les familles : pays, langues, traditions ----------
    Chaque famille choisit son pays ou sa région : fêtes, plats, exemples et voix suivent. */
 const REGIONS={
@@ -1179,7 +1214,7 @@ const NATFIX={
  uk:['Royaume-Uni et Irlande',[['03-17','Saint Patrick','La fête de l\'Irlande, tout en vert.'],['11-05','Guy Fawkes Night','Feux de joie et feux d\'artifice.'],['11-11','Remembrance Day','Le coquelicot pour ceux de la guerre.']]],
  usa:['États-Unis',[['07-04','Independence Day','Pique-niques et feux d\'artifice.'],['11-11','Veterans Day','On honore les anciens combattants.']]],
  inde:['Inde',[['01-26','Republic Day','La fête de la République, grand défilé.'],['08-15','Fête de l\'indépendance','Cerfs-volants et drapeaux.'],['10-02','Gandhi Jayanti','La naissance de Gandhi.']]]};
-const UILANGS=[['fr','Français',1],['en','English',0],['es','Español',0],['pt','Português',0],['rcf','Kréol rényoné',0]];
+const UILANGS=[['fr','Français',1],['en','English',1],['es','Español',0],['pt','Português',0],['rcf','Kréol rényoné',0]];
 const REG=()=>REGIONS[S.region]||REGIONS.xx;
 const EX=k=>REG().ex[k]||REGIONS.xx.ex[k];
 const regionPlats=()=>REG().plats;
@@ -1201,7 +1236,7 @@ function regionSheet(done){
   const rg=el.querySelector('#rg');rg.onchange=()=>{el.querySelector('#ol').placeholder=REGIONS[rg.value].old;const u=REGIONS[rg.value].ui;if(UILANGS.find(l=>l[0]===u)[2])el.querySelector('#ui').value=u};
   el.querySelector('#cx').onclick=close;
   el.querySelector('#ok').onclick=async()=>{const r=rg.value,changed=r!==S.region;S.region=r;S.ui=el.querySelector('#ui').value||'fr';S.old=el.querySelector('#ol').value.trim();
-   if(changed){S.trads=defTrads(r);S.voice=''}feteCache={};await save();close();done&&done()};
+   if(changed){S.trads=defTrads(r);S.voice=''}feteCache={};await save();await i18Init();close();done&&done()};
  });
 }
 
@@ -1329,7 +1364,7 @@ VIEWS.histoires=async()=>{
  app.innerHTML=`${bar('Histoires du soir')}
  <div class="night"><h2>${svg('nuit')} La voix de la famille</h2><p>Mamie, Papy, racontez une histoire, un conte, un souvenir. Elle restera ici pour les petits-enfants, pour toujours.</p><button class="btn" id="nw">${svg('mic')}Enregistrer une histoire</button></div>
  <div class="stackv">${list.map(t=>`<div class="story panel glass"><small>Racontée par ${esc(t.author||'?')} · ${new Date(t.created).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</small><b>${esc(t.title)}</b>${trMedia(t)}${t.text?`<p class="souvtxt">${esc(t.text)}</p>`:''}${t.mine||F.role==='parent'?`<button class="mini" data-del="${t.id}">${svg('trash')}</button>`:''}</div>`).join('')||'<p class="hint" style="margin:12px 4px">Pas encore d\'histoire.</p>'}</div>`;
- document.getElementById('nw').onclick=()=>voiceAsk('Le titre de l\'histoire','Par exemple : « '+EX('conte')+' », « Quand j\'étais petite à Cilaos ».','Titre',title=>voiceSheet(async b=>{toast('Envoi…');if(await sendTr({kind:'histoire',title},b,'histoire.'+(b.type.includes('mp4')?'m4a':'webm'))){toast('Histoire gardée');render()}}));
+ document.getElementById('nw').onclick=()=>voiceAsk('Le titre de l\'histoire','Par exemple : « '+EX('conte')+' », « Quand j\'étais petite ».','Titre',title=>voiceSheet(async b=>{toast('Envoi…');if(await sendTr({kind:'histoire',title},b,'histoire.'+(b.type.includes('mp4')?'m4a':'webm'))){toast('Histoire gardée');render()}}));
  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer cette histoire ?','Elle sera effacée pour toujours.','Oui, supprimer',true))return;try{await api('/api/tresors/'+b.dataset.del,{method:'DELETE'});render()}catch(e){toast('Pas de réseau')}});
 };
 
@@ -1876,7 +1911,7 @@ function recView(r){
   el.querySelector('#rm').onclick=async()=>{close();if(await ask('Supprimer cette recette ?','Elle sera effacée de ce téléphone.','Oui, supprimer',true)){await del('recettes',r.id);render()}};
  });
 }
-function say(t){if(!('speechSynthesis' in window)){toast('La lecture à voix haute ne marche pas ici');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VLANG();u.rate=.92;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(VLANG().slice(0,2).toLowerCase()));if(v)u.voice=v;speechSynthesis.speak(u)}
+function say(t){t=trS(t);if(!('speechSynthesis' in window)){toast('La lecture à voix haute ne marche pas ici');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=VLANG();u.rate=.92;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(VLANG().slice(0,2).toLowerCase()));if(v)u.voice=v;speechSynthesis.speak(u)}
 
 /* ---------- Le livre : souvenirs ou cuisine, à feuilleter, imprimer et transmettre ---------- */
 const blobData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
@@ -2204,10 +2239,11 @@ async function famSettings(el){
 /* ---------- Démarrage ---------- */
 (async()=>{
  try{const s=await kvGet('settings');if(s)S={...DEFAULTS,...s,tiles:{...DEFAULTS.tiles,...(s.tiles||{})},help:{...DEFAULTS.help,...(s.help||{})}}}catch(e){}
- if(!S.region){S.region=S.setup?'re':guessRegion();if(S.setup&&S.trads&&S.trads.includes('republique')&&!S.trads.includes('reunion'))S.trads.push('reunion');if(S.setup)save()}
+ if(!S.region){S.region=S.setup?'re':guessRegion();if(!S.setup&&!S.ui){const u=REGIONS[S.region].ui;if((UILANGS.find(l=>l[0]===u)||[])[2])S.ui=u}if(S.setup&&S.trads&&S.trads.includes('republique')&&!S.trads.includes('reunion'))S.trads.push('reunion');if(S.setup)save()}
  await loadBg();
  const qa=new URLSearchParams(location.search).get('api');if(qa&&/^https?:\/\//.test(qa))localStorage.setItem('capApi',qa);
  try{F=await kvGet('fam')||null;const c=await kvGet('famcache');if(F&&c)FD=c}catch(e){}
+ await i18Init();
  view=location.hash.slice(1)||'accueil';
  if(view==='reglages'&&S.setup)view='accueil';
  if(new URLSearchParams(location.search).get('join')&&!F&&apiBase())view='bienvenue';

@@ -40,7 +40,8 @@ const SCHEMA = ["CREATE TABLE IF NOT EXISTS families ( id TEXT PRIMARY KEY, code
   'CREATE TABLE IF NOT EXISTS checks ( family_id TEXT NOT NULL, day TEXT NOT NULL, at INTEGER, alerted INTEGER DEFAULT 0, PRIMARY KEY (family_id, day) )',
   'CREATE TABLE IF NOT EXISTS reminders ( id TEXT PRIMARY KEY, family_id TEXT NOT NULL, author_id TEXT, title TEXT, at INTEGER, done_at INTEGER, notified INTEGER DEFAULT 0, repeat TEXT, created INTEGER )',
   'CREATE INDEX IF NOT EXISTS rem_fam ON reminders(family_id, at)',
-  'CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)'];
+  'CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)',
+  'CREATE TABLE IF NOT EXISTS tresors ( id TEXT PRIMARY KEY, family_id TEXT NOT NULL, author_id TEXT, kind TEXT, title TEXT, to_name TEXT, open_at INTEGER, event TEXT, text TEXT, media_key TEXT, media_type TEXT, opened INTEGER DEFAULT 0, created INTEGER )'];
 let ready = null, V = null;
 function setup(env) {
   if (!ready) ready = (async () => {
@@ -179,34 +180,59 @@ async function route(req, env, ctx, url) {
   if ((m = p.match(/^\/api\/media\/([\w-]+)$/)) && M === 'GET') {
     const post = await env.DB.prepare('SELECT media_key FROM posts WHERE id=? AND family_id=?').bind(m[1], fam).first();
     if (!post || !post.media_key) return new Response('introuvable', { status: 404 });
-    const range = req.headers.get('range');
-    if (!env.MEDIA) { // stockage KV
-      const { value, metadata } = await env.KV.getWithMetadata(post.media_key, 'arrayBuffer');
-      if (!value) return new Response('introuvable', { status: 404 });
-      const h = new Headers({ 'content-type': (metadata && metadata.type) || 'application/octet-stream', 'cache-control': 'private, max-age=31536000, immutable', 'accept-ranges': 'bytes' });
-      const size = value.byteLength, mr = range && range.match(/bytes=(\d*)-(\d*)/);
-      if (mr) {
-        let a = mr[1] === '' ? size - +mr[2] : +mr[1], b = mr[1] !== '' && mr[2] !== '' ? +mr[2] : size - 1;
-        a = Math.max(0, a); b = Math.min(size - 1, b);
-        h.set('content-range', `bytes ${a}-${b}/${size}`); h.set('content-length', String(b - a + 1));
-        return new Response(value.slice(a, b + 1), { status: 206, headers: h });
-      }
-      h.set('content-length', String(size));
-      if (/html/.test(h.get('content-type') || '')) h.set('content-security-policy', "sandbox; default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'");
-      return new Response(value, { headers: h });
-    }
-    const obj = await env.MEDIA.get(post.media_key, range ? { range: req.headers } : {});
-    if (!obj) return new Response('introuvable', { status: 404 });
-    const h = new Headers({ 'cache-control': 'private, max-age=31536000, immutable', 'accept-ranges': 'bytes' });
-    obj.writeHttpMetadata(h);
-    if (/html/.test(h.get('content-type') || '')) h.set('content-security-policy', "sandbox; default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'");
-    if (range && obj.range) {
-      const s = obj.range.offset || 0, l = obj.range.length ?? (obj.size - s);
-      h.set('content-range', `bytes ${s}-${s + l - 1}/${obj.size}`); h.set('content-length', String(l));
-      return new Response(obj.body, { status: 206, headers: h });
-    }
-    return new Response(obj.body, { headers: h });
+    return sendMedia(env, post.media_key, req);
   }
+
+  // Trésors : messages du futur (kind 'capsule') et histoires de Mamie et Papy (kind 'histoire')
+  const isLocked = (t) => t.kind === 'capsule' && !t.opened && !(t.open_at && t.open_at <= now());
+  if (p === '/api/tresors' && M === 'GET') {
+    const rows = (await env.DB.prepare('SELECT t.*, m.name AS author FROM tresors t LEFT JOIN members m ON m.id=t.author_id WHERE t.family_id=? ORDER BY t.created DESC').bind(fam).all()).results;
+    return json({ tresors: rows.map(t => { const mine = t.author_id === me.id, locked = isLocked(t), hide = locked && !mine;
+      return { id: t.id, kind: t.kind, title: t.title, to: t.to_name, openAt: t.open_at, event: t.event, author: t.author, created: t.created, mine, locked,
+        text: hide ? null : t.text, media: hide || !t.media_type ? null : `/api/tresor-media/${t.id}`, media_type: hide ? null : t.media_type }; }) });
+  }
+  if (p === '/api/tresors' && M === 'POST') {
+    const fd = await req.formData();
+    const kind = fd.get('kind') === 'histoire' ? 'histoire' : 'capsule', id = uid(), file = fd.get('file');
+    const title = String(fd.get('title') || '').trim().slice(0, 120), text = String(fd.get('text') || '').slice(0, 5000);
+    const to = String(fd.get('to') || '').slice(0, 60), event = String(fd.get('event') || '').slice(0, 120), openAt = +fd.get('openAt') || null;
+    let mtype = null, key = null;
+    if (file && typeof file === 'object' && file.size) {
+      if (file.size > (env.MEDIA ? 80e6 : 25e6)) return json({ error: 'trop gros' }, 413);
+      mtype = file.type || 'application/octet-stream'; key = `${fam}/t-${id}`;
+      if (env.MEDIA) await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: mtype } });
+      else await env.KV.put(key, await file.arrayBuffer(), { metadata: { type: mtype } });
+    }
+    if (!title || (!text && !mtype)) return json({ error: 'vide' }, 400);
+    await env.DB.prepare('INSERT INTO tresors (id, family_id, author_id, kind, title, to_name, open_at, event, text, media_key, media_type, opened, created) VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?)')
+      .bind(id, fam, me.id, kind, title, to, openAt, event, text, key, mtype, now()).run();
+    if (kind === 'histoire') ctx.waitUntil(notify(env, fam, `🌙 Nouvelle histoire de ${me.name}`, title, { except: me.id, tag: 'histoire' }));
+    else ctx.waitUntil(notify(env, fam, `📬 ${me.name} a scellé un message du futur`, to ? `Pour ${to}` : 'Il s\'ouvrira le moment venu.', { except: me.id, tag: 'capsule' }));
+    return json({ ok: true, id });
+  }
+  if ((m = p.match(/^\/api\/tresors\/([\w-]+)\/open$/)) && M === 'POST') {
+    const t = await env.DB.prepare('SELECT * FROM tresors WHERE id=? AND family_id=?').bind(m[1], fam).first();
+    if (!t) return json({ error: 'introuvable' }, 404);
+    if (t.open_at && t.open_at > now()) return json({ error: 'pas encore' }, 403);
+    await env.DB.prepare('UPDATE tresors SET opened=1 WHERE id=?').bind(t.id).run();
+    ctx.waitUntil(notify(env, fam, `📬 Un message du futur est ouvert`, `${t.title}${t.to_name ? ' · pour ' + t.to_name : ''}`, { tag: 'capsule-' + t.id }));
+    return json({ ok: true });
+  }
+  if ((m = p.match(/^\/api\/tresors\/([\w-]+)$/)) && M === 'DELETE') {
+    const t = await env.DB.prepare('SELECT * FROM tresors WHERE id=? AND family_id=?').bind(m[1], fam).first();
+    if (!t) return json({ error: 'introuvable' }, 404);
+    if (t.author_id !== me.id && me.role !== 'parent') return json({ error: 'interdit' }, 403);
+    if (t.media_key) await (env.MEDIA || env.KV).delete(t.media_key);
+    await env.DB.prepare('DELETE FROM tresors WHERE id=?').bind(t.id).run();
+    return json({ ok: true });
+  }
+  if ((m = p.match(/^\/api\/tresor-media\/([\w-]+)$/)) && M === 'GET') {
+    const t = await env.DB.prepare('SELECT * FROM tresors WHERE id=? AND family_id=?').bind(m[1], fam).first();
+    if (!t || !t.media_key) return new Response('introuvable', { status: 404 });
+    if (isLocked(t) && t.author_id !== me.id) return new Response('pas encore', { status: 403 });
+    return sendMedia(env, t.media_key, req);
+  }
+
 
   // Check du matin
   if (p === '/api/check' && M === 'POST') {
@@ -273,11 +299,46 @@ async function tick(env) {
       await notify(env, f.id, `Pas encore de nouvelles de ${f.parent_name}`, `Le check du matin n'a pas été fait. Un petit appel ?`, { role: 'proche', tag: 'alerte', urgent: true });
     }
   }
+  const caps = (await env.DB.prepare('SELECT * FROM tresors WHERE kind=\'capsule\' AND opened=0 AND open_at IS NOT NULL AND open_at <= ?').bind(now()).all()).results;
+  for (const t of caps) {
+    await env.DB.prepare('UPDATE tresors SET opened=1 WHERE id=?').bind(t.id).run();
+    await notify(env, t.family_id, `📬 Un message du futur s'ouvre aujourd'hui`, `${t.title}${t.to_name ? ' · pour ' + t.to_name : ''}`, { tag: 'capsule-' + t.id, urgent: true });
+  }
   const due = (await env.DB.prepare('SELECT * FROM reminders WHERE notified=0 AND done_at IS NULL AND at <= ?').bind(now() + 60e3).all()).results;
   for (const r of due) {
     await env.DB.prepare('UPDATE reminders SET notified=1 WHERE id=?').bind(r.id).run();
     await notify(env, r.family_id, `⏰ ${r.title}`, 'Touchez « C\'est fait » quand c\'est fait.', { role: 'parent', tag: 'rappel-' + r.id, urgent: true });
   }
+}
+
+async function sendMedia(env, key, req) {
+    const range = req.headers.get('range');
+    if (!env.MEDIA) { // stockage KV
+      const { value, metadata } = await env.KV.getWithMetadata(key, 'arrayBuffer');
+      if (!value) return new Response('introuvable', { status: 404 });
+      const h = new Headers({ 'content-type': (metadata && metadata.type) || 'application/octet-stream', 'cache-control': 'private, max-age=31536000, immutable', 'accept-ranges': 'bytes' });
+      const size = value.byteLength, mr = range && range.match(/bytes=(\d*)-(\d*)/);
+      if (mr) {
+        let a = mr[1] === '' ? size - +mr[2] : +mr[1], b = mr[1] !== '' && mr[2] !== '' ? +mr[2] : size - 1;
+        a = Math.max(0, a); b = Math.min(size - 1, b);
+        h.set('content-range', `bytes ${a}-${b}/${size}`); h.set('content-length', String(b - a + 1));
+        return new Response(value.slice(a, b + 1), { status: 206, headers: h });
+      }
+      h.set('content-length', String(size));
+      if (/html/.test(h.get('content-type') || '')) h.set('content-security-policy', "sandbox; default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'");
+      return new Response(value, { headers: h });
+    }
+    const obj = await env.MEDIA.get(key, range ? { range: req.headers } : {});
+    if (!obj) return new Response('introuvable', { status: 404 });
+    const h = new Headers({ 'cache-control': 'private, max-age=31536000, immutable', 'accept-ranges': 'bytes' });
+    obj.writeHttpMetadata(h);
+    if (/html/.test(h.get('content-type') || '')) h.set('content-security-policy', "sandbox; default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'");
+    if (range && obj.range) {
+      const s = obj.range.offset || 0, l = obj.range.length ?? (obj.size - s);
+      h.set('content-range', `bytes ${s}-${s + l - 1}/${obj.size}`); h.set('content-length', String(l));
+      return new Response(obj.body, { status: 206, headers: h });
+    }
+    return new Response(obj.body, { headers: h });
 }
 
 // ---------- Notifications Web Push (RFC 8291 + VAPID RFC 8292), sans librairie ----------

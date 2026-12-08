@@ -212,6 +212,13 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 .ic.emo{font-size:30px;line-height:1}.ic.ph{background:center/cover;border:2px solid var(--line)}.bq .ic{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}.bq .ic svg{width:22px;height:22px;stroke:var(--ic,var(--accent))}.bq .ic.emo{font-size:22px}.bq .mini{min-height:44px;padding:0 10px}.shopi .ic svg{stroke:var(--ic,var(--accent))}.shopi .ic.emo{font-size:24px}
 .symgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:6px}.symgrid button{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--accent);padding:0}.symgrid button svg{width:26px;height:26px}.symgrid button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.symgrid.emo button{font-size:24px}
 .colrow{display:flex;flex-wrap:wrap;gap:8px}.colrow button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);font-weight:700;font-size:.8rem;color:var(--accent)}.colrow button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.famhead{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--accent);margin-bottom:4px}.famhead .ic{width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center}.famhead .ic svg{width:22px;height:22px;stroke:var(--ic,var(--accent))}.famhead .ic.emo{font-size:20px}
+.fban{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;text-align:left;color:var(--ink);font-size:.95rem;line-height:1.4}.fban svg{width:30px;height:30px;stroke:var(--accent);flex:none}
+.fete{padding:12px 14px}.fete small{color:var(--muted);font-weight:700;font-size:.8rem}.fete b{display:block;font-size:1.1rem;margin-top:2px}.fete p{margin:4px 0 0;color:var(--muted);font-size:.9rem}.fete.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.dline{width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:var(--ink);font:inherit}.dline:first-child{border-top:0}
+.chips button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.caps,.story{padding:14px;display:flex;flex-direction:column;gap:6px}.caps small,.story small{color:var(--muted);font-size:.8rem}.caps b,.story b{font-size:1.15rem}.caps.sealed{background:repeating-linear-gradient(135deg,var(--card),var(--card) 12px,var(--soft) 12px,var(--soft) 24px)}.caps audio,.story audio{width:100%}.caps video,.caps img{width:100%;border-radius:12px}.caps .mini,.story .mini{align-self:flex-start;display:inline-flex;gap:6px;align-items:center}.caps .mini svg,.story .mini svg{width:18px;height:18px}
+.night{background:linear-gradient(160deg,#141b3a,#2c2457 60%,#4a2f63);color:#f3ecff;border-radius:22px;padding:20px 18px;margin-bottom:14px}.night h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:1.3rem}.night h2 svg{width:30px;height:30px;stroke:#ffd98a}.night p{margin:0 0 14px;opacity:.9}.night .btn{background:#ffd98a;color:#2c2457;border-color:#ffd98a}
 </style>
 </head>
 <body>
@@ -274,8 +281,8 @@ const svg=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------- Données ---------- */
 const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a','#fdeee8'],['vanille','Vanille','#7a5200','#fbf3df'],['lavande','Lavande','#5a3ea6','#efeafb'],['foret','Forêt','#2d6a29','#e8f1e4'],['nuit','Nuit','#5cc8c0','#0f1716'],['contraste','Contraste fort','#ffe600','#000']];
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
-const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
-const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
+const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
+const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
 let S=structuredClone(DEFAULTS), bgURL='';
 
 let dbp=null;
@@ -346,10 +353,10 @@ VIEWS.accueil=async()=>{
   return `<button class="tile" data-go="${t[0]}">${inner}</button>`}).join('');
  const faces=S.contacts.slice(0,4).map(c=>`<a class="face" href="${telHref(c.tel)}">${avatar(c)}<span>${esc(c.name)}</span></a>`).join('');
  app.innerHTML=`
- <div class="top panel glass"><div><div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
+ <div class="top panel glass"><div>${S.custom&&S.custom._emblem?(()=>{const f=face('_emblem');return `<div class="famhead">${f.icon}<span>${esc(f.name)}</span></div>`})():''}<div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
   <button class="icon-btn" id="gear" aria-label="Réglages">${svg('gear')}</button></div>
  ${S.help.tel?`<button class="help" id="help">${svg('sos')}<span>Aide<small>Prévenir ${esc(S.help.name||'un proche')} ou appeler</small></span></button>`:''}
- ${famCard()}
+ ${famCard()}${feteBanner()}
  <div class="tiles">${tiles}</div>
  ${faces?`<div class="label">Appeler en un appui</div><div class="faces panel glass">${faces}</div>`:''}`;
  const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
@@ -916,7 +923,8 @@ VIEWS.reglages=async()=>{
  const first=!S.setup;
  app.innerHTML=`${first?`<div class="welcome"><h2>Bienvenue dans Cap Proches</h2><p>Réglez l'écran pour votre parent : son prénom, ses couleurs et ses proches. Vous pourrez tout changer plus tard avec le code (au départ : 1234).</p></div>`:bar('Réglages')}
  <div class="sec panel"><h2>Taille de l'écran</h2><p class="hint">Touchez pour essayer. Sobre pour ceux qui voient bien, plus grand pour ceux qui voient moins bien.</p><div class="sizes">${[['compact','Compact',14],['normal','Normal',17],['grand','Grand',20],['tres','Très grand',23],['enorme','Énorme',27]].map(z=>`<button data-sz="${z[0]}" aria-pressed="${S.size===z[0]}"><b style="font-size:${z[2]}px">Aa</b><small>${z[1]}</small></button>`).join('')}</div></div>
- <div class="sec panel"><h2>Pour qui ?</h2><p class="hint">Affiché en haut : « Bonjour Maman ».</p><label class="field">Prénom ou surnom<input id="nm" value="${esc(S.name)}" placeholder="Maman" autocomplete="off"></label></div>
+ <div class="sec panel"><h2>Pour qui ?</h2><p class="hint">Affiché en haut : « Bonjour Maman ».</p><label class="field">Prénom ou surnom<input id="nm" value="${esc(S.name)}" placeholder="Maman" autocomplete="off"></label>
+  ${first?'':`<h2 style="margin-top:14px">Notre famille</h2><p class="hint">Le nom et l'emblème de la famille, en haut de l'accueil.</p><button class="btn ghost" id="emb">${svg('arbre')}Nom et emblème de la famille</button>`}</div>
  <div class="sec panel"><h2>Couleurs</h2><p class="hint">Touchez un thème pour l'essayer.</p><div class="swatches">${SKINS.map(s=>`<button class="sw" data-sk="${s[0]}" aria-pressed="${S.skin===s[0]}"><i style="background:linear-gradient(135deg,${s[3]} 50%,${s[2]} 50%)"></i>${s[1]}</button>`).join('')}</div></div>
  <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(${bgURL?3:2},minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button>${bgURL?`<button data-bg="photo" aria-pressed="${S.bg==='photo'}" style="background:center/cover url('${bgURL}');color:#fff;text-shadow:0 1px 3px #000">Ma photo</button>`:''}<button data-bg="new">${bgURL?'Autre photo':'Choisir une photo'}</button></div>
  <h2 style="margin-top:16px">Style des boutons</h2><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-look="cadres" aria-pressed="${(S.look||'cadres')==='cadres'}">Cadres</button><button data-look="icones" aria-pressed="${S.look==='icones'}">Icônes, comme un téléphone</button></div>
@@ -946,6 +954,7 @@ VIEWS.reglages=async()=>{
  function stay(){const y=scrollY;render().then(()=>scrollTo(0,y))}
  const opr=q('op');if(opr)opr.oninput=()=>{S.op=+opr.value;apply()},opr&&(opr.onchange=()=>save());
  q('shop').onclick=()=>{keep();save().then(()=>go('boutique'))};
+ const emb=q('emb');if(emb)emb.onclick=()=>{keep();save().then(()=>tileEditor('_emblem',stay))};
  app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{keep();contactSheet(+b.dataset.ed)});
  app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{keep();const i=+b.dataset.up;[S.contacts[i-1],S.contacts[i]]=[S.contacts[i],S.contacts[i-1]];save().then(render)});
  q('addc').onclick=()=>{keep();contactSheet(-1)};
@@ -974,7 +983,7 @@ function contactSheet(i){
 /* ---------- Boutique d'activités : chaque famille choisit ses tuiles ---------- */
 const CATS=[
  ['essentiel','L\'essentiel','Pour tous les jours',['appeler','discussion','famille','agenda','pensebete','oubli']],
- ['souvenirs','Souvenirs et famille','Raconter, garder, transmettre',['memoire','recettes','album','moments']],
+ ['souvenirs','Souvenirs et famille','Raconter, garder, transmettre',['memoire','histoires','futur','fetes','recettes','album','moments']],
  ['loisirs','Loisirs et passions','Ce qui fait plaisir',['musique','idees','lecture','peinture','jardin']],
  ['papiers','Papiers et pratique','Ranger, lire, se déplacer',['scanner','papiers','regarder','meteo','trajets']],
  ['esprit','Corps et esprit','Garder la forme',['jeux','gym','signes']],
@@ -983,7 +992,7 @@ const CATS=[
 const SOON={lecture:['Lire un livre','Des livres lus à voix haute','book'],peinture:['Peinture','Dessiner, colorier, partager','brush'],jardin:['Mon jardin','Plantes, saisons, conseils','graine'],
  meteo:['Météo','Le temps chez moi et chez les enfants','soleil'],trajets:['Trajets','Bus, train, trafic','plane'],jeux:['Jeux de mémoire','Avec les photos de famille','sourire'],gym:['Gym douce','Petits exercices guidés','lotus'],signes:['Dates et signes','Anniversaires, nombres, signes','nuit'],
  arbre:['Arbre de famille','Nos origines, ensemble','arbre']};
-const tileInfo=id=>{const t=TILES.find(x=>x[0]===id);if(t)return{id,name:t[1],sub:t[2],ic:t[3]};if(id==='famille')return{id,name:'Nouvelles',sub:'Photos et mots de la famille',ic:'heart'};const s=SOON[id];return s?{id,name:s[0],sub:s[1],ic:s[2],soon:true}:null};
+const tileInfo=id=>{if(id==='_emblem')return{id,name:'Notre famille',sub:'',ic:'arbre'};const t=TILES.find(x=>x[0]===id);if(t)return{id,name:t[1],sub:t[2],ic:t[3]};if(id==='famille')return{id,name:'Nouvelles',sub:'Photos et mots de la famille',ic:'heart'};const s=SOON[id];return s?{id,name:s[0],sub:s[1],ic:s[2],soon:true}:null};
 function tileOrder(){const ids=TILES.map(t=>t[0]);const o=(S.order||[]).filter(x=>ids.includes(x));ids.forEach(x=>{if(!o.includes(x))o.push(x)});return o}
 VIEWS.boutique=async()=>{
  if(!unlocked&&S.setup){go('accueil');return}
@@ -1066,6 +1075,141 @@ function tileEditor(id,done){
   el.querySelector('#ok').onclick=async()=>{keep();if(!c.name)delete c.name;S.custom={...(S.custom||{}),[id]:c};await save();close();toast('Tuile personnalisée');done&&done()};
  });
 }
+
+/* ---------- Fêtes et dates sacrées, selon les croyances de la famille ---------- */
+const TRADS=[['famille','Fêtes de famille'],['republique','France et Réunion'],['chretien','Chrétiennes'],['tamoul','Tamoules et hindoues'],['chinois','Chinoises'],['musulman','Musulmanes'],['juif','Juives']];
+const FIX={
+ republique:[['01-01',"Jour de l'an",'Une nouvelle année commence : on se souhaite le meilleur.'],['05-01','Fête du Travail','On offre du muguet, il porte bonheur.'],['05-08','Victoire de 1945','On se souvient de la paix revenue.'],['07-14','Fête nationale','Le 14 juillet, bals et feux d\'artifice.'],['11-11','Armistice de 1918','On honore ceux de la Grande Guerre.'],['12-20','Fèt Kaf, 20 désanm','À La Réunion, on fête l\'abolition de l\'esclavage, en 1848.']],
+ chretien:[['01-06','Épiphanie','On partage la galette et on tire les rois.'],['08-15','Assomption','On fête Marie.'],['11-01','Toussaint','On fleurit les tombes et on pense à nos défunts.'],['11-02','Jour des défunts','Une prière pour ceux qui sont partis.'],['12-24','Veillée de Noël','La famille se réunit le soir.'],['12-25','Noël','La naissance de Jésus, la famille réunie.']],
+ tamoul:[['01-14','Pongal','Fête des récoltes : on fait déborder le riz au lait, signe d\'abondance.'],['04-14','Nouvel an tamoul','Puthandu, la nouvelle année tamoule.']],
+ chinois:[['04-04','Qingming','On nettoie les tombes des ancêtres et on leur rend hommage.']],
+ musulman:[],juif:[]};
+const DIPAVALI={2025:'10-20',2026:'11-08',2027:'10-29',2028:'10-17',2029:'11-05',2030:'10-26',2031:'11-14',2032:'11-02'};
+const LUNAR={chinois:[['chinese','1','1','Nouvel An chinois','Fête du printemps : on se souhaite bonheur et prospérité, pétards et enveloppes rouges.'],['chinese','1','15','Fête des lanternes','On allume les lanternes, fin du Nouvel An.'],['chinese','8','15','Fête de la lune','On partage les gâteaux de lune en famille.']],
+ musulman:[['islamic-umalqura','1','1','Nouvel an hégirien','Début de la nouvelle année musulmane.'],['islamic-umalqura','3','12','Mawlid','On célèbre la naissance du Prophète.'],['islamic-umalqura','9','1','Début du Ramadan','Un mois de jeûne, de partage et de prière.'],['islamic-umalqura','10','1','Aïd el-Fitr','La fin du Ramadan, on fête en famille.'],['islamic-umalqura','12','10','Aïd el-Kébir','La fête du sacrifice, on partage avec les proches.']],
+ juif:[['hebrew','Tishri','1','Roch Hachana','Le Nouvel An juif : pomme trempée dans le miel.'],['hebrew','Tishri','10','Yom Kippour','Le jour du Grand Pardon.'],['hebrew','Kislev','25','Hanoucca','La fête des lumières, huit bougies.'],['hebrew','Nisan','15','Pessah','La Pâque juive, la sortie d\'Égypte.']]};
+const ymd=d=>d.toISOString().slice(0,10);
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(Date.UTC(y,mo-1,da,12))}
+const addD=(d,n)=>new Date(d.getTime()+n*864e5);
+function nthSunday(y,mo,n){const d=new Date(Date.UTC(y,mo,1,12));while(d.getUTCDay())d.setUTCDate(d.getUTCDate()+1);return addD(d,7*(n-1))}
+function lastSunday(y,mo){const d=new Date(Date.UTC(y,mo+1,0,12));while(d.getUTCDay())d.setUTCDate(d.getUTCDate()-1);return d}
+let feteCache={};
+function feteYear(y){
+ if(feteCache[y])return feteCache[y];const map={};const addE=(d,tr,n,m)=>{(map[typeof d==='string'?d:ymd(d)]=map[typeof d==='string'?d:ymd(d)]||[]).push({tr,n,m})};
+ for(const tr in FIX)FIX[tr].forEach(f=>addE(`${y}-${f[0]}`,tr,f[1],f[2]));
+ const e=easter(y);[[-46,'Mercredi des Cendres','Début du Carême, quarante jours avant Pâques.'],[-7,'Rameaux','On fait bénir les rameaux.'],[-2,'Vendredi saint','On se souvient de la mort de Jésus.'],[0,'Pâques','Jésus ressuscité : la fête la plus importante, œufs en chocolat.'],[1,'Lundi de Pâques',''],[39,'Ascension','Jésus monte au ciel.'],[49,'Pentecôte','L\'Esprit saint descend sur les apôtres.']].forEach(x=>addE(addD(e,x[0]),'chretien',x[1],x[2]));
+ let mom=lastSunday(y,4);if(ymd(mom)===ymd(addD(e,49)))mom=nthSunday(y,5,1);
+ addE(mom,'famille','Fête des mères','On gâte les mamans.');addE(nthSunday(y,5,3),'famille','Fête des pères','On gâte les papas.');addE(nthSunday(y,2,1),'famille','Fête des grands-mères','On gâte les mamies.');addE(nthSunday(y,9,1),'famille','Fête des grands-pères','On gâte les papis.');
+ if(DIPAVALI[y])addE(`${y}-${DIPAVALI[y]}`,'tamoul','Dipavali','La fête des lumières : lampes allumées, la lumière gagne sur l\'obscurité.');
+ const fm={};const fmt=cal=>fm[cal]||(fm[cal]=new Intl.DateTimeFormat('en-u-ca-'+cal,{timeZone:'UTC',month:cal==='hebrew'?'long':'numeric',day:'numeric'}));
+ for(let d=new Date(Date.UTC(y,0,1,12));d.getUTCFullYear()===y;d=addD(d,1)){
+  for(const tr in LUNAR)for(const L of LUNAR[tr]){let p;try{p=Object.fromEntries(fmt(L[0]).formatToParts(d).map(x=>[x.type,x.value]))}catch(er){continue}if(p.month===L[1]&&p.day===L[2])addE(d,tr,L[3],L[4])}}
+ return feteCache[y]=map}
+const ZOD=[['Capricorne',1,19],['Verseau',2,18],['Poissons',3,20],['Bélier',4,19],['Taureau',5,20],['Gémeaux',6,20],['Cancer',7,22],['Lion',8,22],['Vierge',9,22],['Balance',10,22],['Scorpion',11,21],['Sagittaire',12,21],['Capricorne',12,31]];
+const CHZ=['Rat','Buffle','Tigre','Lapin','Dragon','Serpent','Cheval','Chèvre','Singe','Coq','Chien','Cochon'];
+const zodiac=(m,d)=>ZOD.find(z=>m<z[1]||(m===z[1]&&d<=z[2]))[0];
+function lifePath(s){let n=s.replace(/\D/g,'').split('').reduce((a,b)=>a+ +b,0);while(n>9&&n!==11&&n!==22)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n}
+const DKINDS=[['anniv','Anniversaire','🎂'],['mariage','Mariage','💍'],['souvenir','En souvenir de','🕯️'],['autre','Autre date','⭐']];
+function upcoming(days){
+ const out=[],now=new Date(),t0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate(),12),trs=new Set(S.trads||['famille','republique','chretien']);
+ for(let i=0;i<days;i++){const d=new Date(t0+i*864e5),k=ymd(d),y=d.getUTCFullYear();
+  (feteYear(y)[k]||[]).filter(e=>trs.has(e.tr)).forEach(e=>out.push({i,d,...e}));
+  (S.dates||[]).forEach(x=>{if(x.date.slice(5)===k.slice(5)){const yr=+x.date.slice(0,4),age=yr>1800?y-yr:null,kd=DKINDS.find(z=>z[0]===x.kind)||DKINDS[3];
+   const n=x.kind==='anniv'?`Anniversaire de ${x.name}${age?' ('+age+' ans)':''}`:x.kind==='mariage'?`Mariage de ${x.name}${age?' : '+age+' ans':''}`:x.kind==='souvenir'?`On pense à ${x.name}`:x.name;
+   out.push({i,d,tr:'nous',n,m:kd[2],fam:x})}})}
+ return out}
+const whenLabel=(i,d)=>i===0?'Aujourd\'hui':i===1?'Demain':i<7?d.toLocaleDateString('fr-FR',{weekday:'long',timeZone:'UTC'}):d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+function feteBanner(){if(!S.tiles.fetes)return'';const u=upcoming(8);if(!u.length)return'';
+ return `<button class="fban panel glass" data-go="fetes">${svg('bougie')}<span>${u.slice(0,2).map(e=>`<b>${esc(cap(whenLabel(e.i,e.d)))}</b> · ${esc(e.n)}`).join('<br>')}</span></button>`}
+VIEWS.fetes=async()=>{
+ const u=upcoming(75),trs=S.trads||['famille','republique','chretien'];
+ app.innerHTML=`${bar('Fêtes et dates')}
+ <div class="label">Ce qui arrive</div><div class="stackv">${u.map(e=>`<div class="fete panel glass${e.i===0?' today':''}"><small>${esc(cap(whenLabel(e.i,e.d)))}${e.tr!=='nous'?' · '+esc((TRADS.find(t=>t[0]===e.tr)||['',''])[1]):''}</small><b>${e.tr==='nous'?esc(e.m)+' ':''}${esc(e.n)}</b>${e.tr!=='nous'&&e.m?`<p>${esc(e.m)}</p>`:''}</div>`).join('')||'<p class="hint">Rien dans les semaines à venir.</p>'}</div>
+ <div class="label">Nos dates de famille</div><div class="panel glass sec">${(S.dates||[]).map(x=>{const k=DKINDS.find(z=>z[0]===x.kind)||DKINDS[3];return `<button class="rem dline" data-dt="${x.id}"><span class="ric">${k[2]}</span><div><b>${esc(x.name)}</b><small>${esc(k[1])} · ${new Date(x.date+'T12:00:00Z').toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC',...(+x.date.slice(0,4)>1800?{year:'numeric'}:{})})}</small></div></button>`}).join('')||'<p class="hint">Anniversaires, mariages, et ceux à qui on pense.</p>'}
+  <button class="btn ghost" id="ad">${svg('plus')}Ajouter une date</button></div>
+ <div class="label">Nos traditions</div><div class="chips">${TRADS.map(t=>`<button data-tr="${t[0]}" aria-pressed="${trs.includes(t[0])}">${esc(t[1])}</button>`).join('')}</div>`;
+ app.querySelectorAll('[data-tr]').forEach(b=>b.onclick=async()=>{const s=new Set(S.trads||trs);s.has(b.dataset.tr)?s.delete(b.dataset.tr):s.add(b.dataset.tr);S.trads=[...s];await save();const y=scrollY;await render();scrollTo(0,y)});
+ document.getElementById('ad').onclick=()=>dateSheet();
+ app.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>dateInfo((S.dates||[]).find(x=>x.id===b.dataset.dt)));
+};
+function dateSheet(x0){
+ const x={kind:'anniv',...x0};const known=!x.date||+x.date.slice(0,4)>1800;
+ modal(`<h2>${x.id?'Modifier':'Ajouter'} une date</h2>
+ <label class="field">Quoi<select id="dk">${DKINDS.map(k=>`<option value="${k[0]}"${k[0]===x.kind?' selected':''}>${k[2]} ${k[1]}</option>`).join('')}</select></label>
+ <label class="field">Qui (ou quoi)<input id="dn" value="${esc(x.name||'')}" placeholder="Lucas, Papy Jean, Maman et Papa…" autocomplete="off"></label>
+ <label class="field">Date<input type="date" id="dd" value="${x.date&&known?x.date:x.date?'2000'+x.date.slice(4):''}"></label>
+ <label class="check"><input type="checkbox" id="dy"${known?'':' checked'}>Je ne connais pas l'année</label>
+ <button class="btn" id="ok">Enregistrer</button>${x.id?`<button class="btn danger" id="rm">${svg('trash')}Supprimer</button>`:''}<button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  el.querySelector('#cx').onclick=close;
+  const rm=el.querySelector('#rm');if(rm)rm.onclick=async()=>{S.dates=(S.dates||[]).filter(z=>z.id!==x.id);await save();close();render()};
+  el.querySelector('#ok').onclick=async()=>{const n=el.querySelector('#dn').value.trim(),d=el.querySelector('#dd').value;if(!n||!d){toast('Il faut un nom et une date');return}
+   x.name=n;x.kind=el.querySelector('#dk').value;x.date=el.querySelector('#dy').checked?'0000'+d.slice(4):d;if(!x.id)x.id=uid();
+   S.dates=(S.dates||[]).filter(z=>z.id!==x.id).concat([x]).sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));await save();close();render()};
+ });
+}
+function dateInfo(x){
+ const y=+x.date.slice(0,4),m=+x.date.slice(5,7),d=+x.date.slice(8,10),k=DKINDS.find(z=>z[0]===x.kind)||DKINDS[3];
+ const rows=[['Signe',zodiac(m,d)]];if(y>1800){rows.push(['Signe chinois',CHZ[((y-4)%12+12)%12]+(m<3?' (ou le précédent, selon la date du Nouvel An chinois)':'')]);rows.push(['Chemin de vie',String(lifePath(x.date))]);rows.unshift(['Année',String(y)])}
+ modal(`<h2>${k[2]} ${esc(x.name)}</h2><p class="hint">${esc(k[1])}</p><div class="panel sec">${rows.map(r=>`<div class="rem"><div><small>${esc(r[0])}</small><b>${esc(r[1])}</b></div></div>`).join('')}</div>
+ <p class="note">Les signes et le chemin de vie sont donnés pour le plaisir, selon les traditions.</p><button class="btn ghost" id="ed">${svg('pen')}Modifier</button><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelector('#ed').onclick=()=>{close();dateSheet(x)}});
+}
+
+/* ---------- Trésors en ligne : messages du futur et histoires de Mamie et Papy ---------- */
+let TR=[];
+const trSrc=t=>apiBase()+t.media+'?t='+encodeURIComponent(F.token);
+function trMedia(t){if(!t.media)return'';const s=esc(trSrc(t));return /^video/.test(t.media_type)?`<video src="${s}" controls playsinline preload="metadata"></video>`:/^audio/.test(t.media_type)?`<audio src="${s}" controls preload="none"></audio>`:`<img src="${s}" alt="">`}
+const needFam=what=>`<div class="panel empty"><b>${what} se gardent en ligne pour toute la famille</b>Créez d'abord l'espace famille : Réglages, puis « Famille en ligne ».</div>`;
+async function loadTr(){try{TR=(await api('/api/tresors')).tresors}catch(e){toast('Pas de réseau')}}
+async function sendTr(fields,blob,name){const fd=new FormData();for(const k in fields)if(fields[k]!=null&&fields[k]!=='')fd.append(k,fields[k]);if(blob)fd.append('file',blob,name);
+ try{await api('/api/tresors',{method:'POST',body:fd});return true}catch(e){toast(e.status===413?'Trop gros (25 Mo maximum)':"Pas enregistré : vérifiez le réseau");return false}}
+const EVENTS=['ses 18 ans','son mariage','la naissance de son premier enfant','son diplôme','quand je ne serai plus là'];
+VIEWS.futur=async()=>{
+ if(!F){app.innerHTML=bar('Messages du futur')+needFam('Les messages du futur');return}
+ await loadTr();const list=TR.filter(t=>t.kind==='capsule');
+ app.innerHTML=`${bar('Messages du futur')}
+ <div class="qday panel glass"><h2>Un message à ouvrir plus tard</h2><p class="hint">Pour les 18 ans d'un petit-enfant, un mariage, ou pour plus tard. Il reste scellé jusqu'au jour dit.</p><button class="btn" id="nw">${svg('lettre')}Écrire un message du futur</button></div>
+ <div class="stackv">${list.map(t=>{const when=t.openAt?'le '+new Date(t.openAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):t.event?'pour '+t.event:'';
+  return `<div class="caps panel glass${t.locked?' sealed':''}"><small>De ${esc(t.author||'?')}${t.to?' · pour '+esc(t.to):''}</small><b>${t.locked?'🔒 ':'📬 '}${esc(t.title)}</b>
+  ${t.locked?`<p class="hint">S'ouvrira ${esc(when)}.</p>${t.mine?`<details><summary>Relire mon message</summary>${t.text?`<p class="souvtxt">${esc(t.text)}</p>`:''}${trMedia(t)}</details>`:''}${!t.openAt&&!t.mine?`<button class="mini" data-op="${t.id}">C'est arrivé : l'ouvrir</button>`:''}`
+   :`${t.text?`<p class="souvtxt">${esc(t.text)}</p>`:''}${trMedia(t)}`}
+  ${t.mine||F.role==='parent'?`<button class="mini" data-del="${t.id}">${svg('trash')}</button>`:''}</div>`}).join('')}</div>`;
+ document.getElementById('nw').onclick=()=>capsSheet({});
+ app.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{if(!await ask('Ouvrir ce message ?','Faites-le seulement si le grand jour est arrivé. Toute la famille sera prévenue.','Oui, ouvrir'))return;try{await api('/api/tresors/'+b.dataset.op+'/open',{method:'POST'});render()}catch(e){toast('Pas de réseau')}});
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer ce message ?','Il sera effacé pour toujours.','Oui, supprimer',true))return;try{await api('/api/tresors/'+b.dataset.del,{method:'DELETE'});render()}catch(e){toast('Pas de réseau')}});
+};
+function capsSheet(c){
+ c.mode=c.mode||'event';
+ modal(`<h2>Message du futur</h2>
+ <label class="field">Pour qui<input id="cto" value="${esc(c.to||'')}" placeholder="Lucas, ma petite-fille Léa…" autocomplete="off"></label>
+ <label class="field">Titre<input id="cti" value="${esc(c.title||'')}" placeholder="Pour tes 18 ans" autocomplete="off"></label>
+ <h3>Quand l'ouvrir</h3><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-md="event" aria-pressed="${c.mode==='event'}">Un grand jour</button><button data-md="date" aria-pressed="${c.mode==='date'}">À une date</button></div>
+ ${c.mode==='date'?`<label class="field" style="margin-top:10px">Date d'ouverture<input type="date" id="cda" value="${esc(c.day||'')}"></label>`:`<div class="chips" style="margin-top:10px">${EVENTS.map(e=>`<button data-ev="${esc(e)}" aria-pressed="${c.event===e}">${esc(e)}</button>`).join('')}</div>`}
+ <h3>Le message</h3>${c.text?`<p class="souvtxt">${esc(c.text)}</p>`:''}${c.blob?`<p class="hint">✓ ${/^video/.test(c.blob.type)?'Vidéo':/^audio/.test(c.blob.type)?'Voix':'Photo'} ajoutée</p>`:''}
+ <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button id="tx">${svg('mic')}<br>${c.text?'Compléter':'Parler'}</button><button id="vx">${svg('wave')}<br>Ma voix</button><button id="vd">${svg('cam')}<br>Vidéo</button></div>
+ <button class="btn" id="ok" style="margin-top:12px">${svg('cle')}Sceller le message</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  const keep=()=>{c.to=el.querySelector('#cto').value.trim();c.title=el.querySelector('#cti').value.trim();const da=el.querySelector('#cda');if(da)c.day=da.value};
+  el.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{keep();c.mode=b.dataset.md;close();capsSheet(c)});
+  el.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{c.event=b.dataset.ev;el.querySelectorAll('[data-ev]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  el.querySelector('#tx').onclick=()=>{keep();close();textSheet(c.text||'',true,t=>{c.text=t;capsSheet(c)})};
+  el.querySelector('#vx').onclick=()=>{keep();close();voiceSheet(b=>{c.blob=b;capsSheet(c)})};
+  el.querySelector('#vd').onclick=async()=>{keep();const f=await readFile(document.getElementById('fileVid'));if(!f.length)return;c.blob=f[0];close();capsSheet(c)};
+  el.querySelector('#cx').onclick=close;
+  el.querySelector('#ok').onclick=async()=>{keep();if(!c.title){toast('Donnez un titre');return}if(!c.text&&!c.blob){toast('Dites ou enregistrez votre message');return}
+   let openAt=null;if(c.mode==='date'){if(!c.day){toast('Choisissez la date');return}openAt=new Date(c.day+'T08:00:00').getTime();if(openAt<Date.now()){toast('Choisissez une date à venir');return}}else if(!c.event){toast('Choisissez le grand jour');return}
+   const b=el.querySelector('#ok');b.disabled=true;b.textContent='Envoi…';
+   const ok=await sendTr({kind:'capsule',title:c.title,to:c.to,text:c.text,openAt,event:c.mode==='event'?c.event:''},c.blob,c.blob?(c.blob.name||'message.'+(/video/.test(c.blob.type)?'mp4':'m4a')):null);
+   if(ok){close();toast('Message scellé');if(view==='futur')render()}else{b.disabled=false;b.textContent='Sceller le message'}};
+ });
+}
+VIEWS.histoires=async()=>{
+ if(!F){app.innerHTML=bar('Histoires du soir')+needFam('Les histoires');return}
+ await loadTr();const list=TR.filter(t=>t.kind==='histoire');
+ app.innerHTML=`${bar('Histoires du soir')}
+ <div class="night"><h2>${svg('nuit')} La voix de la famille</h2><p>Mamie, Papy, racontez une histoire, un conte, un souvenir. Elle restera ici pour les petits-enfants, pour toujours.</p><button class="btn" id="nw">${svg('mic')}Enregistrer une histoire</button></div>
+ <div class="stackv">${list.map(t=>`<div class="story panel glass"><small>Racontée par ${esc(t.author||'?')} · ${new Date(t.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</small><b>${esc(t.title)}</b>${trMedia(t)}${t.text?`<p class="souvtxt">${esc(t.text)}</p>`:''}${t.mine||F.role==='parent'?`<button class="mini" data-del="${t.id}">${svg('trash')}</button>`:''}</div>`).join('')||'<p class="hint" style="margin:12px 4px">Pas encore d\'histoire.</p>'}</div>`;
+ document.getElementById('nw').onclick=()=>voiceAsk('Le titre de l\'histoire','Par exemple : « Ti Jean et le grand diable », « Quand j\'étais petite à Cilaos ».','Titre',title=>voiceSheet(async b=>{toast('Envoi…');if(await sendTr({kind:'histoire',title},b,'histoire.'+(b.type.includes('mp4')?'m4a':'webm'))){toast('Histoire gardée');render()}}));
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer cette histoire ?','Elle sera effacée pour toujours.','Oui, supprimer',true))return;try{await api('/api/tresors/'+b.dataset.del,{method:'DELETE'});render()}catch(e){toast('Pas de réseau')}});
+};
 
 /* ---------- Ma vie : une question par jour, la réponse devient un livre ---------- */
 const VIE=[
@@ -1407,6 +1551,9 @@ VIEWS.proche=async()=>{
  <div class="tiles">
   <button class="tile" data-go="discussion"><span class="ic">${svg('send')}</span><b>Discussion</b><small>Messages, voix, photos</small></button>
   <button class="tile" id="sr"><span class="ic">${svg('bell')}</span><b>Un rappel</b><small>S'affiche en grand chez ${esc(pn)}</small></button>
+  <button class="tile" data-go="histoires"><span class="ic">${svg('nuit')}</span><b>Histoires du soir</b><small>La voix de la famille</small></button>
+  <button class="tile" data-go="futur"><span class="ic">${svg('lettre')}</span><b>Messages du futur</b><small>À ouvrir plus tard</small></button>
+  <button class="tile" data-go="fetes"><span class="ic">${svg('bougie')}</span><b>Fêtes et dates</b><small>Anniversaires, fêtes</small></button>
  </div>
  <div class="label">Rappels</div><div class="panel glass sec">${remHTML(FD.rem)}</div>
 `;

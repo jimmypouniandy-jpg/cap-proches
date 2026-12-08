@@ -26,7 +26,7 @@
 [data-skin=foret]{--bg:#e8f1e4;--line:#cfdfc8;--accent:#2d6a29;--soft:#d3e6cb;--muted:#46583f;--ink:#14230f}
 [data-skin=nuit]{--bg:#0f1716;--card:#1c2826;--ink:#f1f5f4;--muted:#a9bab6;--line:#2f403d;--accent:#5cc8c0;--accent-ink:#06211f;--soft:#203936;--alert:#ff8a6b;--alert-ink:#2a0d05;color-scheme:dark}
 [data-skin=contraste]{--bg:#000;--card:#000;--ink:#fff;--muted:#fff;--line:#fff;--accent:#ffe600;--accent-ink:#000;--soft:#222;--alert:#ff3b30;--alert-ink:#fff;color-scheme:dark}
-[data-size=tres]{--fs:22px}[data-size=enorme]{--fs:25px}
+[data-size=compact]{--fs:15px}[data-size=normal]{--fs:17px}[data-size=tres]{--fs:22px}[data-size=enorme]{--fs:25px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{font-size:var(--fs)}
 body{margin:0;background:var(--bg) center/cover fixed;color:var(--ink);font:400 1rem/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:100dvh;overflow-x:clip}
@@ -146,6 +146,29 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:16px;font-weight:700;z-index:40;max-width:90vw;text-align:center}
 .hidden{display:none!important}
 .note{font-size:.8rem;color:var(--muted);margin:10px 4px 0}
+
+/* Tailles sobres : compact et normal, pour ceux qui voient bien */
+:is([data-size=compact],[data-size=normal]) .tile{min-height:0;padding:12px;gap:8px;border-radius:18px}
+:is([data-size=compact],[data-size=normal]) .tile .ic{width:42px;height:42px;border-radius:12px}
+:is([data-size=compact],[data-size=normal]) .tile .ic svg{width:24px;height:24px}
+:is([data-size=compact],[data-size=normal]) .tile small{margin-top:-4px}
+:is([data-size=compact],[data-size=normal]) .btn{min-height:52px;padding:10px 16px;border-radius:16px}
+:is([data-size=compact],[data-size=normal]) .btn svg{width:24px;height:24px}
+:is([data-size=compact],[data-size=normal]) .help{padding:12px 14px;font-size:1.05rem;border-radius:18px}
+:is([data-size=compact],[data-size=normal]) .help svg{width:30px;height:30px}
+:is([data-size=compact],[data-size=normal]) .clock{font-size:2.1rem}
+:is([data-size=compact],[data-size=normal]) .faces .av{width:54px;height:54px;font-size:1.15rem}
+:is([data-size=compact],[data-size=normal]) .icon-btn{width:46px;height:46px}
+:is([data-size=compact],[data-size=normal]) .back{height:46px}
+:is([data-size=compact],[data-size=normal]) .top{padding:12px 14px}
+[data-size=compact] .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+[data-size=compact] .tile{align-items:center;text-align:center;padding:12px 6px}
+[data-size=compact] .tile small{display:none}
+[data-size=compact] .tile b{font-size:.92rem}
+.sizes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sizes button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.sizes button b{line-height:1}.sizes button small{font-size:11px;color:var(--muted);font-weight:700}
+.sizes button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
 @media (prefers-reduced-motion:no-preference){.tile,.btn{transition:transform .08s}}
 @media (max-width:360px){.faces{grid-template-columns:repeat(3,minmax(0,1fr))}.clock{font-size:2rem}}
 </style>
@@ -207,7 +230,7 @@ const svg=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a','#fdeee8'],['vanille','Vanille','#7a5200','#fbf3df'],['lavande','Lavande','#5a3ea6','#efeafb'],['foret','Forêt','#2d6a29','#e8f1e4'],['nuit','Nuit','#5cc8c0','#0f1716'],['contraste','Contraste fort','#ffe600','#000']];
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
 const TILES=[['appeler','Appeler','Mes proches','phone'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
-const DEFAULTS={name:'',skin:'lagon',size:'grand',bg:'theme',tiles:{appeler:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
+const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
 let S=structuredClone(DEFAULTS), bgURL='';
 
 let dbp=null;
@@ -843,11 +866,11 @@ function lock(){
 VIEWS.reglages=async()=>{
  const first=!S.setup;
  app.innerHTML=`${first?`<div class="welcome"><h2>Bienvenue dans Cap Proches</h2><p>Réglez l'écran pour votre parent : son prénom, ses couleurs et ses proches. Vous pourrez tout changer plus tard avec le code (au départ : 1234).</p></div>`:bar('Réglages')}
+ <div class="sec panel"><h2>Taille de l'écran</h2><p class="hint">Touchez pour essayer. Sobre pour ceux qui voient bien, plus grand pour ceux qui voient moins bien.</p><div class="sizes">${[['compact','Compact',14],['normal','Normal',17],['grand','Grand',20],['tres','Très grand',23],['enorme','Énorme',27]].map(z=>`<button data-sz="${z[0]}" aria-pressed="${S.size===z[0]}"><b style="font-size:${z[2]}px">Aa</b><small>${z[1]}</small></button>`).join('')}</div></div>
  <div class="sec panel"><h2>Pour qui ?</h2><p class="hint">Affiché en haut : « Bonjour Maman ».</p><label class="field">Prénom ou surnom<input id="nm" value="${esc(S.name)}" placeholder="Maman" autocomplete="off"></label></div>
  <div class="sec panel"><h2>Couleurs</h2><p class="hint">Touchez un thème pour l'essayer.</p><div class="swatches">${SKINS.map(s=>`<button class="sw" data-sk="${s[0]}" aria-pressed="${S.skin===s[0]}"><i style="background:linear-gradient(135deg,${s[3]} 50%,${s[2]} 50%)"></i>${s[1]}</button>`).join('')}</div></div>
  <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button><button data-bg="photo" aria-pressed="${S.bg==='photo'}">${bgURL?'Changer la photo':'Choisir une photo'}</button></div>
  ${S.bg==='photo'?`<label class="field" style="margin-top:14px">Transparence des cadres : on voit plus ou moins la photo<input type="range" id="op" min="25" max="100" step="5" value="${S.op??86}" style="min-height:44px;accent-color:var(--accent)"></label><div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Photo très visible</span><span>Cadres pleins</span></div>`:''}</div>
- <div class="sec panel"><h2>Taille du texte</h2><div class="seg">${[['grand','Grand'],['tres','Très grand'],['enorme','Énorme']].map(z=>`<button data-sz="${z[0]}" aria-pressed="${S.size===z[0]}">${z[1]}</button>`).join('')}</div></div>
  <div class="sec panel"><h2>Boutons de l'accueil</h2>${TILES.map(t=>`<label class="check"><input type="checkbox" data-tile="${t[0]}"${S.tiles[t[0]]?' checked':''}>${t[1]}</label>`).join('')}
   <label class="field" style="margin-top:10px">Lien de l'agenda (facultatif)<input id="cal" value="${esc(S.calUrl)}" placeholder="https://calendar.google.com/…" inputmode="url"></label></div>
  <div class="sec panel"><h2>Musique</h2><p class="hint">Les chansons s'ajoutent dans l'écran Musique. Ici, l'appli utilisée pour chercher sur internet ce qui n'est pas dans Ma musique.</p><label class="field">Recherche sur internet<select id="msv">${Object.entries(MUSIC).map(([k,v])=>`<option value="${k}"${(S.music||'ytmusic')===k?' selected':''}>${v[0]}</option>`).join('')}</select></label>

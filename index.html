@@ -37,11 +37,11 @@ button{cursor:pointer}
 .app{max-width:640px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .panel{background:var(--card);border:2px solid var(--line);border-radius:22px}
 body.photo .glass,body.photo .tile,body.photo .folder,body.photo .doc,body.photo .icon-btn,body.photo .back,body.photo .panel{background:color-mix(in srgb,var(--card) var(--op,86%),transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-body.photo .tile b,body.photo .hello,body.photo .clock,body.photo .doc b{text-shadow:0 0 6px color-mix(in srgb,var(--card) 80%,transparent)}
-body.photo[data-ink=dark] .app{--ink:#101a19;--muted:#26302f;text-shadow:0 0 2px #fff,0 0 6px rgba(255,255,255,.95),0 0 12px rgba(255,255,255,.7)}
-body.photo[data-ink=light] .app{--ink:#fff;--muted:#f2f2f2;text-shadow:0 0 2px #000,0 0 6px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6)}
-body.photo[data-ink] .app :is(.btn,.help,input,select,textarea,.chips button,.seg button,.mini){text-shadow:none}
-body.photo[data-ink] .app .tile .ic svg{filter:drop-shadow(0 0 2px var(--card))}
+
+
+
+
+
 [data-look=icones] body.photo[data-ink=dark] :is(.tile b,.face span,.clock,.date,.hello){color:#101a19;text-shadow:0 0 2px #fff,0 0 6px rgba(255,255,255,.95)}
 .micw{position:relative;display:flex;flex-direction:column}.micw>input,.micw>textarea{width:100%;padding-right:58px!important}
 .micb{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--accent);display:grid;place-items:center;padding:0}.micw>textarea+.micb{top:5px;transform:none}
@@ -328,6 +328,24 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 [data-font=main] :is(.hello,.bar h1,.welcome h2,.qday h2,.sec h2,.modal h2,.tile b,.guide h2){font-family:Kalam,cursive!important;font-weight:700;letter-spacing:0!important}
 [data-style=sanctuaire] .guide h2,[data-style=nuit] .guide h2{font-family:Fraunces,Georgia,serif;font-weight:650}
 [data-bold="1"] body{font-weight:700}[data-bold="1"] :is(small,.hint,p){font-weight:700}
+
+/* ---------- Lisibilité garantie sur une photo de fond, quels que soient le style, la police et la transparence ----------
+   1) Tout texte est posé sur une carte presque pleine (78 % minimum sur l'accueil, 95 % ailleurs) : la photo ne passe jamais derrière les lettres.
+   2) Aucune ombre ni aucun flou sur le texte des cartes.
+   3) Le texte posé directement sur la photo reçoit un fond de carte, sauf en mode « Icônes » où il passe en blanc ou en noir avec un contour. */
+body.photo{--op2:max(var(--op,86%),78%)}
+body.photo :is(.glass,.panel,.tile,.folder,.doc,.icon-btn,.back,.fban,.face){background:color-mix(in srgb,var(--card) var(--op2),transparent)!important}
+body.photo .app:not([data-view=accueil]):not([data-view=proche]) :is(.glass,.panel,.tile,.folder,.doc,.icon-btn,.back,.fban){background:color-mix(in srgb,var(--card) 95%,transparent)!important}
+body.photo .app :is(.glass,.panel,.tile,.folder,.doc,.back,.icon-btn,.btn,.seg,.fonts,.instb,.fban,.face,.chips),body.photo .app :is(.glass,.panel,.tile,.folder,.doc,.instb,.fban,.face) *,body.photo .modal *{text-shadow:none!important;filter:none}
+body.photo .app>:is(p,h2,h3,small,.hint,.note,.label,.sub,.lead,.empty-note),body.photo .app>div:not([class])>:is(p,h2,h3,.hint,.label){background:color-mix(in srgb,var(--card) 94%,transparent)!important;color:var(--ink)!important;text-shadow:none!important;padding:6px 12px;border-radius:12px;width:fit-content;max-width:100%}
+body.photo .askex{background:color-mix(in srgb,var(--card) 94%,transparent)!important;color:var(--ink)!important;text-shadow:none!important;padding:6px 12px;border-radius:12px;width:fit-content;max-width:100%;margin-inline:auto}
+body.photo .gdots{background:color-mix(in srgb,var(--card) 94%,transparent);width:fit-content;margin-inline:auto;padding:6px 10px;border-radius:99px}
+[data-look=icones] body.photo .face{background:none!important}
+html[data-look=icones] body.photo :is(.tile b,.face span){background:color-mix(in srgb,var(--card) 92%,transparent)!important;color:var(--ink)!important;text-shadow:none!important;padding:2px 7px;border-radius:9px;width:fit-content;max-width:100%;margin-inline:auto}
+html[data-look=icones] body.photo .app>.label{background:color-mix(in srgb,var(--card) 94%,transparent)!important;color:var(--ink)!important;text-shadow:none!important}
+html[data-look=icones] body.photo .top{background:color-mix(in srgb,var(--card) 92%,transparent)!important;border:2px solid var(--line)!important}
+html[data-look=icones] body.photo :is(.clock,.date,.hello){color:revert-layer;text-shadow:none!important}
+html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-look=icones] body.photo .date{color:var(--muted)!important}html[data-look=icones] body.photo .hello{color:var(--accent)!important}
 </style>
 </head>
 <body>
@@ -419,7 +437,7 @@ function apply(){
 async function loadBg(){if(bgURL)URL.revokeObjectURL(bgURL);bgURL='';const b=await kvGet('bg');if(b instanceof Blob){bgURL=URL.createObjectURL(b);bgLum=await lumOf(bgURL)}}
 // clarté moyenne de la photo de fond (0 = noire, 1 = blanche) : sert à choisir un texte lisible
 function lumOf(u){return new Promise(r=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let t=0;for(let i=0;i<d.length;i+=4)t+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;r(t/(d.length/4))}catch(e){r(.5)}};im.onerror=()=>r(.5);im.src=u})}
-function inkMode(){if(!(S.bg==='photo'&&bgURL))return'';const k=S.ink||'auto';if(k!=='auto')return k;return (S.look==='icones'||(S.op??86)<65)?(bgLum>.55?'dark':'light'):''}
+function inkMode(){if(!(S.bg==='photo'&&bgURL))return'';const k=S.ink||'auto';if(k!=='auto')return k;return ''}
 
 /* ---------- Outils ---------- */
 let toastT;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),3200)}
@@ -1153,8 +1171,8 @@ VIEWS.reglages=async()=>{
  <div class="sec panel" id="colp" ${(S.style||'sanctuaire')==='classique'?'':'hidden'}><h2>Couleurs</h2><p class="hint">Touchez un thème pour l'essayer.</p><div class="swatches">${SKINS.map(s=>`<button class="sw" data-sk="${s[0]}" aria-pressed="${S.skin===s[0]}"><i style="background:linear-gradient(135deg,${s[3]} 50%,${s[2]} 50%)"></i>${s[1]}</button>`).join('')}</div></div>
  <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(${bgURL?3:2},minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button>${bgURL?`<button data-bg="photo" aria-pressed="${S.bg==='photo'}" style="background:center/cover url('${bgURL}');color:#fff;text-shadow:0 1px 3px #000">Ma photo</button>`:''}<button data-bg="new">${bgURL?'Autre photo':'Choisir une photo'}</button></div>
  <h2 style="margin-top:16px">Style des boutons</h2><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-look="cadres" aria-pressed="${(S.look||'cadres')==='cadres'}">Cadres</button><button data-look="icones" aria-pressed="${S.look==='icones'}">Icônes, comme un téléphone</button></div>
- ${S.bg==='photo'&&S.look!=='icones'?`<label class="field" style="margin-top:14px">Transparence des cadres : on voit plus ou moins la photo<input type="range" id="op" min="0" max="100" step="5" value="${S.op??86}" style="min-height:44px;accent-color:var(--accent)"></label><div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Photo très visible</span><span>Cadres pleins</span></div>`:''}
- ${S.bg==='photo'?`<h2 style="margin-top:16px">Couleur du texte sur la photo</h2><p class="hint">« Automatique » choisit un texte foncé ou clair selon la photo, pour qu'il reste toujours lisible.</p><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['auto','Automatique'],['dark','Foncé'],['light','Clair']].map(k=>`<button data-ink="${k[0]}" aria-pressed="${(S.ink||'auto')===k[0]}">${k[1]}</button>`).join('')}</div>`:''}</div>
+ ${S.bg==='photo'&&S.look!=='icones'?`<label class="field" style="margin-top:14px">Transparence des cadres : on voit plus ou moins la photo<input type="range" id="op" min="78" max="100" step="5" value="${S.op??86}" style="min-height:44px;accent-color:var(--accent)"></label><div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Photo très visible</span><span>Cadres pleins</span></div>`:''}
+ ${false?`<h2 style="margin-top:16px">Couleur du texte sur la photo</h2><p class="hint">« Automatique » choisit un texte foncé ou clair selon la photo, pour qu'il reste toujours lisible.</p><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['auto','Automatique'],['dark','Foncé'],['light','Clair']].map(k=>`<button data-ink="${k[0]}" aria-pressed="${(S.ink||'auto')===k[0]}">${k[1]}</button>`).join('')}</div>`:''}</div>
  <div class="sec panel"><h2>Les activités</h2><p class="hint">Choisissez les tuiles de l'accueil et leur ordre : musique, recettes, souvenirs…</p><button class="btn" id="shop">${svg('plus')}Ajouter ou retirer des activités</button>
   <label class="field" style="margin-top:12px">Lien de l'agenda (facultatif)<input id="cal" value="${esc(S.calUrl)}" placeholder="https://calendar.google.com/…" inputmode="url"></label></div>
  <div class="sec panel"><h2>Musique</h2><p class="hint">Les chansons s'ajoutent dans l'écran Musique. Ici, l'appli utilisée pour chercher sur internet ce qui n'est pas dans Ma musique.</p><label class="field">Recherche sur internet<select id="msv">${Object.entries(MUSIC).map(([k,v])=>`<option value="${k}"${(S.music||'ytmusic')===k?' selected':''}>${v[0]}</option>`).join('')}</select></label>

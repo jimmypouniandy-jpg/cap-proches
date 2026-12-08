@@ -207,7 +207,7 @@ async function route(req, env, ctx, url) {
   // Trésors de la famille, tous rangés au même endroit :
   // capsule (message du futur), histoire (voix du soir), lieu (carte de vie), objet (boîte à objets),
   // savoir (transmissions), dimanche (rituel du dimanche), volonte (coffre des volontés), piece (photo, voix ou texte ajouté à un lieu ou un objet)
-  const KINDS = ['capsule', 'histoire', 'lieu', 'objet', 'savoir', 'dimanche', 'volonte', 'piece', 'mot', 'portrait'];
+  const KINDS = ['capsule', 'histoire', 'lieu', 'objet', 'savoir', 'dimanche', 'volonte', 'piece', 'mot', 'portrait', 'chanson', 'mois', 'lettre'];
   const dataOf = t => { try { return JSON.parse(t.data || '{}') || {}; } catch (e) { return {}; } };
   const isLocked = (t) => (t.kind === 'capsule' && !t.opened && !(t.open_at && t.open_at <= now())) || (t.kind === 'volonte' && !t.opened && !!dataOf(t).sealed);
   const getTr = id => env.DB.prepare('SELECT * FROM tresors WHERE id=? AND family_id=?').bind(id, fam).first();
@@ -244,7 +244,7 @@ async function route(req, env, ctx, url) {
       mtype = file.type || 'application/octet-stream'; key = `${fam}/t-${id}`;
       await putFile(file, key);
     }
-    const needBody = ['capsule', 'histoire', 'savoir', 'dimanche', 'volonte', 'piece', 'portrait'].includes(kind);
+    const needBody = ['capsule', 'histoire', 'savoir', 'dimanche', 'volonte', 'piece', 'portrait', 'chanson', 'lettre'].includes(kind);
     if ((kind !== 'piece' && kind !== 'dimanche' && !title) || (needBody && !text && !mtype)) return json({ error: 'vide' }, 400);
     await env.DB.prepare('INSERT INTO tresors (id, family_id, author_id, kind, title, to_name, open_at, event, text, media_key, media_type, opened, created, data, parent_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?,?,?)')
       .bind(id, fam, me.id, kind, title, to, openAt, event, text, key, mtype, now(), data, parent ? parent.id : null).run();
@@ -258,7 +258,10 @@ async function route(req, env, ctx, url) {
       volonte: [`🗝️ ${me.name} a rangé quelque chose dans son coffre`, 'Il sera ouvert le moment venu, en douceur.'],
       mot: [`🗣️ Nouveau mot de la famille`, title + (text ? ' : ' + text : '')],
       portrait: [`❓ ${me.name} a ajouté une photo au jeu « Qui est-ce ? »`, 'À vous de deviner !'],
-      piece: parent ? [`✨ ${me.name} a ajouté un souvenir`, parent.title] : null };
+      chanson: [`🎵 ${me.name} a ajouté une chanson de la famille`, title],
+      mois: [`⭐ Le portrait du mois : ${title}`, 'Laissez-lui un mot, une voix ou une photo.'],
+      lettre: [`💌 ${me.name} a mis une lettre dans la boîte`, to ? `Pour ${to}` : 'Venez la voir !'],
+      piece: parent ? (parent.kind === 'lettre' ? [`💌 ${me.name} a répondu à une lettre`, 'Venez écouter !'] : parent.kind === 'chanson' ? [`🎵 ${me.name} a chanté « ${parent.title} »`, 'Une voix de plus dans le chœur'] : parent.kind === 'mois' ? [`⭐ ${me.name} a laissé un mot pour ${parent.title}`, 'Le portrait du mois'] : [`✨ ${me.name} a ajouté un souvenir`, parent.title]) : null };
     if (N[kind]) ctx.waitUntil(notify(env, fam, N[kind][0], N[kind][1], { except: me.id, tag: kind }));
     return json({ ok: true, id });
   }

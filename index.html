@@ -56,7 +56,7 @@ body.playing .app{padding-bottom:110px}body.photo .player{background:var(--card)
 .tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px 14px;min-height:128px;text-align:left;text-decoration:none;color:var(--ink);border-radius:22px;border:2px solid var(--line);background:var(--card);box-shadow:0 3px 0 var(--line)}
 .tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .tile .ic{width:54px;height:54px;border-radius:16px;background:var(--soft);display:grid;place-items:center}
-.tile .ic svg{width:32px;height:32px;stroke:var(--accent)}
+.tile .ic svg{width:32px;height:32px;stroke:var(--ic,var(--accent))}
 .tile b{font-size:1.1rem;line-height:1.15}
 .tile small{color:var(--muted);font-size:.78rem;line-height:1.25;margin-top:-6px}
 .label{font-size:.9rem;font-weight:700;color:var(--muted);margin:18px 4px 8px}
@@ -209,6 +209,9 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 .chat{display:flex;flex-direction:column;gap:10px;padding-bottom:96px}.msg{max-width:84%;align-self:flex-start;background:var(--card);border:2px solid var(--line);border-radius:18px 18px 18px 6px;padding:8px 12px}.msg.me{align-self:flex-end;background:var(--soft);border-color:var(--accent);border-radius:18px 18px 6px 18px}.msg small{color:var(--muted);font-size:.78rem}.msg p{margin:4px 0 0;font-size:1.05rem;white-space:pre-wrap;overflow-wrap:anywhere}.msg img,.msg video{width:100%;border-radius:12px;margin-top:6px;display:block}.msg audio{width:240px;max-width:100%;margin-top:6px}
 .composer{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:624px;margin:0 auto;display:flex;align-items:flex-end;gap:6px;padding:8px;z-index:15;box-shadow:0 6px 24px rgba(0,0,0,.2)}.composer textarea{flex:1;min-width:0;font:inherit;font-size:17px;min-height:48px;padding:11px 12px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:none}
 .cbtn{width:48px;height:48px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--accent)}.cbtn svg{width:24px;height:24px}.cbtn.send{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.booklink{margin-top:6px;min-height:52px}
+.ic.emo{font-size:30px;line-height:1}.ic.ph{background:center/cover;border:2px solid var(--line)}.bq .ic{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}.bq .ic svg{width:22px;height:22px;stroke:var(--ic,var(--accent))}.bq .ic.emo{font-size:22px}.bq .mini{min-height:44px;padding:0 10px}.shopi .ic svg{stroke:var(--ic,var(--accent))}.shopi .ic.emo{font-size:24px}
+.symgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:6px}.symgrid button{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--accent);padding:0}.symgrid button svg{width:26px;height:26px}.symgrid button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.symgrid.emo button{font-size:24px}
+.colrow{display:flex;flex-wrap:wrap;gap:8px}.colrow button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);font-weight:700;font-size:.8rem;color:var(--accent)}.colrow button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 </style>
 </head>
 <body>
@@ -337,9 +340,10 @@ VIEWS.accueil=async()=>{
  if(F&&F.role==='proche'){go('proche');return}
  if(!S.setup){go(apiBase()&&!S.mode?'bienvenue':'reglages');return}
  const tiles=tileOrder().map(id=>TILES.find(t=>t[0]===id)).filter(t=>S.tiles[t[0]]&&(!['famille','discussion'].includes(t[0])||F)).map(t=>{
-  if(t[0]==='regarder')return `<a class="tile" href="https://gemini.google.com/app" target="_blank" rel="noopener"><span class="ic">${svg(t[3])}</span><b>${t[1]}</b><small>${t[2]}</small></a>`;
-  if(t[0]==='agenda')return `<a class="tile" href="${esc(S.calUrl||'https://calendar.google.com/calendar/r')}" target="_blank" rel="noopener"><span class="ic">${svg(t[3])}</span><b>${t[1]}</b><small>${t[2]}</small></a>`;
-  return `<button class="tile" data-go="${t[0]}"><span class="ic">${svg(t[3])}</span><b>${t[1]}</b><small>${t[2]}</small></button>`}).join('');
+  const f=face(t[0]),inner=`${f.icon}<b>${esc(f.name)}</b><small>${esc(f.sub)}</small>`;
+  if(t[0]==='regarder')return `<a class="tile" href="https://gemini.google.com/app" target="_blank" rel="noopener">${inner}</a>`;
+  if(t[0]==='agenda')return `<a class="tile" href="${esc(S.calUrl||'https://calendar.google.com/calendar/r')}" target="_blank" rel="noopener">${inner}</a>`;
+  return `<button class="tile" data-go="${t[0]}">${inner}</button>`}).join('');
  const faces=S.contacts.slice(0,4).map(c=>`<a class="face" href="${telHref(c.tel)}">${avatar(c)}<span>${esc(c.name)}</span></a>`).join('');
  app.innerHTML=`
  <div class="top panel glass"><div><div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
@@ -976,25 +980,92 @@ const CATS=[
  ['esprit','Corps et esprit','Garder la forme',['jeux','gym','signes']],
 ];
 // tuiles prévues dans les prochaines vagues : visibles dans la boutique, pas encore activables
-const SOON={lecture:['Lire un livre','Des livres lus à voix haute','book'],peinture:['Peinture','Dessiner, colorier, partager','brush'],jardin:['Mon jardin','Plantes, saisons, conseils','bulb'],
- meteo:['Météo','Le temps chez moi et chez les enfants','eye'],trajets:['Trajets','Bus, train, trafic','plane'],jeux:['Jeux de mémoire','Avec les photos de famille','help'],gym:['Gym douce','Petits exercices guidés','heart'],signes:['Dates et signes','Anniversaires, nombres, signes','pin'],
- arbre:['Arbre de famille','Nos origines, ensemble','home']};
+const SOON={lecture:['Lire un livre','Des livres lus à voix haute','book'],peinture:['Peinture','Dessiner, colorier, partager','brush'],jardin:['Mon jardin','Plantes, saisons, conseils','graine'],
+ meteo:['Météo','Le temps chez moi et chez les enfants','soleil'],trajets:['Trajets','Bus, train, trafic','plane'],jeux:['Jeux de mémoire','Avec les photos de famille','sourire'],gym:['Gym douce','Petits exercices guidés','lotus'],signes:['Dates et signes','Anniversaires, nombres, signes','nuit'],
+ arbre:['Arbre de famille','Nos origines, ensemble','arbre']};
 const tileInfo=id=>{const t=TILES.find(x=>x[0]===id);if(t)return{id,name:t[1],sub:t[2],ic:t[3]};if(id==='famille')return{id,name:'Nouvelles',sub:'Photos et mots de la famille',ic:'heart'};const s=SOON[id];return s?{id,name:s[0],sub:s[1],ic:s[2],soon:true}:null};
 function tileOrder(){const ids=TILES.map(t=>t[0]);const o=(S.order||[]).filter(x=>ids.includes(x));ids.forEach(x=>{if(!o.includes(x))o.push(x)});return o}
 VIEWS.boutique=async()=>{
  if(!unlocked&&S.setup){go('accueil');return}
  const on=tileOrder().filter(id=>S.tiles[id]);
  app.innerHTML=`${bar('Les activités','reglages')}
- <p class="hint" style="margin:0 4px 12px">Ajoutez ce qui plaît, retirez le reste. Tout est compris.</p>
- <div class="label">Sur l'accueil, dans cet ordre</div><div class="panel glass sec">${on.map((id,i)=>{const t=tileInfo(id);return `<div class="rem"><span class="ric">${svg(t.ic)}</span><div><b>${esc(t.name)}</b></div>${i?`<button class="mini" data-up="${id}" aria-label="Monter">▲</button>`:''}<button class="mini" data-off="${id}">Retirer</button></div>`}).join('')||'<p class="hint">Aucune activité.</p>'}</div>
+ <p class="hint" style="margin:0 4px 12px">Ajoutez ce qui plaît, retirez le reste. Touchez « Modifier » pour choisir le nom, le symbole et la couleur de chaque tuile. Tout est compris.</p>
+ <div class="label">Sur l'accueil, dans cet ordre</div><div class="panel glass sec">${on.map((id,i)=>{const t=tileInfo(id);const f=face(id);return `<div class="rem bq">${f.icon}<div><b>${esc(f.name)}</b></div><button class="mini" data-ed="${id}">Modifier</button>${i?`<button class="mini" data-up="${id}" aria-label="Monter">▲</button>`:''}<button class="mini" data-off="${id}" aria-label="Retirer">✕</button></div>`}).join('')||'<p class="hint">Aucune activité.</p>'}</div>
  ${CATS.map(c=>`<div class="label">${c[1]} · <span style="font-weight:400">${c[2]}</span></div><div class="shop">${c[3].map(id=>{const t=tileInfo(id);if(!t||id==='famille')return'';const act=!t.soon&&S.tiles[id];
-  return `<div class="shopi panel glass${t.soon?' soon':''}"><span class="ic">${svg(t.ic)}</span><b>${esc(t.name)}</b><small>${esc(t.sub)}</small>${t.soon?'<em>Bientôt</em>':act?`<button class="mini" data-off="${id}">✓ Ajoutée</button>`:`<button class="mini add" data-on="${id}">${svg('plus')}Ajouter</button>`}</div>`}).join('')}</div>`).join('')}
+  return `<div class="shopi panel glass${t.soon?' soon':''}">${t.soon?`<span class="ic">${svg(t.ic)}</span>`:face(id).icon}<b>${esc(t.name)}</b><small>${esc(t.sub)}</small>${t.soon?'<em>Bientôt</em>':act?`<button class="mini" data-off="${id}">✓ Ajoutée</button>`:`<button class="mini add" data-on="${id}">${svg('plus')}Ajouter</button>`}</div>`}).join('')}</div>`).join('')}
  <p class="note">Bientôt aussi : l'arbre de famille, avec nos origines et les histoires de chacun.</p>`;
+ app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>tileEditor(b.dataset.ed,stay));
  app.querySelectorAll('[data-on]').forEach(b=>b.onclick=async()=>{S.tiles[b.dataset.on]=true;const o=tileOrder().filter(x=>x!==b.dataset.on);o.push(b.dataset.on);S.order=o;await save();stay()});
  app.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{S.tiles[b.dataset.off]=false;await save();stay()});
  app.querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{const o=tileOrder(),i=o.indexOf(b.dataset.up);let j=i-1;while(j>=0&&!S.tiles[o[j]])j--;if(j>=0){[o[j],o[i]]=[o[i],o[j]];S.order=o;await save();stay()}});
  function stay(){const y=scrollY;render().then(()=>scrollTo(0,y))}
 };
+
+/* ---------- Symboles : icônes qui ont du sens, même trait que le reste ---------- */
+const SYM={
+ arbre:['Arbre de vie','<circle cx="12" cy="12" r="10"/><path d="M12 19v-9M12 13.5l-3.5-2.5M12 12.5l3.5-2.5M12 10l-2-3M12 10l2-3M8.5 11l-2-1M15.5 10l2-1M12 19l-3.5 1.5M12 19l3.5 1.5M12 19v2"/>'],
+ livre:['Livre ouvert','<path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 6v14"/>'],
+ lune:['Lune','<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'],
+ nuit:['Lune et étoile','<path d="M16 15.5A6.5 6.5 0 1 1 8.5 6a5 5 0 0 0 7.5 9.5z"/><path d="M18 3v4M16 5h4"/>'],
+ soleil:['Soleil','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+ etoile:['Étoile','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'],
+ lotus:['Lotus','<path d="M12 20c-4 0-8-3-9-7 3 0 6 1 9 4 3-3 6-4 9-4-1 4-5 7-9 7z"/><path d="M12 17c-2-2-3-5-2-9 1 1 2 2 2 3 0-1 1-2 2-3 1 4 0 7-2 9z"/>'],
+ colombe:['Colombe','<path d="M21 6l-3 1.5c-1-1.5-3-2-4.5-1L9 3c0 4 1 6 3.5 7.5L8 12c-2.5.5-4 2-5 4 3.5.5 6 .5 8-.5L13 18l1.5-3.5c2.5-1 4-3.5 4-6z"/><circle cx="16.3" cy="7.3" r=".5"/>'],
+ plume:['Plume','<path d="M20 4C13 4 7 8 5 16l-1 4"/><path d="M20 4c0 7-4 12-11 13"/><path d="M8 14h5M10 11h5"/>'],
+ graine:['Pousse','<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 5 4 7 8 7zM12 14c0-4 3-6 7-6 0 4-3 6-7 6z"/>'],
+ feuille:['Feuille','<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19l9-9"/>'],
+ fleur:['Fleur','<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C10 7 10 4 12 3c2 1 2 4 0 6.5M14.4 11.2c1.3-3 4-4.4 5.7-3 .2 2.3-2.4 4-5.7 4M13.5 14.2c3 .7 4.6 3.4 3.4 5.2-2.2.6-4-1.8-4.4-5M10.5 14.2c-3 .7-4.6 3.4-3.4 5.2 2.2.6 4-1.8 4.4-5M9.6 11.2c-1.3-3-4-4.4-5.7-3-.2 2.3 2.4 4 5.7 4"/>'],
+ volcan:['Volcan','<path d="M2 20l6.5-9h7L22 20z"/><path d="M10 11l2 2 2-2"/><path d="M12 8c-1-1.5 0-3 1-4M15 7c.5-1.5 2-2 3-1.5"/>'],
+ vague:['Vagues','<path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>'],
+ coquillage:['Spirale','<path d="M12 12a1.5 1.5 0 0 1 1.5 1.5A3 3 0 0 1 10.5 16.5 4.5 4.5 0 0 1 6 12a6 6 0 0 1 6-6 7.5 7.5 0 0 1 7.5 7.5 9 9 0 0 1-9 9"/>'],
+ infini:['Infini','<path d="M12 12c-2-3-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1 6-4s4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1-6-4z"/>'],
+ yinyang:['Yin et yang','<circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9"/><circle cx="12" cy="7.5" r="1"/><circle cx="12" cy="16.5" r="1"/>'],
+ mandala:['Mandala','<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6M5.6 5.6l4.3 4.3M14.1 14.1l4.3 4.3M5.6 18.4l4.3-4.3M14.1 9.9l4.3-4.3"/>'],
+ croix:['Croix','<path d="M12 3v18M7 8h10"/>'],
+ bougie:['Bougie','<path d="M9 11h6v10H9z"/><path d="M12 11V9"/><path d="M12 8c-1.2-1-1.2-3 0-5 1.2 2 1.2 4 0 5z"/>'],
+ cle:['Clé','<circle cx="7" cy="15" r="4"/><path d="M10 12l10-10M17 5l2 2M14 8l2 2"/>'],
+ horloge:['Horloge','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+ lettre:['Lettre','<path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/>'],
+ sourire:['Sourire','<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.5 3 4 3s3-1 4-3M9 9.5h.01M15 9.5h.01"/>'],
+ mains:['Main ouverte','<path d="M7 21v-6L4 11a1.5 1.5 0 0 1 2.2-2L9 12V5a1.5 1.5 0 0 1 3 0v6"/><path d="M17 21v-6l3-4a1.5 1.5 0 0 0-2.2-2L15 12V5a1.5 1.5 0 0 0-3 0"/>'],
+};
+Object.entries(SYM).forEach(([k,v])=>{if(!I[k])I[k]=v[1]});
+// icônes par défaut plus parlantes
+const DEFIC={memoire:'livre',discussion:'colombe',moments:'etoile',idees:'plume',oubli:'lune',pensebete:'cle'};
+const TCOLS=['','#0b6e6a','#2f5d9e','#5a3ea6','#b23a48','#b9432a','#7a5200','#2d6a29','#1f2933'];
+const EMOJIS=['🌺','🌴','🕉️','☯️','✝️','☪️','✡️','🪷','🐉','🌙','☀️','🌳','🏝️','🌋','🎶','🎨','📖','🍲','🙏','❤️','👵','👴','👶','🏡'];
+// ce qui s'affiche sur une tuile, avec les choix de la famille
+function face(id,dflt){const t=dflt||tileInfo(id)||{name:id,sub:'',ic:'box'};const c=(S.custom||{})[id]||{};
+ const ic=c.ic||DEFIC[id]||t.ic,col=c.color||'';
+ const st=col?` style="background:${col};--ic:#fff"`:'';
+ const icon=c.photo?`<span class="ic ph" style="background-image:url('${c.photo}')"></span>`:c.emoji?`<span class="ic emo"${st}>${esc(c.emoji)}</span>`:`<span class="ic"${st}>${svg(ic)}</span>`;
+ return{name:c.name||t.name,sub:c.sub??t.sub,icon}}
+function tileEditor(id,done){
+ const base=tileInfo(id);const c={...((S.custom||{})[id]||{})};
+ const draw=el=>{const f=face(id);const tmp=S.custom;S.custom={...(S.custom||{}),[id]:c};const g=face(id);S.custom=tmp;
+  el.querySelector('#pv').innerHTML=`<div class="tile" style="pointer-events:none;max-width:200px">${g.icon}<b>${esc(g.name)}</b><small>${esc(g.sub)}</small></div>`;
+  el.querySelectorAll('[data-sy]').forEach(b=>b.setAttribute('aria-pressed',!c.emoji&&!c.photo&&(c.ic||DEFIC[id]||base.ic)===b.dataset.sy));
+  el.querySelectorAll('[data-co]').forEach(b=>b.setAttribute('aria-pressed',(c.color||'')===b.dataset.co))};
+ modal(`<h2>Personnaliser « ${esc(base.name)} »</h2><div id="pv" style="display:flex;justify-content:center;margin-bottom:8px"></div>
+ <label class="field">Nom sur la tuile<input id="tn" value="${esc(c.name||'')}" placeholder="${esc(base.name)}" maxlength="22" autocomplete="off"></label>
+ <label class="field">Petite phrase<input id="ts" value="${esc(c.sub??'')}" placeholder="${esc(base.sub)}" maxlength="40" autocomplete="off"></label>
+ <h3>Symbole</h3><div class="symgrid">${Object.keys(SYM).concat(['heart','home','music','photo','pot','brush','phone','book','bulb','pen','cam','plane']).map(k=>`<button data-sy="${k}" aria-label="${esc((SYM[k]||[k])[0])}">${svg(k)}</button>`).join('')}</div>
+ <h3>Ou un emoji</h3><div class="symgrid emo">${EMOJIS.map(e=>`<button data-em="${e}">${e}</button>`).join('')}</div>
+ <button class="btn ghost" id="ph" style="margin-top:10px">${svg('photo')}Ou une photo</button>
+ <h3>Couleur</h3><div class="colrow">${TCOLS.map(k=>`<button data-co="${k}" aria-label="${k?'Couleur':'Couleur du thème'}" style="background:${k||'var(--soft)'}">${k?'':'Aa'}</button>`).join('')}</div>
+ <button class="btn" id="ok" style="margin-top:14px">Enregistrer</button><button class="btn ghost" id="rs">Remettre comme avant</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  draw(el);
+  const keep=()=>{c.name=el.querySelector('#tn').value.trim();const s=el.querySelector('#ts').value.trim();if(s)c.sub=s;else delete c.sub};
+  el.querySelector('#tn').oninput=el.querySelector('#ts').oninput=()=>{keep();draw(el)};
+  el.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{c.ic=b.dataset.sy;delete c.emoji;delete c.photo;draw(el)});
+  el.querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{c.emoji=b.dataset.em;delete c.photo;draw(el)});
+  el.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{c.color=b.dataset.co;draw(el)});
+  el.querySelector('#ph').onclick=async()=>{const f=await readFile(document.getElementById('fileImg'));if(!f.length)return;try{const im=await loadImg(f[0]);const s=Math.min(im.naturalWidth,im.naturalHeight);const cv=document.createElement('canvas');cv.width=cv.height=160;cv.getContext('2d').drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,160,160);c.photo=toData(cv,.8);delete c.emoji;URL.revokeObjectURL(im.src);draw(el)}catch(e){toast("Cette photo n'a pas pu être utilisée")}};
+  el.querySelector('#cx').onclick=close;
+  el.querySelector('#rs').onclick=async()=>{S.custom={...(S.custom||{})};delete S.custom[id];await save();close();done&&done()};
+  el.querySelector('#ok').onclick=async()=>{keep();if(!c.name)delete c.name;S.custom={...(S.custom||{}),[id]:c};await save();close();toast('Tuile personnalisée');done&&done()};
+ });
+}
 
 /* ---------- Ma vie : une question par jour, la réponse devient un livre ---------- */
 const VIE=[

@@ -109,7 +109,7 @@ L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudfla
 <!-- ============ CONFIDENTIALITÉ ============ -->
 <section id="confidentialite">
 <h1>Politique de confidentialité</h1>
-<p><b>En bref :</b> ce qui est sur le téléphone du parent y reste. Ce que la famille partage en ligne n'est vu que par la famille. Pas de publicité, pas de revente, pas de pistage.</p>
+<p><b>En bref :</b> la sauvegarde en ligne est chiffrée sur le téléphone, avec une clé que nous n'avons pas. Ce que la famille partage n'est vu que par la famille. Pas de publicité, pas de revente, pas de pistage.</p>
 
 <h2>Qui est responsable</h2>
 <p>L'éditeur (coordonnées dans les <a href="#mentions">mentions légales</a>) est responsable du traitement des données de l'espace famille et des abonnements. Contact pour vos données : <span class="todo">[adresse e-mail de contact]</span>.</p>
@@ -117,7 +117,8 @@ L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudfla
 <h2>Quelles données, où, pourquoi</h2>
 <div class="tw"><table>
 <tr><th>Données</th><th>Où elles sont</th><th>Pourquoi</th><th>Base légale</th><th>Durée</th></tr>
-<tr><td>Réglages, contacts à appeler, album, papiers scannés, carnets, recettes, musique, réponses « Ma vie »</td><td>Uniquement sur le téléphone (stockage local de l'appli). Nous n'y avons pas accès.</td><td>Faire fonctionner l'écran du parent</td><td>Exécution du service</td><td>Jusqu'à ce que vous les effaciez ou désinstalliez l'appli</td></tr>
+<tr><td>Réglages, contacts à appeler, album, papiers scannés, carnets, recettes, musique, réponses « Ma vie »</td><td>Sur le téléphone (stockage local de l'appli)</td><td>Faire fonctionner l'écran du parent</td><td>Exécution du service</td><td>Jusqu'à ce que vous les effaciez ou désinstalliez l'appli</td></tr>
+<tr><td>Sauvegarde automatique : album (photos, vidéos), papiers <b>sauf le dossier Santé</b>, carnets et notes, souvenirs, recettes, réglages (prénom, contacts et numéros, préférences), photo de fond. La musique importée n'est pas sauvegardée.</td><td>Espace famille en ligne (Cloudflare, Union européenne), <b>chiffré sur le téléphone avant l'envoi</b> (AES-GCM). La clé reste sur le téléphone et dans votre « code de secours » : nous ne pouvons pas lire ces données.</td><td>Retrouver tout sur un nouveau téléphone en cas de perte, casse ou changement</td><td>Exécution du service</td><td>Tant que la sauvegarde est active ; un élément effacé sur le téléphone l'est en ligne à la sauvegarde suivante</td></tr>
 <tr><td>Prénoms des membres, code famille, fuseau horaire, heures du « Tout va bien »</td><td>Espace famille en ligne (Cloudflare, données stockées dans l'Union européenne)</td><td>Relier les téléphones de la famille</td><td>Exécution du service</td><td>Tant que l'espace famille existe</td></tr>
 <tr><td>Messages, photos, voix, vidéos, livres, trésors, messages du futur, carte de vie, coffre des volontés</td><td>Espace famille en ligne (idem)</td><td>Les partager avec la famille</td><td>Exécution du service ; consentement explicite pour ce qui touche à la santé</td><td>Tant que l'auteur ou le parent ne les supprime pas</td></tr>
 <tr><td>Rappels (par exemple un médicament), réponses au « Tout va bien »</td><td>Espace famille en ligne (idem)</td><td>Afficher le rappel au parent et rassurer ou alerter les proches</td><td>Consentement explicite, donné en créant ou rejoignant l'espace famille</td><td>Rappels : jusqu'à leur suppression ; « Tout va bien » : historique de la famille, supprimé avec l'espace</td></tr>
@@ -126,6 +127,9 @@ L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudfla
 <tr><td>Nom, e-mail, adresse de facturation, historique de paiement (offre payante)</td><td>Stripe et notre comptabilité</td><td>Encaisser, facturer, respecter nos obligations comptables</td><td>Contrat et obligation légale</td><td>10 ans pour les factures</td></tr>
 </table></div>
 <p>Les rappels de médicaments ou les volontés peuvent révéler des informations de santé. Ils ne servent qu'à votre famille. Nous vous conseillons de ne pas mettre en ligne de documents médicaux : les papiers scannés restent sur le téléphone.</p>
+
+<h2>Sauvegarde automatique</h2>
+<p>La sauvegarde se fait toute seule, au plus toutes les 30 minutes, et peut être arrêtée dans Réglages → Sauvegarde automatique. Les données sont chiffrées sur le téléphone avant d'être envoyées : notre serveur ne reçoit que des données illisibles. Pour tout récupérer sur un nouveau téléphone, il faut le <b>code de secours</b> affiché par l'appli : gardez-le précieusement. Nous ne l'avons pas, et sans lui la sauvegarde ne peut pas être lue, même par nous. Les papiers du dossier Santé ne sont jamais envoyés.</p>
 
 <h2>Votre position</h2>
 <p>Cap Proches ne suit jamais votre position en continu et ne la lit jamais en arrière-plan. Le téléphone vous demande votre accord la première fois ; vous pouvez le retirer à tout moment dans les réglages du téléphone (Autorisations, Position) sans que le reste de l'appli cesse de fonctionner.</p>
@@ -148,7 +152,8 @@ L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudfla
 <p>Vous pouvez accéder à vos données, les corriger, les effacer, en obtenir une copie, vous opposer à un traitement ou retirer votre consentement à tout moment. Directement dans l'appli :</p>
 <ul>
 <li>un proche peut « Effacer mes envois et quitter » dans ses réglages ;</li>
-<li>le parent peut « Supprimer l'espace famille », ce qui efface toutes les données en ligne de la famille (les fichiers sont effacés de nos serveurs dans les jours qui suivent) ;</li>
+<li>le parent peut « Supprimer l'espace famille », ce qui efface toutes les données en ligne de la famille, sauvegardes comprises (les fichiers sont effacés de nos serveurs dans les jours qui suivent) ;</li>
+<li>la sauvegarde automatique peut être arrêtée dans les réglages ; un proche qui efface ses envois efface aussi sa sauvegarde ;</li>
 <li>chaque message ou trésor peut être supprimé par son auteur.</li>
 </ul>
 <p>Pour toute autre demande, écrivez-nous ; nous répondons sous un mois. Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (cnil.fr).</p>
@@ -161,11 +166,11 @@ L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudfla
 <p>La position, le micro, l'appareil photo et les notifications ne sont pas des cookies : c'est le téléphone lui-même qui vous demande votre accord, au moment où une fonction en a besoin.</p>
 <p>Pour fonctionner, l'appli garde sur votre appareil :</p>
 <ul>
-<li>vos réglages, photos, papiers et carnets (stockage local « IndexedDB ») ;</li>
+<li>vos réglages, photos, papiers et carnets, et la clé de chiffrement de la sauvegarde (stockage local « IndexedDB ») ;</li>
 <li>la clé de connexion à l'espace famille et l'adresse du serveur (stockage local) ;</li>
 <li>une copie de l'appli pour qu'elle marche sans réseau (cache).</li>
 </ul>
-<p>Ces éléments sont strictement nécessaires au service que vous demandez ; la loi les dispense de consentement. Ils ne quittent pas votre appareil, sauf ce que vous envoyez vous-même à la famille. Vous pouvez les effacer en désinstallant l'appli ou en vidant les données du site dans votre navigateur.</p>
+<p>Ces éléments sont strictement nécessaires au service que vous demandez ; la loi les dispense de consentement. Ils ne quittent pas votre appareil, sauf ce que vous envoyez à la famille et la sauvegarde chiffrée. Vous pouvez les effacer en désinstallant l'appli ou en vidant les données du site dans votre navigateur.</p>
 </section>
 
 <section id="contact">

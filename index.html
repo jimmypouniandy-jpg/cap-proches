@@ -1067,7 +1067,7 @@ function postSheet(){
    const b=el.querySelector('#go');b.disabled=true;b.textContent='Envoi en cours…';
    try{const fd=new FormData();if(text)fd.append('text',text);
     if(file){let up=file;if(/^image/.test(file.type)&&!/gif/.test(file.type)){try{const im=await loadImg(file);up=await toBlob(fit(im,1600),.85);URL.revokeObjectURL(im.src)}catch(e){}}
-     if(up.size>80e6){toast('Vidéo trop longue (80 Mo maximum)');b.disabled=false;b.textContent='Envoyer';return}fd.append('file',up,file.name||'photo.jpg')}
+     if(up.size>25e6){toast("Vidéo trop longue (25 Mo maximum, environ 1 minute)");b.disabled=false;b.textContent='Envoyer';return}fd.append('file',up,file.name||'photo.jpg')}
     await api('/api/posts',{method:'POST',body:fd});close();toast('Envoyé !');await famSync();render()}
    catch(e){b.disabled=false;b.textContent='Envoyer';toast("L'envoi n'a pas marché. Vérifiez le réseau.")}};
  });

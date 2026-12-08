@@ -125,10 +125,11 @@ async function route(req, env, ctx, url) {
     const id = uid();
     let mtype = null, kind = 'texte';
     if (file && typeof file === 'object' && file.size) {
-      if (file.size > 80e6) return json({ error: 'trop gros' }, 413);
+      if (file.size > (env.MEDIA ? 80e6 : 25e6)) return json({ error: 'trop gros' }, 413);
       mtype = file.type || 'application/octet-stream';
       kind = mtype.startsWith('video') ? 'video' : 'photo';
-      await env.MEDIA.put(`${fam}/${id}`, file.stream(), { httpMetadata: { contentType: mtype } });
+      if (env.MEDIA) await env.MEDIA.put(`${fam}/${id}`, file.stream(), { httpMetadata: { contentType: mtype } });
+      else await env.KV.put(`${fam}/${id}`, await file.arrayBuffer(), { metadata: { type: mtype } }); // KV gratuit, sans carte : 25 Mo max
     }
     if (!text && !mtype) return json({ error: 'vide' }, 400);
     await env.DB.prepare('INSERT INTO posts (id, family_id, author_id, kind, text, media_key, media_type, created) VALUES (?,?,?,?,?,?,?,?)')
@@ -143,7 +144,7 @@ async function route(req, env, ctx, url) {
     const post = await env.DB.prepare('SELECT * FROM posts WHERE id=? AND family_id=?').bind(m[1], fam).first();
     if (!post) return json({ error: 'introuvable' }, 404);
     if (post.author_id !== me.id && me.role !== 'parent') return json({ error: 'interdit' }, 403);
-    if (post.media_key) await env.MEDIA.delete(post.media_key);
+    if (post.media_key) await (env.MEDIA || env.KV).delete(post.media_key);
     await env.DB.prepare('DELETE FROM posts WHERE id=?').bind(m[1]).run();
     return json({ ok: true });
   }
@@ -152,6 +153,20 @@ async function route(req, env, ctx, url) {
     const post = await env.DB.prepare('SELECT media_key FROM posts WHERE id=? AND family_id=?').bind(m[1], fam).first();
     if (!post || !post.media_key) return new Response('introuvable', { status: 404 });
     const range = req.headers.get('range');
+    if (!env.MEDIA) { // stockage KV
+      const { value, metadata } = await env.KV.getWithMetadata(post.media_key, 'arrayBuffer');
+      if (!value) return new Response('introuvable', { status: 404 });
+      const h = new Headers({ 'content-type': (metadata && metadata.type) || 'application/octet-stream', 'cache-control': 'private, max-age=31536000, immutable', 'accept-ranges': 'bytes' });
+      const size = value.byteLength, mr = range && range.match(/bytes=(\d*)-(\d*)/);
+      if (mr) {
+        let a = mr[1] === '' ? size - +mr[2] : +mr[1], b = mr[1] !== '' && mr[2] !== '' ? +mr[2] : size - 1;
+        a = Math.max(0, a); b = Math.min(size - 1, b);
+        h.set('content-range', `bytes ${a}-${b}/${size}`); h.set('content-length', String(b - a + 1));
+        return new Response(value.slice(a, b + 1), { status: 206, headers: h });
+      }
+      h.set('content-length', String(size));
+      return new Response(value, { headers: h });
+    }
     const obj = await env.MEDIA.get(post.media_key, range ? { range: req.headers } : {});
     if (!obj) return new Response('introuvable', { status: 404 });
     const h = new Headers({ 'cache-control': 'private, max-age=31536000, immutable', 'accept-ranges': 'bytes' });

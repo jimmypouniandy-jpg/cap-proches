@@ -8,9 +8,11 @@ binding = "DB"
 database_name = "cap-proches"
 database_id = "A-REMPLACER-APRES-CREATION"
 
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "cap-proches-media"
+# Photos et vidéos : KV (gratuit, sans carte bancaire, 25 Mo par fichier).
+# Plus tard, R2 (80 Mo) : ajouter [[r2_buckets]] binding = "MEDIA".
+[[kv_namespaces]]
+binding = "KV"
+id = "A-REMPLACER-APRES-CREATION"
 
 [triggers]
 crons = ["*/10 * * * *"]

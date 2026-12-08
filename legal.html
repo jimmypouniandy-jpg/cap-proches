@@ -42,8 +42,8 @@ a{color:var(--accent)}
 <section id="mentions">
 <h1>Mentions légales</h1>
 <h2>Éditeur</h2>
-<p>Cap Proches est édité par <span class="todo">[nom de la société ou de l'entrepreneur, forme juridique, capital]</span>, immatriculé(e) sous le numéro <span class="todo">[SIREN, RCS ou RNE]</span>, dont le siège est situé <span class="todo">[adresse], La Réunion</span>.<br>
-Numéro de TVA : <span class="todo">[numéro de TVA, ou « TVA non applicable, art. 293 B du CGI »]</span>.<br>
+<p>Cap Proches est édité par <b>Jimmy Pouniandy, entrepreneur individuel (EI)</b>, immatriculé sous le numéro SIREN <span class="todo">[SIREN de l'EI]</span>, dont l'adresse professionnelle est <span class="todo">[adresse professionnelle], La Réunion</span>.<br>
+TVA : <span class="todo">[« TVA non applicable, art. 293 B du CGI » tant que l'EI est en franchise, sinon le numéro de TVA]</span>.<br>
 Directeur de la publication : Jimmy Pouniandy.<br>
 Contact : <span class="todo">[adresse e-mail de contact]</span>.</p>
 <h2>Hébergement</h2>
@@ -121,10 +121,14 @@ L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudfla
 <tr><td>Prénoms des membres, code famille, fuseau horaire, heures du « Tout va bien »</td><td>Espace famille en ligne (Cloudflare, données stockées dans l'Union européenne)</td><td>Relier les téléphones de la famille</td><td>Exécution du service</td><td>Tant que l'espace famille existe</td></tr>
 <tr><td>Messages, photos, voix, vidéos, livres, trésors, messages du futur, carte de vie, coffre des volontés</td><td>Espace famille en ligne (idem)</td><td>Les partager avec la famille</td><td>Exécution du service ; consentement explicite pour ce qui touche à la santé</td><td>Tant que l'auteur ou le parent ne les supprime pas</td></tr>
 <tr><td>Rappels (par exemple un médicament), réponses au « Tout va bien »</td><td>Espace famille en ligne (idem)</td><td>Afficher le rappel au parent et rassurer ou alerter les proches</td><td>Consentement explicite, donné en créant ou rejoignant l'espace famille</td><td>Rappels : jusqu'à leur suppression ; « Tout va bien » : historique de la famille, supprimé avec l'espace</td></tr>
+<tr><td>Position du téléphone</td><td>Lue seulement quand vous touchez « Aide » ou « Ma position » sur la carte de vie, après l'autorisation demandée par le téléphone. Pour « Aide », elle part dans le message envoyé à vos proches, pas sur notre serveur. Sur la carte de vie, elle est enregistrée seulement si vous enregistrez le lieu.</td><td>Dire où vous êtes en cas de besoin ; placer un lieu de souvenir</td><td>Votre consentement, donné à chaque fois par l'autorisation du téléphone</td><td>Aide : non conservée par nous ; carte : tant que le lieu existe</td></tr>
 <tr><td>Abonnement d'alerte du téléphone</td><td>Espace famille en ligne</td><td>Envoyer les notifications</td><td>Exécution du service</td><td>Jusqu'à désactivation ou départ</td></tr>
 <tr><td>Nom, e-mail, adresse de facturation, historique de paiement (offre payante)</td><td>Stripe et notre comptabilité</td><td>Encaisser, facturer, respecter nos obligations comptables</td><td>Contrat et obligation légale</td><td>10 ans pour les factures</td></tr>
 </table></div>
 <p>Les rappels de médicaments ou les volontés peuvent révéler des informations de santé. Ils ne servent qu'à votre famille. Nous vous conseillons de ne pas mettre en ligne de documents médicaux : les papiers scannés restent sur le téléphone.</p>
+
+<h2>Votre position</h2>
+<p>Cap Proches ne suit jamais votre position en continu et ne la lit jamais en arrière-plan. Le téléphone vous demande votre accord la première fois ; vous pouvez le retirer à tout moment dans les réglages du téléphone (Autorisations, Position) sans que le reste de l'appli cesse de fonctionner.</p>
 
 <h2>Qui reçoit les données</h2>
 <ul>
@@ -153,7 +157,8 @@ L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudfla
 <!-- ============ COOKIES ============ -->
 <section id="cookies">
 <h1>Cookies et stockage sur le téléphone</h1>
-<p><b>Cap Proches n'utilise aucun cookie</b>, ni publicité, ni outil de statistiques, ni pistage. C'est pourquoi il n'y a pas de bandeau de consentement.</p>
+<p><b>Cap Proches n'utilise aucun cookie</b>, ni publicité, ni outil de statistiques, ni pistage. Il n'y a donc rien à accepter ou refuser, et pas de bandeau de consentement : la loi ne l'impose que pour les traceurs non indispensables.</p>
+<p>La position, le micro, l'appareil photo et les notifications ne sont pas des cookies : c'est le téléphone lui-même qui vous demande votre accord, au moment où une fonction en a besoin.</p>
 <p>Pour fonctionner, l'appli garde sur votre appareil :</p>
 <ul>
 <li>vos réglages, photos, papiers et carnets (stockage local « IndexedDB ») ;</li>

@@ -306,6 +306,28 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 .qch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qch .btn{min-height:64px;font-size:1.05rem}.qch .good{background:#2d6a29!important;color:#fff!important;border-color:#2d6a29!important}.qch .bad{background:#b23a48!important;color:#fff!important;border-color:#b23a48!important}
 .duo{background:linear-gradient(160deg,#ffe2b8,#f6b37b 60%,#e08a5a);color:#3a1c12;border-radius:22px;padding:20px 18px;margin-bottom:12px}.duo h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:1.3rem}.duo h2 svg{width:30px;height:30px}.duo p{margin:0 0 12px}.duo .btn{background:#3a1c12;color:#fff;border-color:#3a1c12}
 .night{background:linear-gradient(160deg,#141b3a,#2c2457 60%,#4a2f63);color:#f3ecff;border-radius:22px;padding:20px 18px;margin-bottom:14px}.night h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:1.3rem}.night h2 svg{width:30px;height:30px;stroke:#ffd98a}.night p{margin:0 0 14px;opacity:.9}.night .btn{background:#ffd98a;color:#2c2457;border-color:#ffd98a}
+
+/* Aide à l'utilisation + polices au choix */
+#guideb{margin-left:auto}#guideb+#gear{margin-left:8px}
+.bar .qh{margin-left:auto;width:44px;height:44px;align-self:center}
+:root .instb.soft{background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--accent)!important;box-shadow:none!important}
+:root .instb.soft svg{color:var(--accent)}
+.guide{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 20px;gap:12px}
+.guide .gic{width:96px;height:96px;border-radius:30px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.guide .gic svg{width:54px;height:54px}
+.guide h2{font-size:1.5rem;margin:6px 0 0}.guide p{font-size:1.12rem;line-height:1.5;margin:0;max-width:34em}
+.gdots{display:flex;gap:7px;justify-content:center;margin:6px 0 14px}.gdots i{width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--muted) 35%,transparent)}.gdots i.on{background:var(--accent);width:26px;border-radius:6px}
+.fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fonts button{min-height:76px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.fonts button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.fonts b{font-size:1.35rem;font-weight:600}.fonts small{font-size:.8rem;color:var(--muted);font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+[data-font=lisible] body,[data-font=lisible] :is(.clock,.hello,.bar h1,.welcome h2,.qday h2,.sec h2,.modal h2,.tile b,.guide h2){font-family:"Atkinson Hyperlegible",system-ui,sans-serif!important;letter-spacing:0!important}
+[data-font=ronde] body,[data-font=ronde] :is(.clock,.hello,.bar h1,.welcome h2,.qday h2,.sec h2,.modal h2,.tile b,.guide h2){font-family:Nunito,system-ui,sans-serif!important;letter-spacing:0!important}
+[data-font=classique] body,[data-font=classique] :is(.clock,.hello,.bar h1,.welcome h2,.qday h2,.sec h2,.modal h2,.tile b,.guide h2){font-family:Lora,Georgia,serif!important;letter-spacing:0!important}
+[data-font=elegante] :is(.clock,.hello,.bar h1,.welcome h2,.qday h2,.sec h2,.modal h2,.tile b,.guide h2){font-family:Fraunces,Georgia,serif!important;font-weight:650}
+[data-font=main] :is(.hello,.bar h1,.welcome h2,.qday h2,.sec h2,.modal h2,.tile b,.guide h2){font-family:Kalam,cursive!important;font-weight:700;letter-spacing:0!important}
+[data-style=sanctuaire] .guide h2,[data-style=nuit] .guide h2{font-family:Fraunces,Georgia,serif;font-weight:650}
+[data-bold="1"] body{font-weight:700}[data-bold="1"] :is(small,.hint,p){font-weight:700}
 </style>
 </head>
 <body>
@@ -333,7 +355,7 @@ send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
- gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ aide:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
  back:'<path d="M15 18l-6-6 6-6"/>',
  sos:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
  wa:'<path d="M3 21l1.7-4.9A9 9 0 1 1 8 19.4z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-1-.4-1.8-1.2-2.3-2.3l.8-1-1-2z"/>',
@@ -387,7 +409,7 @@ async function save(){await kvSet('settings',S);apply()}
 
 /* ---------- Apparence ---------- */
 function apply(){
- const r=document.documentElement;r.dataset.skin=S.skin;r.dataset.style=new URLSearchParams(location.search).get('style')||S.style||'classique';r.dataset.size=S.size;r.dataset.look=S.look||'cadres';
+ const r=document.documentElement;r.dataset.skin=S.skin;r.dataset.style=new URLSearchParams(location.search).get('style')||S.style||'sanctuaire';r.dataset.size=S.size;r.dataset.font=S.font||'auto';r.dataset.bold=S.bold?'1':'0';loadFont(S.font);r.dataset.look=S.look||'cadres';
  const sk=SKINS.find(x=>x[0]===S.skin)||SKINS[0];
  document.querySelector('meta[name=theme-color]').content=sk[3];
  const photo=S.bg==='photo'&&bgURL;
@@ -427,7 +449,7 @@ window.addEventListener('hashchange',()=>{const prev=view;view=(location.hash.sl
  if(back){while(NAV.length&&NAV[NAV.length-1]!==view)NAV.pop()}else if(NAV[NAV.length-1]!==view)NAV.push(view);if(NAV.length>30)NAV.shift();
  render(back)});
 const backBtn=(to='accueil')=>`<button class="back" data-go="${to}">${svg('back')}Retour</button>`;
-const bar=(title,to)=>`<div class="bar panel glass">${backBtn(to)}<h1>${esc(title)}</h1></div>`;
+const bar=(title,to)=>`<div class="bar panel glass">${backBtn(to)}<h1>${esc(title)}</h1><button class="icon-btn qh" data-qhelp aria-label="Aide">${svg('aide')}</button></div>`;
 app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.classList.contains('back')){backTap=true;if(g.dataset.go==='accueil'&&NAV[NAV.length-2]==='groupe'&&lastDos){go('groupe',lastDos);return}}go(g.dataset.go,g.dataset.p)}});
 
 async function render(back){
@@ -447,14 +469,14 @@ VIEWS.accueil=async()=>{
  const faces=S.contacts.slice(0,4).map(c=>`<a class="face" href="${telHref(c.tel)}">${avatar(c)}<span>${esc(c.name)}</span></a>`).join('');
  app.innerHTML=`
  <div class="hero"><div class="top panel glass"><div>${S.custom&&S.custom._emblem?(()=>{const f=face('_emblem');return `<div class="famhead">${f.icon}<span>${esc(f.name)}</span></div>`})():''}<div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
-  <button class="icon-btn" id="gear" aria-label="Réglages">${svg('gear')}</button></div>
+  <button class="icon-btn" id="guideb" aria-label="Aide à l'utilisation">${svg('aide')}</button><button class="icon-btn" id="gear" aria-label="Réglages">${svg('gear')}</button></div>
  <div class="askw">${S.help.tel?`<button class="help" id="help">${svg('sos')}<span>Aide<small>Prévenir ${esc(S.help.name||'un proche')} ou appeler</small></span></button>`:''}${askBar()}</div></div>
- ${instBtn()}${famCard()}${feteBanner()}<div id="hx"></div>
+ ${instBtn()}${guideBan()}${famCard()}${feteBanner()}<div id="hx"></div>
  <div class="tiles">${tiles}</div>
  ${faces?`<div class="label">Appeler en un appui</div><div class="faces panel glass">${faces}</div>`:''}`;
  const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
  tick();render.tick=setInterval(tick,15000);
- document.getElementById('gear').onclick=lock;
+ document.getElementById('gear').onclick=lock;document.getElementById('guideb').onclick=()=>{gStep=0;go('guide')};
  const h=document.getElementById('help');if(h)h.onclick=helpSheet;
  askWire();instWire();homeExtras();
 };
@@ -1125,8 +1147,10 @@ VIEWS.reglages=async()=>{
  <div class="sec panel"><h2>Taille de l'écran</h2><p class="hint">Touchez pour essayer. Sobre pour ceux qui voient bien, plus grand pour ceux qui voient moins bien.</p><div class="sizes">${[['compact','Compact',14],['normal','Normal',17],['grand','Grand',20],['tres','Très grand',23],['enorme','Énorme',27]].map(z=>`<button data-sz="${z[0]}" aria-pressed="${S.size===z[0]}"><b style="font-size:${z[2]}px">Aa</b><small>${z[1]}</small></button>`).join('')}</div></div>
  <div class="sec panel"><h2>Pour qui ?</h2><p class="hint">Affiché en haut : « Bonjour Maman ».</p><label class="field">Prénom ou surnom<input id="nm" value="${esc(S.name)}" placeholder="Maman" autocomplete="off"></label>
   ${first?'':`<h2 style="margin-top:14px">Notre famille</h2><p class="hint">Le nom et l'emblème de la famille, en haut de l'accueil.</p><button class="btn ghost" id="emb">${svg('arbre')}Nom et emblème de la famille</button>`}<button class="btn ghost" id="rgn">${svg('monde')}Pays et langues : ${esc(REG().n)}</button></div>
- <div class="sec panel"><h2>Style de l'appli</h2><p class="hint">L'allure générale de tous les écrans. Touchez pour essayer.</p><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['sanctuaire','Sanctuaire, crème et or'],['lumiere','Lumière, lever de soleil'],['nuit','Nuit, bleu nuit et or'],['classique','Classique, mes couleurs']].map(k=>`<button data-sty="${k[0]}" aria-pressed="${(S.style||'classique')===k[0]}">${k[1]}</button>`).join('')}</div></div>
- <div class="sec panel"><h2>Couleurs</h2><p class="hint">Touchez un thème pour l'essayer.</p><div class="swatches">${SKINS.map(s=>`<button class="sw" data-sk="${s[0]}" aria-pressed="${S.skin===s[0]}"><i style="background:linear-gradient(135deg,${s[3]} 50%,${s[2]} 50%)"></i>${s[1]}</button>`).join('')}</div></div>
+ <div class="sec panel"><h2>Style de l'appli</h2><p class="hint">L'allure générale de tous les écrans. Touchez pour essayer.</p><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['sanctuaire','Sanctuaire, crème et or'],['lumiere','Lumière, lever de soleil'],['nuit','Nuit, bleu nuit et or'],['classique','Classique, mes couleurs']].map(k=>`<button data-sty="${k[0]}" aria-pressed="${(S.style||'sanctuaire')===k[0]}">${k[1]}</button>`).join('')}</div></div>
+ <div class="sec panel"><h2>Police d'écriture</h2><p class="hint">La forme des lettres. Touchez pour essayer.</p><div class="fonts">${FONTS.map(f=>`<button data-fnt="${f[0]}" aria-pressed="${(S.font||'auto')===f[0]}"><b style="${f[2]}">Bonjour</b><small>${f[1]}</small></button>`).join('')}</div>
+  <h2 style="margin-top:16px">Épaisseur du texte</h2><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-bld="0" aria-pressed="${!S.bold}">Normale</button><button data-bld="1" aria-pressed="${!!S.bold}" style="font-weight:700">Plus épaisse</button></div></div>
+ <div class="sec panel" id="colp" ${(S.style||'sanctuaire')==='classique'?'':'hidden'}><h2>Couleurs</h2><p class="hint">Touchez un thème pour l'essayer.</p><div class="swatches">${SKINS.map(s=>`<button class="sw" data-sk="${s[0]}" aria-pressed="${S.skin===s[0]}"><i style="background:linear-gradient(135deg,${s[3]} 50%,${s[2]} 50%)"></i>${s[1]}</button>`).join('')}</div></div>
  <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(${bgURL?3:2},minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button>${bgURL?`<button data-bg="photo" aria-pressed="${S.bg==='photo'}" style="background:center/cover url('${bgURL}');color:#fff;text-shadow:0 1px 3px #000">Ma photo</button>`:''}<button data-bg="new">${bgURL?'Autre photo':'Choisir une photo'}</button></div>
  <h2 style="margin-top:16px">Style des boutons</h2><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-look="cadres" aria-pressed="${(S.look||'cadres')==='cadres'}">Cadres</button><button data-look="icones" aria-pressed="${S.look==='icones'}">Icônes, comme un téléphone</button></div>
  ${S.bg==='photo'&&S.look!=='icones'?`<label class="field" style="margin-top:14px">Transparence des cadres : on voit plus ou moins la photo<input type="range" id="op" min="0" max="100" step="5" value="${S.op??86}" style="min-height:44px;accent-color:var(--accent)"></label><div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Photo très visible</span><span>Cadres pleins</span></div>`:''}
@@ -1153,7 +1177,9 @@ VIEWS.reglages=async()=>{
   try{const im=await loadImg(f[0]);await kvSet('bg',await toBlob(fit(im,1800),.82));URL.revokeObjectURL(im.src);await loadBg();S.bg='photo';await save();stay()}catch(e){toast("Cette photo n'a pas pu être utilisée")}
  });
  app.querySelectorAll('[data-look]').forEach(b=>b.onclick=async()=>{keep();S.look=b.dataset.look;await save();stay()});
- app.querySelectorAll('[data-sty]').forEach(b=>b.onclick=async()=>{keep();S.style=b.dataset.sty;app.querySelectorAll('[data-sty]').forEach(x=>x.setAttribute('aria-pressed',x===b));apply();await save()});
+ loadFont('all');app.querySelectorAll('[data-fnt]').forEach(b=>b.onclick=async()=>{keep();S.font=b.dataset.fnt;app.querySelectorAll('[data-fnt]').forEach(x=>x.setAttribute('aria-pressed',x===b));apply();await save()});
+ app.querySelectorAll('[data-bld]').forEach(b=>b.onclick=async()=>{keep();S.bold=b.dataset.bld==='1';app.querySelectorAll('[data-bld]').forEach(x=>x.setAttribute('aria-pressed',x===b));apply();await save()});
+ app.querySelectorAll('[data-sty]').forEach(b=>b.onclick=async()=>{keep();S.style=b.dataset.sty;q('colp').hidden=S.style!=='classique';app.querySelectorAll('[data-sty]').forEach(x=>x.setAttribute('aria-pressed',x===b));apply();await save()});
  app.querySelectorAll('[data-ink]').forEach(b=>b.onclick=async()=>{keep();S.ink=b.dataset.ink;app.querySelectorAll('[data-ink]').forEach(x=>x.setAttribute('aria-pressed',x===b));await save()});
  function stay(){const y=scrollY;render().then(()=>scrollTo(0,y))}
  const opr=q('op');if(opr)opr.oninput=()=>{S.op=+opr.value;apply()},opr&&(opr.onchange=()=>save());
@@ -2553,6 +2579,56 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;d
 window.addEventListener('appinstalled',()=>{instEvt=null;document.querySelectorAll('.instb').forEach(b=>b.remove());toast('Cap Proches est sur l\'écran d\'accueil !')});
 if(document.referrer.startsWith('android-app://'))try{localStorage.setItem('cp-app','1')}catch(e){}
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||localStorage.getItem('cp-app')==='1';
+/* ---------- Polices au choix (chargées seulement si on les choisit) ---------- */
+const FONTS=[['auto','Selon le style',''],['lisible','Très lisible','font-family:"Atkinson Hyperlegible",sans-serif'],['ronde','Ronde et douce','font-family:Nunito,sans-serif'],['classique','Comme un livre','font-family:Lora,Georgia,serif'],['elegante','Élégante','font-family:Fraunces,Georgia,serif'],['main','Écrite à la main','font-family:Kalam,cursive']];
+const FONTURL={ronde:'nunito',classique:'lora',main:'kalam'};
+function loadFont(k){const ks=k==='all'?Object.keys(FONTURL):(FONTURL[k]?[k]:[]);ks.forEach(k=>{if(document.getElementById('fnt-'+k))return;const l=document.createElement('link');l.rel='stylesheet';l.id='fnt-'+k;l.href='fonts/'+FONTURL[k]+'.css';document.head.appendChild(l)})}
+
+/* ---------- Aide à l'utilisation : le guide pas à pas et l'aide de chaque écran ---------- */
+const GUIDE=[
+ ['wave',"Bienvenue dans Cap Proches","Cette appli vous relie à votre famille. Tout se fait avec de gros boutons, et vous pouvez toujours parler au lieu d'écrire. Touchez « Suivant »."],
+ ['mic',"Parlez à l'appli","Sur l'accueil, touchez le grand micro et dites ce que vous voulez : « Appelle mon fils », « Mets de la musique », « On cuisine ensemble ». L'appli s'en occupe."],
+ ['phone',"Appeler un proche","Les visages en bas de l'accueil appellent en un seul appui. Le bouton « Appeler » montre tous vos proches, avec l'appel vidéo."],
+ ['sos',"Le bouton Aide","En cas de souci, touchez « Aide » : vous pouvez appeler un proche, lui envoyer votre position, ou appeler les urgences."],
+ ['folder',"Les dossiers","Les activités sont rangées par thème : Cuisine, Mémoire de famille, En famille, Photos… Touchez un dossier pour l'ouvrir, puis « Retour » pour revenir."],
+ ['pen',"Le micro partout","Dans chaque case où l'on écrit, un petit micro est là. Touchez-le et parlez : le texte s'écrit tout seul."],
+ ['bulle',"La famille","Les nouvelles, les photos et les messages de la famille arrivent sur l'accueil. Vous répondez par la voix, en photo ou par écrit."],
+ ['aide',"Besoin d'aide ?","Sur chaque écran, le rond avec un point d'interrogation explique à quoi sert la page. Vous pouvez revoir ce guide quand vous voulez."],
+ ['gear',"Les réglages","La roue dentée ouvre les réglages : taille du texte, couleurs, style, police, proches. Ils sont protégés par un code à 4 chiffres."]];
+let gStep=0;
+VIEWS.guide=async()=>{
+ gStep=Math.max(0,Math.min(gStep,GUIDE.length-1));
+ const g=GUIDE[gStep],last=gStep===GUIDE.length-1;
+ app.innerHTML=`${bar("Aide à l'utilisation",'accueil')}<div class="panel guide"><div class="gic">${svg(g[0])}</div><h2>${esc(g[1])}</h2><p>${esc(g[2])}</p>
+ <button class="btn ghost" id="gsay">${svg('play')}Écouter</button></div>
+ <div class="gdots">${GUIDE.map((_,i)=>`<i class="${i===gStep?'on':''}"></i>`).join('')}</div>
+ <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button id="gprev" ${gStep?'':'disabled'}>${svg('prev')}Précédent</button><button id="gnext" aria-pressed="true">${last?"C'est parti":'Suivant'}${last?'':svg('next')}</button></div>`;
+ app.querySelector('#gsay').onclick=()=>say(g[1]+'. '+g[2]);
+ app.querySelector('#gprev').onclick=()=>{gStep--;render()};
+ app.querySelector('#gnext').onclick=async()=>{if(last){S.guideSeen=true;await save();gStep=0;go('accueil')}else{gStep++;render()}};
+ app.querySelector('.bar [data-qhelp]')?.remove();
+};
+function guideBan(){return S.guideSeen?'':`<button class="instb soft" id="gban">${svg('aide')}<span><b>Découvrir l'appli</b><small>Un petit guide en 1 minute, à lire ou à écouter</small></span></button>`}
+const AIDE={
+ appeler:"Touchez un visage pour appeler. Le bouton vert ouvre WhatsApp pour un appel vidéo. Les proches s'ajoutent dans les réglages.",
+ album:"Vos photos et vidéos. Touchez une photo pour l'agrandir, puis les flèches pour passer à la suivante. « Diaporama » les fait défiler toutes seules.",
+ scanner:"Prenez en photo un papier : l'appli le redresse et le rend bien lisible, puis le range dans un dossier.",
+ papiers:"Vos papiers scannés, rangés par dossier. Touchez un papier pour l'ouvrir ou l'envoyer.",
+ idees:"Notez une idée en parlant, en écrivant, en dessinant ou en photo. Elle se range dans un carnet.",
+ recettes:"Dictez vos recettes de famille et ajoutez une photo du plat. L'appli peut les lire à voix haute.",
+ musique:"Dites le nom d'une chanson ou d'un artiste, et la musique se lance.",
+ memoire:"Racontez vos souvenirs : une question chaque jour, vous répondez à la voix, par écrit ou en photo.",
+ discussion:"La discussion de la famille. Écrivez, ou touchez le micro pour envoyer un message vocal.",
+ famille:"Les nouvelles de la famille : photos, vidéos et petits mots. Vous pouvez répondre à chacun.",
+ lettres:"Les lettres et dessins des petits-enfants. Touchez une lettre pour l'ouvrir et répondre par la voix.",
+ fetes:"Les fêtes et les dates importantes qui arrivent, et les anniversaires de la famille.",
+ groupe:"Ce dossier regroupe plusieurs activités. Touchez-en une pour l'ouvrir.",
+ boutique:"Choisissez les activités affichées sur l'accueil, leur ordre et leur nom.",
+ reglages:"Réglez la taille du texte, les couleurs, le style, la police et les proches. Pensez à « Enregistrer » en bas."};
+function screenHelp(){const v=app.dataset.view||'';const t=AIDE[v]||"Touchez les gros boutons pour avancer, et « Retour » pour revenir. Dans chaque case où l'on écrit, le micro permet de parler au lieu d'écrire.";
+ modal(`<h2>À quoi sert cette page ?</h2><p style="font-size:1.1rem;line-height:1.5">${esc(t)}</p><button class="btn" id="hs">${svg('play')}Écouter</button><button class="btn ghost" id="hg">${svg('aide')}Le guide complet</button><button class="btn ghost" id="hx2">Fermer</button>`,(el,close)=>{el.querySelector('#hs').onclick=()=>say(t);el.querySelector('#hg').onclick=()=>{close();(gStep=0,go('guide'))};el.querySelector('#hx2').onclick=close})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-qhelp]')){e.preventDefault();screenHelp()}else if(e.target.closest('#gban'))(gStep=0,go('guide'))});
+
 const instBtn=()=>isApp()?'':`<button class="instb${instEvt?' ready':''}" id="inst">${svg('plus')}<span><b>Installer l'appli</b><small>Une icône Cap Proches sur l'écran du téléphone</small></span></button>`;
 function instWire(){const b=document.getElementById('inst');if(b)b.onclick=installApp}
 async function installApp(){

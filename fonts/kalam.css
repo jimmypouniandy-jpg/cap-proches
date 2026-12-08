@@ -1,0 +1,17 @@
+/* Kalam (Fontsource), licence SIL OFL 1.1, servie depuis l'appli : aucune requête vers Google. Jeu latin (français, espagnol, portugais, anglais). */
+/* kalam-latin-400-normal */
+@font-face {
+  font-family: 'Kalam';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(kalam-latin-400-normal.woff2) format('woff2');
+}
+/* kalam-latin-700-normal */
+@font-face {
+  font-family: 'Kalam';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(kalam-latin-700-normal.woff2) format('woff2');
+}

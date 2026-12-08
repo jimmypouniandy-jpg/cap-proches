@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,650&display=swap">
 <style>
 /* VOICE: calme, rassurant, lisible à 75 ans ; une seule action par bouton.
    IDEA: le tableau de liège de la cuisine : grosses étiquettes, photos des proches, papiers rangés.
@@ -54,6 +54,59 @@ body.photo[data-ink] .app .tile .ic svg{filter:drop-shadow(0 0 2px var(--card))}
 .instb{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;margin-bottom:12px;border-radius:22px;border:0;background:var(--accent);color:var(--accent-ink,#fff);text-align:left;font-size:1.15rem;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 60%,#000)}.instb svg{width:40px;height:40px;flex:none;stroke:currentColor}.instb b{display:block}.instb small{display:block;font-size:.8rem;opacity:.92}
 .istep{display:flex;gap:12px;align-items:flex-start;margin:12px 0}.istep p{margin:4px 0 8px;font-size:1.05rem}.inum{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink,#fff);display:grid;place-items:center;font-weight:700}
 .ipic{display:block}.ibar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:#f1f3f4;color:#333;font-size:.85rem;max-width:260px}.ibar.ishare{justify-content:center}.ibar b{font-size:1.4rem}.imenu{display:flex;flex-direction:column;max-width:260px;border-radius:10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);overflow:hidden;color:#333;font-size:.9rem}.imenu i{font-style:normal;padding:9px 12px}.ihl{outline:3px solid #e8453c;outline-offset:-3px;border-radius:8px;font-weight:700}
+
+/* ===== Styles de l'appli (Réglages → Style) ===== */
+/* Sanctuaire : papier crème, or doux, titres à empattement, ambiance album de famille */
+[data-style=sanctuaire]{--bg:#f6efe3;--card:#fffdf8;--ink:#2b2118;--muted:#6f5f4e;--line:#eadfcb;--accent:#9a6b2f;--accent-ink:#fff;--soft:#f3e7d2;--gold:#c79a4b}
+[data-style=sanctuaire] body:not(.photo){background:radial-gradient(120% 60% at 50% 0%,#fff9ee 0%,#f6efe3 55%,#efe3cf 100%) fixed}
+[data-style=sanctuaire] :is(.clock,.hello,.bar h1,.welcome h2,.qday h2,.sec h2,.modal h2,.tile b){font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01em}
+[data-style=sanctuaire] .clock{font-size:3rem;color:#3a2a1b}
+[data-style=sanctuaire] .hello{font-size:1.5rem;font-weight:500;color:var(--accent)}
+[data-style=sanctuaire] .panel,[data-style=sanctuaire] .tile{border:1px solid var(--line);box-shadow:0 1px 0 #fff inset,0 6px 18px rgba(120,86,40,.10);border-radius:26px}
+[data-style=sanctuaire] .top{background:linear-gradient(160deg,#fffdf8,#fbf3e4);position:relative;overflow:hidden}
+[data-style=sanctuaire] .top::after{content:"";position:absolute;right:-30px;bottom:-30px;width:140px;height:140px;border-radius:50%;border:1px solid var(--gold);opacity:.35;box-shadow:0 0 0 18px rgba(199,154,75,.08)}
+[data-style=sanctuaire] .tile{min-height:136px;padding:18px 16px}
+[data-style=sanctuaire] .tile .ic{border-radius:50%!important;background:linear-gradient(145deg,#fbeed6,#f1dcb6);box-shadow:inset 0 0 0 1px rgba(199,154,75,.45)}
+[data-style=sanctuaire] .tile .ic svg{stroke:#8a5a22}
+[data-style=sanctuaire] .tile b{font-size:1.15rem;font-weight:600}
+[data-style=sanctuaire] .tile.dos .dmini{border-radius:50%;background:linear-gradient(145deg,#fbeed6,#f1dcb6)}
+[data-style=sanctuaire] .ask{background:#fffdf8;border:1px solid var(--gold)}
+[data-style=sanctuaire] .askmic,[data-style=sanctuaire] .instb,[data-style=sanctuaire] .btn:not(.ghost):not(.danger){background:linear-gradient(160deg,#b0813f,#8a5a22);border-color:#8a5a22;box-shadow:0 4px 12px rgba(138,90,34,.3)}
+[data-style=sanctuaire] .label{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:1rem;color:var(--accent);letter-spacing:.02em}
+/* Lumière : dégradé lever de soleil, cartes de verre, icônes en couleurs */
+[data-style=lumiere]{--bg:#fff4ec;--card:#ffffff;--ink:#1d1b2e;--muted:#5d5873;--line:rgba(255,255,255,.7);--accent:#e0613a;--accent-ink:#fff;--soft:#ffe9df}
+[data-style=lumiere] body:not(.photo){background:linear-gradient(165deg,#ffd9c2 0%,#ffe9d6 28%,#f3e6ff 62%,#dcecff 100%) fixed}
+[data-style=lumiere] .panel,[data-style=lumiere] .tile{background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(80,60,140,.12);border-radius:28px}
+[data-style=lumiere] .clock{font-size:3.2rem;font-weight:700;background:linear-gradient(90deg,#e0613a,#9b4dca);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-style=lumiere] .tile :is(.ic,.dmini){border-radius:18px!important;box-shadow:0 6px 14px rgba(0,0,0,.15)}
+[data-style=lumiere] .tile .ic svg{stroke:#fff}
+[data-style=lumiere] .tiles>.tile:nth-child(6n+1) :is(.ic,.dmini){background:linear-gradient(145deg,#ff9a6b,#e0613a)}
+[data-style=lumiere] .tiles>.tile:nth-child(6n+2) :is(.ic,.dmini){background:linear-gradient(145deg,#b48cff,#7b4fd6)}
+[data-style=lumiere] .tiles>.tile:nth-child(6n+3) :is(.ic,.dmini){background:linear-gradient(145deg,#5fd0c0,#1f9a8a)}
+[data-style=lumiere] .tiles>.tile:nth-child(6n+4) :is(.ic,.dmini){background:linear-gradient(145deg,#ffc95c,#f29a1f)}
+[data-style=lumiere] .tiles>.tile:nth-child(6n+5) :is(.ic,.dmini){background:linear-gradient(145deg,#6fb4ff,#2f6fd6)}
+[data-style=lumiere] .tiles>.tile:nth-child(6n+6) :is(.ic,.dmini){background:linear-gradient(145deg,#ff8db1,#d9467a)}
+[data-style=lumiere] .tile.dos .dmini svg{stroke:#fff}
+[data-style=lumiere] .askmic,[data-style=lumiere] .instb,[data-style=lumiere] .btn:not(.ghost):not(.danger){background:linear-gradient(135deg,#ff8a5c,#d94f7a);border:0;box-shadow:0 8px 20px rgba(217,79,122,.3)}
+[data-style=lumiere] .tile b{font-weight:700}
+/* Nuit : bleu nuit profond, filets dorés, très contrasté et apaisant */
+[data-style=nuit]{--bg:#0e1628;--card:#16213a;--ink:#f4efe4;--muted:#b9b3a6;--line:#2a3654;--accent:#e2b866;--accent-ink:#1a1405;--soft:#1f2c4a;--alert:#c2413a;--alert-ink:#fff}
+[data-style=nuit] body:not(.photo){background:radial-gradient(120% 70% at 80% -10%,#24345c 0%,#0e1628 55%,#0a101e 100%) fixed}
+[data-style=nuit] :is(.clock,.hello,.bar h1,.tile b,.qday h2,.modal h2){font-family:Fraunces,Georgia,serif}
+[data-style=nuit] .clock{font-size:3rem;color:#f6e7c4}
+[data-style=nuit] .hello{color:var(--accent);font-weight:500}
+[data-style=nuit] .panel,[data-style=nuit] .tile{background:linear-gradient(160deg,#1a2643,#131c33);border:1px solid #2c3a5e;box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:24px}
+[data-style=nuit] .tile .ic{background:transparent;border:1.5px solid var(--accent);border-radius:50%!important}
+[data-style=nuit] .tile .ic svg{stroke:var(--accent)}
+[data-style=nuit] .tile.dos .dmini{background:transparent;border:1.5px solid var(--accent);border-radius:50%}
+[data-style=nuit] .askmic,[data-style=nuit] .instb,[data-style=nuit] .btn:not(.ghost):not(.danger){background:linear-gradient(160deg,#f0cd85,#c99a45);color:#1a1405;border:0}
+[data-style=nuit] .ask input{color:var(--ink)}
+[data-style=nuit] .top::before{content:"✦ ✧ ✦";position:absolute;right:76px;top:18px;color:var(--accent);opacity:.5;letter-spacing:6px;font-size:.8rem}
+[data-style=nuit] .top{position:relative}
+/* Tablette et ordinateur : plus de colonnes, accueil en deux parties */
+@media (min-width:760px){.app[data-view=accueil],.app[data-view=groupe],.app[data-view=proche]{max-width:1000px}.app[data-view=accueil] .tiles,.app[data-view=groupe] .tiles,.app[data-view=proche] .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.app{max-width:760px}.modal .sheet{max-width:560px;margin:0 auto}}
+@media (min-width:1100px){.app[data-view=accueil],.app[data-view=groupe],.app[data-view=proche]{max-width:1180px;padding-top:28px}.app[data-view=accueil] .tiles,.app[data-view=groupe] .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+ .hero{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:stretch;margin-bottom:10px}.hero>.top{margin:0}.hero .askw{display:flex;flex-direction:column;justify-content:center}.hero .ask{margin:0 0 8px}}
 .player{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:10px;padding:10px 12px;max-width:624px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .player .pt{flex:1;min-width:0}.player .pt b,.player .pt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player .pt small{color:var(--muted);font-size:.8rem}
 .player .pc{display:flex;gap:6px}.player button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}.player button.main{width:60px;height:60px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.player svg{width:26px;height:26px}
@@ -333,7 +386,7 @@ async function save(){await kvSet('settings',S);apply()}
 
 /* ---------- Apparence ---------- */
 function apply(){
- const r=document.documentElement;r.dataset.skin=S.skin;r.dataset.size=S.size;r.dataset.look=S.look||'cadres';
+ const r=document.documentElement;r.dataset.skin=S.skin;r.dataset.style=new URLSearchParams(location.search).get('style')||S.style||'classique';r.dataset.size=S.size;r.dataset.look=S.look||'cadres';
  const sk=SKINS.find(x=>x[0]===S.skin)||SKINS[0];
  document.querySelector('meta[name=theme-color]').content=sk[3];
  const photo=S.bg==='photo'&&bgURL;
@@ -378,7 +431,7 @@ app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.p
 
 async function render(back){
  if(view==='groupe')lastDos=param;
- apply();clearInterval(render.tick);const y0=back===true?(SCR[navKey()]||0):0;
+ apply();clearInterval(render.tick);app.dataset.view=view;const y0=back===true?(SCR[navKey()]||0):0;
  const v=VIEWS[view]||VIEWS.accueil;
  try{await v()}catch(err){console.error(err);app.innerHTML=`<div class="panel empty"><b>Petit souci</b>Cet écran n'a pas pu s'ouvrir.<br><br><button class="btn" data-go="accueil">Revenir à l'accueil</button></div>`}
  window.scrollTo(0,y0);
@@ -392,10 +445,10 @@ VIEWS.accueil=async()=>{
  const tiles=homeItems().map(x=>x.dos?dosTile(x):tileHTML(x.id)).join('');
  const faces=S.contacts.slice(0,4).map(c=>`<a class="face" href="${telHref(c.tel)}">${avatar(c)}<span>${esc(c.name)}</span></a>`).join('');
  app.innerHTML=`
- <div class="top panel glass"><div>${S.custom&&S.custom._emblem?(()=>{const f=face('_emblem');return `<div class="famhead">${f.icon}<span>${esc(f.name)}</span></div>`})():''}<div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
+ <div class="hero"><div class="top panel glass"><div>${S.custom&&S.custom._emblem?(()=>{const f=face('_emblem');return `<div class="famhead">${f.icon}<span>${esc(f.name)}</span></div>`})():''}<div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
   <button class="icon-btn" id="gear" aria-label="Réglages">${svg('gear')}</button></div>
- ${S.help.tel?`<button class="help" id="help">${svg('sos')}<span>Aide<small>Prévenir ${esc(S.help.name||'un proche')} ou appeler</small></span></button>`:''}
- ${instBtn()}${askBar()}${famCard()}${feteBanner()}<div id="hx"></div>
+ <div class="askw">${S.help.tel?`<button class="help" id="help">${svg('sos')}<span>Aide<small>Prévenir ${esc(S.help.name||'un proche')} ou appeler</small></span></button>`:''}${askBar()}</div></div>
+ ${instBtn()}${famCard()}${feteBanner()}<div id="hx"></div>
  <div class="tiles">${tiles}</div>
  ${faces?`<div class="label">Appeler en un appui</div><div class="faces panel glass">${faces}</div>`:''}`;
  const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
@@ -1071,6 +1124,7 @@ VIEWS.reglages=async()=>{
  <div class="sec panel"><h2>Taille de l'écran</h2><p class="hint">Touchez pour essayer. Sobre pour ceux qui voient bien, plus grand pour ceux qui voient moins bien.</p><div class="sizes">${[['compact','Compact',14],['normal','Normal',17],['grand','Grand',20],['tres','Très grand',23],['enorme','Énorme',27]].map(z=>`<button data-sz="${z[0]}" aria-pressed="${S.size===z[0]}"><b style="font-size:${z[2]}px">Aa</b><small>${z[1]}</small></button>`).join('')}</div></div>
  <div class="sec panel"><h2>Pour qui ?</h2><p class="hint">Affiché en haut : « Bonjour Maman ».</p><label class="field">Prénom ou surnom<input id="nm" value="${esc(S.name)}" placeholder="Maman" autocomplete="off"></label>
   ${first?'':`<h2 style="margin-top:14px">Notre famille</h2><p class="hint">Le nom et l'emblème de la famille, en haut de l'accueil.</p><button class="btn ghost" id="emb">${svg('arbre')}Nom et emblème de la famille</button>`}<button class="btn ghost" id="rgn">${svg('monde')}Pays et langues : ${esc(REG().n)}</button></div>
+ <div class="sec panel"><h2>Style de l'appli</h2><p class="hint">L'allure générale de tous les écrans. Touchez pour essayer.</p><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['sanctuaire','Sanctuaire, crème et or'],['lumiere','Lumière, lever de soleil'],['nuit','Nuit, bleu nuit et or'],['classique','Classique, mes couleurs']].map(k=>`<button data-sty="${k[0]}" aria-pressed="${(S.style||'classique')===k[0]}">${k[1]}</button>`).join('')}</div></div>
  <div class="sec panel"><h2>Couleurs</h2><p class="hint">Touchez un thème pour l'essayer.</p><div class="swatches">${SKINS.map(s=>`<button class="sw" data-sk="${s[0]}" aria-pressed="${S.skin===s[0]}"><i style="background:linear-gradient(135deg,${s[3]} 50%,${s[2]} 50%)"></i>${s[1]}</button>`).join('')}</div></div>
  <div class="sec panel"><h2>Fond d'écran</h2><p class="hint">Une photo de famille derrière les boutons.</p><div class="seg" style="grid-template-columns:repeat(${bgURL?3:2},minmax(0,1fr))"><button data-bg="theme" aria-pressed="${S.bg!=='photo'}">Couleur unie</button>${bgURL?`<button data-bg="photo" aria-pressed="${S.bg==='photo'}" style="background:center/cover url('${bgURL}');color:#fff;text-shadow:0 1px 3px #000">Ma photo</button>`:''}<button data-bg="new">${bgURL?'Autre photo':'Choisir une photo'}</button></div>
  <h2 style="margin-top:16px">Style des boutons</h2><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-look="cadres" aria-pressed="${(S.look||'cadres')==='cadres'}">Cadres</button><button data-look="icones" aria-pressed="${S.look==='icones'}">Icônes, comme un téléphone</button></div>
@@ -1098,6 +1152,7 @@ VIEWS.reglages=async()=>{
   try{const im=await loadImg(f[0]);await kvSet('bg',await toBlob(fit(im,1800),.82));URL.revokeObjectURL(im.src);await loadBg();S.bg='photo';await save();stay()}catch(e){toast("Cette photo n'a pas pu être utilisée")}
  });
  app.querySelectorAll('[data-look]').forEach(b=>b.onclick=async()=>{keep();S.look=b.dataset.look;await save();stay()});
+ app.querySelectorAll('[data-sty]').forEach(b=>b.onclick=async()=>{keep();S.style=b.dataset.sty;app.querySelectorAll('[data-sty]').forEach(x=>x.setAttribute('aria-pressed',x===b));apply();await save()});
  app.querySelectorAll('[data-ink]').forEach(b=>b.onclick=async()=>{keep();S.ink=b.dataset.ink;app.querySelectorAll('[data-ink]').forEach(x=>x.setAttribute('aria-pressed',x===b));await save()});
  function stay(){const y=scrollY;render().then(()=>scrollTo(0,y))}
  const opr=q('op');if(opr)opr.oninput=()=>{S.op=+opr.value;apply()},opr&&(opr.onchange=()=>save());

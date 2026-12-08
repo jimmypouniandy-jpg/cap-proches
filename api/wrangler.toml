@@ -1,0 +1,19 @@
+# Cap Proches : serveur de l'espace famille (gratuit sur Cloudflare)
+name = "cap-proches-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cap-proches"
+database_id = "A-REMPLACER-APRES-CREATION"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "cap-proches-media"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+APP_ORIGIN = "https://jimmypouniandy-jpg.github.io"

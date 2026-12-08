@@ -184,6 +184,23 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 [data-look=icones] body.photo .label{background:none;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 @media (prefers-reduced-motion:no-preference){.tile,.btn{transition:transform .08s}}
 @media (max-width:360px){.faces{grid-template-columns:repeat(3,minmax(0,1fr))}.clock{font-size:2rem}}
+.ovl{position:fixed;inset:0;z-index:60;background:var(--accent);color:var(--accent-ink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;overflow:auto}
+.ovl h1{font-size:2rem;line-height:1.15;margin:0}.ovl h1.txt{font-size:1.4rem}.ovl p{font-size:1.2rem;margin:0}.ovl .who{font-weight:700;opacity:.9}
+.ovl-ic svg{width:72px;height:72px}
+.ovl .big{width:100%;max-width:520px;min-height:110px;border:0;border-radius:28px;background:var(--accent-ink);color:var(--accent);font-size:1.7rem;font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.ovl .small{width:100%;max-width:520px;min-height:64px;border:2px solid currentColor;border-radius:20px;background:transparent;color:inherit;font-size:1.1rem;font-weight:700}
+.ovl img,.ovl video{max-width:100%;max-height:52vh;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.post{padding:12px 14px;margin-bottom:12px}.post .meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.85rem}.post .meta b{color:var(--ink)}
+.post img,.post video{width:100%;max-height:70vh;object-fit:cover;border-radius:16px;display:block;margin-top:8px;background:var(--soft)}.post audio{width:100%;margin-top:8px}.post p{margin:8px 0 4px;font-size:1.05rem;white-space:pre-wrap}.post .mini{margin-top:6px;display:inline-flex;align-items:center;gap:6px}.post .mini svg{width:18px;height:18px}
+.famcard{width:100%;display:flex;align-items:center;gap:14px;padding:10px;margin-bottom:12px;text-align:left;color:var(--ink)}.famcard img{width:84px;height:84px;object-fit:cover;border-radius:16px;flex:none}.famcard .ic{width:64px;height:64px;border-radius:16px;background:var(--soft);display:grid;place-items:center;flex:none}.famcard .ic svg{width:34px;height:34px;stroke:var(--accent)}.famcard b{display:block;font-size:1.1rem}.famcard small{color:var(--muted)}
+.rem{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.rem:first-of-type{border-top:0}.rem>div{flex:1;min-width:0}.rem small{display:block;color:var(--muted);font-size:.82rem}.rem.done{opacity:.7}
+.ric{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}.ric svg{width:22px;height:22px}.rem .mini svg{width:20px;height:20px}
+.stat{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:12px}.stat small{display:block;color:var(--muted);font-size:.85rem}.dot{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;font-weight:800;background:var(--soft);color:var(--muted);flex:none}.dot.ok{background:#2e9d5b;color:#fff}.dot.ko{background:var(--alert);color:var(--alert-ink)}
+.code{font-size:2rem;font-weight:800;letter-spacing:.2em;text-align:center;padding:12px;border-radius:16px;background:var(--soft);color:var(--accent);margin:6px 0 10px;font-family:ui-monospace,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px}.chips button{min-height:44px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-size:.85rem}
+.tile.wide{width:100%;min-height:0;margin-bottom:12px}
+.field textarea{font:inherit;font-weight:400;font-size:16px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.seg button svg{width:22px;height:22px;vertical-align:middle;margin-right:6px}
 </style>
 </head>
 <body>
@@ -194,12 +211,15 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 <input type="file" id="fileMusic" accept="audio/*,.mp3,.m4a" multiple class="hidden">
 <input type="file" id="fileScan" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="fileScanPick" accept="image/*" class="hidden">
+<input type="file" id="fileFam" accept="image/*,video/*" class="hidden">
 <input type="file" id="fileImg" accept="image/*" class="hidden">
 <input type="file" id="fileAudio" accept="audio/*" class="hidden">
 <script>
 {
 /* ---------- Icônes ---------- */
 const I={
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
  photo:'<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
  scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
@@ -305,7 +325,8 @@ async function render(){
 /* ---------- Écrans ---------- */
 const VIEWS={};
 VIEWS.accueil=async()=>{
- if(!S.setup){go('reglages');return}
+ if(F&&F.role==='proche'){go('proche');return}
+ if(!S.setup){go(apiBase()&&!S.mode?'bienvenue':'reglages');return}
  const tiles=TILES.filter(t=>S.tiles[t[0]]).map(t=>{
   if(t[0]==='regarder')return `<a class="tile" href="https://gemini.google.com/app" target="_blank" rel="noopener"><span class="ic">${svg(t[3])}</span><b>${t[1]}</b><small>${t[2]}</small></a>`;
   if(t[0]==='agenda')return `<a class="tile" href="${esc(S.calUrl||'https://calendar.google.com/calendar/r')}" target="_blank" rel="noopener"><span class="ic">${svg(t[3])}</span><b>${t[1]}</b><small>${t[2]}</small></a>`;
@@ -315,6 +336,7 @@ VIEWS.accueil=async()=>{
  <div class="top panel glass"><div><div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
   <button class="icon-btn" id="gear" aria-label="Réglages">${svg('gear')}</button></div>
  ${S.help.tel?`<button class="help" id="help">${svg('sos')}<span>Aide<small>Prévenir ${esc(S.help.name||'un proche')} ou appeler</small></span></button>`:''}
+ ${famCard()}
  <div class="tiles">${tiles}</div>
  ${faces?`<div class="label">Appeler en un appui</div><div class="faces panel glass">${faces}</div>`:''}`;
  const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
@@ -894,6 +916,7 @@ VIEWS.reglages=async()=>{
   <button class="btn ghost" id="addc">${svg('plus')}Ajouter un proche</button></div>
  <div class="sec panel"><h2>Bouton Aide</h2><p class="hint">Qui prévenir quand votre parent appuie sur Aide. Ce n'est pas une téléassistance.</p>
   <label class="field">Nom<input id="hn" value="${esc(S.help.name)}" placeholder="Jimmy" autocomplete="off"></label><label class="field">Téléphone<input id="ht" value="${esc(S.help.tel)}" placeholder="0692 12 34 56" inputmode="tel" autocomplete="off"></label></div>
+ ${apiBase()&&!first?'<div class="sec panel" id="famsec"></div>':''}
  <div class="sec panel"><h2>Code des réglages</h2><p class="hint">4 chiffres, pour éviter qu'on dérègle l'écran par erreur.</p><label class="field">Code<input id="cd" value="${esc(S.code)}" inputmode="numeric" maxlength="4" pattern="\\d{4}" autocomplete="off"></label></div>
  <button class="btn" id="fin">${first?'Terminer et ouvrir l\'accueil':'Enregistrer et revenir'}</button>
  <p class="note">Les photos et papiers restent sur ce téléphone. Pensez à « Envoyer » les plus importants vers Google Drive.</p>`;
@@ -913,6 +936,7 @@ VIEWS.reglages=async()=>{
  app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{keep();contactSheet(+b.dataset.ed)});
  app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{keep();const i=+b.dataset.up;[S.contacts[i-1],S.contacts[i]]=[S.contacts[i],S.contacts[i-1]];save().then(render)});
  q('addc').onclick=()=>{keep();contactSheet(-1)};
+ const fs=q('famsec');if(fs)famSettings(fs);
  function keep(){S.music=q('msv').value;S.name=q('nm').value.trim();S.calUrl=q('cal').value.trim();S.help={name:q('hn').value.trim(),tel:q('ht').value.trim()};const c=q('cd').value.trim();if(/^\d{4}$/.test(c))S.code=c}
  const bk=app.querySelector('.back');if(bk)bk.addEventListener('click',()=>{keep();kvSet('settings',S)});
  q('fin').onclick=async()=>{keep();if(!/^\d{4}$/.test(q('cd').value.trim())){toast('Le code doit faire 4 chiffres');return}S.setup=true;unlocked=false;await save();toast('Enregistré');go('accueil')};
@@ -934,15 +958,261 @@ function contactSheet(i){
  });
 }
 
+/* ---------- Espace famille en ligne (serveur Cloudflare) ---------- */
+// Adresse du serveur : remplie après la mise en ligne. On peut aussi la donner avec ?api=https://...
+const API_URL='';
+let F=null,FD={me:null,feed:[],rem:[]},famSig='',famBusy=false;
+const apiBase=()=>((F&&F.api)||localStorage.getItem('capApi')||API_URL||'').replace(/\/$/,'');
+async function api(path,o={}){
+ const h={};if(F&&F.token)h.Authorization='Bearer '+F.token;let body=o.body;
+ if(o.json!==undefined){h['Content-Type']='application/json';body=JSON.stringify(o.json)}
+ const r=await fetch(apiBase()+path,{method:o.method||'GET',headers:h,body});
+ const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||String(r.status));e.status=r.status;throw e}return d}
+const mediaSrc=p=>apiBase()+p.media+'?t='+encodeURIComponent(F.token);
+const famTz=()=>(FD.me&&FD.me.family.tz)||Intl.DateTimeFormat().resolvedOptions().timeZone;
+const parentName=()=>(FD.me&&FD.me.family.parentName)||(F&&F.parentName)||'votre parent';
+function zparts(tz,t=Date.now()){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return{day:`${p.year}-${p.month}-${p.day}`,hm:`${p.hour}:${p.minute}`,p}}
+// heure "chez le parent" -> instant réel
+function zoned(day,hm,tz){const [y,m,d]=day.split('-').map(Number),[H,M]=hm.split(':').map(Number);let t=Date.UTC(y,m-1,d,H,M);for(let i=0;i<2;i++){const q=zparts(tz,t).p;const asUTC=Date.UTC(+q.year,q.month-1,+q.day,+q.hour,+q.minute);t+=Date.UTC(y,m-1,d,H,M)-asUTC}return t}
+const fmtAt=t=>new Date(t).toLocaleString('fr-FR',{timeZone:famTz(),weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const fmtHM=t=>new Date(t).toLocaleTimeString('fr-FR',{timeZone:famTz(),hour:'2-digit',minute:'2-digit'});
+function ago(t){const s=(Date.now()-t)/1000;if(s<90)return"à l'instant";if(s<3600)return'il y a '+Math.round(s/60)+' min';if(s<86400)return'il y a '+Math.round(s/3600)+' h';if(s<172800)return'hier';return new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const famSave=()=>kvSet('fam',F);
+
+async function famSync(){
+ if(!F||!apiBase()||famBusy)return;famBusy=true;
+ try{const [me,fd,rm]=await Promise.all([api('/api/me'),api('/api/feed?limit=40'),api('/api/reminders')]);FD={me,feed:fd.posts,rem:rm.reminders};kvSet('famcache',FD)}
+ catch(e){if(e.status===401)toast("Ce téléphone n'est plus relié à l'espace famille")}
+ finally{famBusy=false}
+ const sig=JSON.stringify([FD.me&&FD.me.today,FD.feed.map(p=>p.id),FD.rem.map(r=>r.id+r.done_at)]);
+ if(sig!==famSig){famSig=sig;if(['accueil','famille','proche'].includes(view)&&!document.querySelector('.modal')&&!document.querySelector('.ovl')){const y=scrollY;await render();scrollTo(0,y)}}
+ famAlerts();
+}
+
+/* Écrans plein écran chez le parent : check du matin, rappels, nouvelle photo */
+let ovlOn=false;
+function bell(){try{navigator.vibrate&&navigator.vibrate([350,150,350,150,350]);const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=[660,880,990][i];g.gain.setValueAtTime(.0001,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,a.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d+.3);o.connect(g).connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+.32)})}catch(e){}}
+function overlay(html,mount){ovlOn=true;const o=document.createElement('div');o.className='ovl';o.setAttribute('role','alertdialog');o.innerHTML=html;document.body.append(o);bell();const close=()=>{o.remove();ovlOn=false;setTimeout(famAlerts,400)};mount(o,close)}
+async function famAlerts(){
+ if(!F||F.role!=='parent'||!FD.me||ovlOn)return;
+ const tz=famTz(),now=zparts(tz),fam=FD.me.family;
+ // 1. le « Tout va bien » du matin
+ if(!FD.me.today.checkAt&&now.hm>=fam.checkTime){
+  overlay(`<div class="ovl-ic">${svg('heart')}</div><h1>Bonjour${S.name?' '+esc(S.name):''} !</h1><p>Dites à votre famille que tout va bien.</p>
+   <button class="big" id="ok">Tout va bien</button>${S.help.tel?`<button class="small" id="hp">J'ai besoin d'aide</button>`:''}`,(o,close)=>{
+   o.querySelector('#ok').onclick=async()=>{const b=o.querySelector('#ok');b.disabled=true;b.textContent='Envoi…';
+    try{const r=await api('/api/check',{method:'POST'});FD.me.today.checkAt=r.at;o.innerHTML=`<div class="ovl-ic">${svg('heart')}</div><h1>Merci !</h1><p>Votre famille est prévenue. Belle journée.</p>`;setTimeout(close,2500)}
+    catch(e){b.disabled=false;b.textContent='Tout va bien';toast("Pas de réseau. Réessayez dans un instant.")}};
+   const hp=o.querySelector('#hp');if(hp)hp.onclick=()=>{close();helpSheet()};
+  });return}
+ // 2. les rappels envoyés par les proches
+ const snz=(await kvGet('snooze'))||{};
+ const r=FD.rem.find(x=>!x.done_at&&x.at<=Date.now()&&!(snz[x.id]>Date.now()));
+ if(r){overlay(`<div class="ovl-ic">${svg('bell')}</div><p class="who">Rappel de ${esc(r.author||'la famille')}</p><h1>${esc(r.title)}</h1><p>${esc(fmtHM(r.at))}</p>
+   <button class="big" id="ok">C'est fait</button><button class="small" id="lt">Dans 15 minutes</button>`,(o,close)=>{
+   o.querySelector('#ok').onclick=async()=>{try{await api('/api/reminders/'+r.id+'/done',{method:'POST'});r.done_at=Date.now();close();toast('Bravo ! '+(r.author||'')+' est prévenu.');famSync()}catch(e){toast('Pas de réseau. Réessayez.')}};
+   o.querySelector('#lt').onclick=async()=>{snz[r.id]=Date.now()+15*60e3;await kvSet('snooze',snz);close();setTimeout(famAlerts,15*60e3+2000)};
+  });return}
+ // 3. une nouvelle photo ou un mot de la famille
+ const seen=(await kvGet('famSeen'))||0;const p=FD.feed.find(x=>!x.mine&&x.created>seen);
+ if(p){overlay(`<p class="who">Nouvelle de ${esc(p.author||'la famille')}</p>${postMedia(p,true)}${p.text?`<h1 class="txt">${esc(p.text)}</h1>`:''}
+   <button class="big" id="ok">Merci !</button><button class="small" id="all">Voir toutes les nouvelles</button>`,(o,close)=>{
+   const done=async()=>{await kvSet('famSeen',Math.max(...FD.feed.map(x=>x.created)));close()};
+   o.querySelector('#ok').onclick=done;o.querySelector('#all').onclick=async()=>{await done();go('famille')};
+  })}
+}
+setInterval(()=>{if(document.visibilityState==='visible')famSync()},60e3);
+setInterval(()=>{if(document.visibilityState==='visible')famAlerts()},20e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')famSync()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='sync')famSync()});
+
+/* Alertes (notifications) sur ce téléphone */
+async function famNotif(silent){
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){if(!silent)toast(isIOS?"Sur iPhone : ajoutez d'abord Cap Proches à l'écran d'accueil, puis ouvrez-le depuis l'icône.":"Ce téléphone ne peut pas recevoir les alertes.");return false}
+  const perm=silent?Notification.permission:await Notification.requestPermission();
+  if(perm!=='granted'){if(!silent)toast("Alertes refusées. On peut les autoriser dans les réglages du téléphone.");return false}
+  const key=FD.me&&FD.me.vapid;if(!key)return false;
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  await api('/api/push',{method:'POST',json:sub.toJSON()});if(!silent)toast('Alertes activées sur ce téléphone');return true
+ }catch(e){if(!silent)toast("Les alertes n'ont pas pu être activées");return false}
+}
+
+/* Le fil : affichage */
+function postMedia(p,big){if(!p.media)return'';const src=esc(mediaSrc(p));
+ if(/^video/.test(p.media_type))return `<video src="${src}" controls playsinline preload="metadata"${big?' autoplay muted':''}></video>`;
+ if(/^audio/.test(p.media_type))return `<audio src="${src}" controls></audio>`;
+ return `<img src="${src}" alt="Photo de ${esc(p.author||'la famille')}" loading="lazy" data-zoom>`}
+function feedHTML(list){if(!list.length)return `<div class="panel empty"><b>Pas encore de nouvelles</b>Les photos, vidéos et mots de la famille arriveront ici.</div>`;
+ return list.map(p=>`<div class="post panel glass"><div class="meta"><b>${esc(p.author||'Famille')}</b><span>${ago(p.created)}</span></div>${postMedia(p)}${p.text?`<p>${esc(p.text)}</p>`:''}${p.mine||(F&&F.role==='parent')?`<button class="mini" data-delp="${p.id}">${svg('trash')}Retirer</button>`:''}</div>`).join('')}
+function feedWire(root){
+ root.querySelectorAll('[data-zoom]').forEach(im=>im.onclick=()=>modal(`<img src="${im.src}" style="width:100%;border-radius:16px" alt=""><button class="btn ghost" data-x>Fermer</button>`,(el,close)=>el.querySelector('[data-x]').onclick=close));
+ root.querySelectorAll('[data-delp]').forEach(b=>b.onclick=async()=>{if(!await ask('Retirer cette nouvelle ?','Elle disparaît pour toute la famille.','Oui, retirer',true))return;try{await api('/api/posts/'+b.dataset.delp,{method:'DELETE'});await famSync();render()}catch(e){toast('Pas de réseau')}});
+}
+
+/* Envoyer une photo, une vidéo ou un mot */
+function postSheet(){
+ let file=null;
+ modal(`<h2>Envoyer une nouvelle</h2><p class="hint">${F.role==='parent'?'À toute la famille.':'Elle s\'affiche en grand chez '+esc(parentName())+'.'}</p>
+ <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button id="pp">${svg('photo')}Photo ou vidéo</button><button id="pc">${svg('cam')}Prendre une photo</button></div>
+ <div id="pv" style="margin:10px 0"></div>
+ <label class="field">Un petit mot (facultatif)<textarea id="tx" rows="3" maxlength="2000" placeholder="Coucou ! Regarde ce qu'on a fait aujourd'hui…"></textarea></label>
+ <button class="btn" id="go">${svg('send')}Envoyer</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  const pick=async inp=>{const f=await readFile(inp);if(!f.length)return;file=f[0];const u=URL.createObjectURL(file);el.querySelector('#pv').innerHTML=/^video/.test(file.type)?`<video src="${u}" controls playsinline style="width:100%;border-radius:14px"></video>`:`<img src="${u}" style="width:100%;border-radius:14px" alt="">`};
+  el.querySelector('#pp').onclick=()=>pick(document.getElementById('fileFam'));el.querySelector('#pc').onclick=()=>pick(document.getElementById('fileCam'));
+  el.querySelector('#cx').onclick=close;
+  el.querySelector('#go').onclick=async()=>{const text=el.querySelector('#tx').value.trim();if(!file&&!text){toast('Choisissez une photo ou écrivez un mot');return}
+   const b=el.querySelector('#go');b.disabled=true;b.textContent='Envoi en cours…';
+   try{const fd=new FormData();if(text)fd.append('text',text);
+    if(file){let up=file;if(/^image/.test(file.type)&&!/gif/.test(file.type)){try{const im=await loadImg(file);up=await toBlob(fit(im,1600),.85);URL.revokeObjectURL(im.src)}catch(e){}}
+     if(up.size>80e6){toast('Vidéo trop longue (80 Mo maximum)');b.disabled=false;b.textContent='Envoyer';return}fd.append('file',up,file.name||'photo.jpg')}
+    await api('/api/posts',{method:'POST',body:fd});close();toast('Envoyé !');await famSync();render()}
+   catch(e){b.disabled=false;b.textContent='Envoyer';toast("L'envoi n'a pas marché. Vérifiez le réseau.")}};
+ });
+}
+
+/* Programmer un rappel (côté proche) */
+const REM_IDEAS=['Prendre les médicaments','Boire un verre d\'eau','Rendez-vous chez le médecin','Sortir marcher un peu','M\'appeler'];
+function remSheet(){
+ const tz=famTz(),n=zparts(tz,Date.now()+60*60e3);
+ modal(`<h2>Programmer un rappel</h2><p class="hint">À l'heure dite, il s'affiche en grand chez ${esc(parentName())}, avec un bouton « C'est fait ». Vous êtes prévenu quand c'est fait.</p>
+ <label class="field">Quoi ?<input id="rt" maxlength="200" placeholder="Prendre les médicaments" autocomplete="off"></label>
+ <div class="chips">${REM_IDEAS.map(x=>`<button data-idea="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+ <label class="field">Quel jour ?<input type="date" id="rd" value="${n.day}"></label>
+ <label class="field">À quelle heure (heure chez ${esc(parentName())}) ?<input type="time" id="rh" value="${n.hm.slice(0,2)}:00"></label>
+ <label class="check"><input type="checkbox" id="rr">Tous les jours</label>
+ <button class="btn" id="go">${svg('bell')}Programmer</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  el.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{el.querySelector('#rt').value=b.dataset.idea});
+  el.querySelector('#cx').onclick=close;
+  el.querySelector('#go').onclick=async()=>{const title=el.querySelector('#rt').value.trim(),d=el.querySelector('#rd').value,h=el.querySelector('#rh').value;
+   if(!title||!d||!h){toast('Il faut le texte, le jour et l\'heure');return}
+   const at=zoned(d,h,tz);if(at<Date.now()-60e3){toast('Cette heure est déjà passée');return}
+   try{await api('/api/reminders',{method:'POST',json:{title,at,repeat:el.querySelector('#rr').checked?'day':null}});close();toast('Rappel programmé');await famSync();render()}
+   catch(e){toast("Le rappel n'a pas pu être enregistré")}};
+ });
+}
+function remHTML(list){const up=list.filter(r=>!r.done_at).sort((a,b)=>a.at-b.at),done=list.filter(r=>r.done_at).sort((a,b)=>b.done_at-a.done_at).slice(0,5);
+ if(!up.length&&!done.length)return `<p class="hint">Aucun rappel pour l'instant.</p>`;
+ return up.map(r=>`<div class="rem"><span class="ric">${svg('bell')}</span><div><b>${esc(r.title)}</b><small>${esc(fmtAt(r.at))}${r.repeat==='day'?' · tous les jours':''}${r.at<Date.now()?' · <span style="color:var(--alert)">pas encore fait</span>':''}</small></div><button class="mini" data-delr="${r.id}" aria-label="Supprimer">${svg('trash')}</button></div>`).join('')
+  +done.map(r=>`<div class="rem done"><span class="ric">✓</span><div><b>${esc(r.title)}</b><small>Fait ${esc(ago(r.done_at))}</small></div></div>`).join('')}
+
+/* Accueil du parent : carte « Nouvelles de la famille » */
+function famCard(){
+ if(!F||F.role!=='parent')return'';
+ const last=FD.feed.find(p=>p.media&&/^image/.test(p.media_type))||FD.feed[0];
+ const todayRem=FD.rem.filter(r=>!r.done_at&&zparts(famTz(),r.at).day===zparts(famTz()).day).sort((a,b)=>a.at-b.at);
+ return `<button class="famcard panel glass" data-go="famille">${last&&last.media&&/^image/.test(last.media_type)?`<img src="${esc(mediaSrc(last))}" alt="">`:`<span class="ic">${svg('heart')}</span>`}
+  <span><b>Nouvelles de la famille</b><small>${last?esc((last.author||'')+' · '+ago(last.created)):'Les photos de la famille arriveront ici'}</small></span></button>
+ ${todayRem.length?`<div class="panel glass sec" style="padding:12px 16px"><b>Aujourd'hui</b>${todayRem.map(r=>`<div class="rem"><span class="ric">${svg('bell')}</span><div><b>${esc(fmtHM(r.at))}</b> ${esc(r.title)}</div></div>`).join('')}</div>`:''}`}
+
+VIEWS.famille=async()=>{
+ if(!F){go('accueil');return}
+ app.innerHTML=`${bar('Nouvelles de la famille',F.role==='proche'?'proche':'accueil')}<button class="btn" id="snd" style="margin-bottom:12px">${svg('send')}Envoyer une photo ou un mot</button><div id="fd">${feedHTML(FD.feed)}</div>`;
+ document.getElementById('snd').onclick=postSheet;feedWire(app);
+ if(F.role==='parent'&&FD.feed.length)kvSet('famSeen',Math.max(...FD.feed.map(x=>x.created)));
+};
+
+/* Accueil d'un proche (enfant, petit-enfant) */
+VIEWS.proche=async()=>{
+ if(!F){go('bienvenue');return}
+ const me=FD.me,pn=parentName();
+ let st;if(!me)st=`<span class="dot"></span><div><b>Connexion…</b><small>Un instant</small></div>`;
+ else if(me.today.checkAt)st=`<span class="dot ok">✓</span><div><b>${esc(pn)} va bien</b><small>Confirmé à ${esc(fmtHM(me.today.checkAt))} (heure chez ${esc(pn)})</small></div>`;
+ else{const late=zparts(famTz()).hm>=me.family.alertTime;st=`<span class="dot ${late?'ko':''}">${late?'!':'…'}</span><div><b>${late?'Pas encore de nouvelles':'En attente du « Tout va bien »'}</b><small>Demandé chaque jour à ${esc(me.family.checkTime)}, vous êtes alerté à ${esc(me.family.alertTime)} sans réponse</small></div>`}
+ const notifOk='Notification' in window&&Notification.permission==='granted';
+ app.innerHTML=`<div class="top panel glass"><div><div class="hello" style="margin:0">Espace famille</div><div class="date">${esc(pn)}</div></div><button class="icon-btn" data-go="preg" aria-label="Réglages">${svg('gear')}</button></div>
+ <div class="stat panel glass">${st}</div>
+ ${notifOk?'':`<button class="btn ghost" id="nt" style="margin-bottom:12px">${svg('bell')}Recevoir les alertes sur ce téléphone</button>`}
+ <div class="tiles">
+  <button class="tile" id="sp"><span class="ic">${svg('photo')}</span><b>Envoyer</b><small>Une photo, une vidéo, un mot</small></button>
+  <button class="tile" id="sr"><span class="ic">${svg('bell')}</span><b>Un rappel</b><small>S'affiche en grand chez ${esc(pn)}</small></button>
+ </div>
+ <div class="label">Rappels</div><div class="panel glass sec">${remHTML(FD.rem)}</div>
+ <div class="label">Le fil de la famille</div><div id="fd">${feedHTML(FD.feed)}</div>`;
+ const nt=document.getElementById('nt');if(nt)nt.onclick=async()=>{if(await famNotif())render()};
+ document.getElementById('sp').onclick=postSheet;document.getElementById('sr').onclick=remSheet;
+ app.querySelectorAll('[data-delr]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer ce rappel ?','Il ne s\'affichera pas chez '+pn+'.','Oui, supprimer',true))return;try{await api('/api/reminders/'+b.dataset.delr,{method:'DELETE'});await famSync();render()}catch(e){toast('Pas de réseau')}});
+ feedWire(app);
+};
+VIEWS.preg=async()=>{
+ if(!F){go('bienvenue');return}
+ const me=FD.me;
+ app.innerHTML=`${bar('Réglages','proche')}
+ <div class="sec panel"><h2>Mon prénom</h2><p class="hint">Affiché sur vos photos et rappels.</p><label class="field">Prénom<input id="nm" value="${esc(F.name||'')}" autocomplete="off"></label><button class="btn ghost" id="snm">Enregistrer</button></div>
+ <div class="sec panel"><h2>Alertes</h2><p class="hint">Pour savoir chaque matin que tout va bien, et être prévenu sinon.</p><button class="btn ghost" id="nt">${svg('bell')}Activer les alertes</button></div>
+ ${me?`<div class="sec panel"><h2>Inviter un autre proche</h2><p class="hint">Donnez-lui ce code famille.</p><div class="code">${esc(me.family.code)}</div><button class="btn ghost" id="sh">Partager le code</button>
+ <h2 style="margin-top:14px">La famille</h2>${me.members.map(m=>`<div class="rem"><span class="ric">${m.role==='parent'?svg('heart'):initial(m.name)}</span><div><b>${esc(m.name)}</b><small>${m.role==='parent'?'Parent':'Proche'}${m.notif?' · alertes activées':''}</small></div></div>`).join('')}</div>`:''}
+ <div class="sec panel"><h2>Quitter l'espace famille</h2><button class="btn danger" id="qt">Quitter sur ce téléphone</button></div>`;
+ const q=s=>document.getElementById(s);
+ q('snm').onclick=async()=>{const n=q('nm').value.trim();if(!n)return;try{await api('/api/name',{method:'PUT',json:{name:n}});F.name=n;await famSave();toast('Enregistré');famSync()}catch(e){toast('Pas de réseau')}};
+ q('nt').onclick=()=>famNotif();
+ const sh=q('sh');if(sh)sh.onclick=()=>shareCode(me.family.code);
+ q('qt').onclick=async()=>{if(!await ask('Quitter l\'espace famille ?','Vous ne recevrez plus les nouvelles sur ce téléphone. Vous pourrez revenir avec le code.','Oui, quitter',true))return;F=null;FD={me:null,feed:[],rem:[]};await kvSet('fam',null);S.mode='';S.setup=false;await save();go('bienvenue')};
+};
+function shareCode(code){const link=location.origin+location.pathname+'?join='+code;const t=`Rejoins l'espace famille Cap Proches de ${parentName()} : ouvre ${link} (code ${code})`;
+ if(navigator.share)navigator.share({title:'Cap Proches',text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);toast('Message copié, collez-le dans WhatsApp')}}
+
+/* Premier lancement : à qui est ce téléphone ? */
+VIEWS.bienvenue=async()=>{
+ const code=new URLSearchParams(location.search).get('join')||'';
+ app.innerHTML=`<div class="welcome"><h2>Bienvenue dans Cap Proches</h2><p>À qui est ce téléphone ?</p></div>
+ <button class="tile wide" id="par"><span class="ic">${svg('heart')}</span><b>Au parent</b><small>Maman, Papa, Mamie… On règle son écran simple.</small></button>
+ <button class="tile wide" id="pro"><span class="ic">${svg('phone')}</span><b>À un proche</b><small>Enfant, petit-enfant : envoyer des photos et des rappels, savoir que tout va bien.</small></button>`;
+ document.getElementById('par').onclick=async()=>{S.mode='parent';await save();go('reglages')};
+ document.getElementById('pro').onclick=()=>joinSheet(code);
+ if(code)joinSheet(code);
+};
+function joinSheet(code){
+ modal(`<h2>Rejoindre la famille</h2><p class="hint">Le code famille se trouve dans les réglages du téléphone du parent.</p>
+ <label class="field">Code famille<input id="jc" value="${esc(code)}" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em"></label>
+ <label class="field">Votre prénom<input id="jn" placeholder="Jimmy" autocomplete="off"></label>
+ <button class="btn" id="go">Rejoindre</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  el.querySelector('#cx').onclick=close;
+  el.querySelector('#go').onclick=async()=>{const c=el.querySelector('#jc').value.trim().toUpperCase(),n=el.querySelector('#jn').value.trim();if(!c||!n){toast('Il faut le code et votre prénom');return}
+   try{const r=await fetch(apiBase()+'/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c,name:n})});const d=await r.json();
+    if(!r.ok){toast(r.status===404?'Code inconnu. Vérifiez les lettres.':'Impossible de rejoindre pour le moment');return}
+    F={api:apiBase(),token:d.token,role:'proche',parentName:d.parentName,name:n};await famSave();S.mode='proche';S.setup=true;await save();close();
+    history.replaceState(null,'',location.pathname+'#proche');await famSync();view='proche';render();setTimeout(()=>famNotif(),600)}
+   catch(e){toast('Pas de réseau')}};
+ });
+}
+
+/* Réglages du parent : section « Famille en ligne » */
+async function famSettings(el){
+ if(!apiBase()){el.remove();return}
+ if(!F){el.innerHTML=`<h2>Famille en ligne</h2><p class="hint">Les proches envoient photos, vidéos, mots et rappels qui s'affichent ici en grand. Chaque matin, un bouton « Tout va bien » les rassure, et ils sont alertés sans réponse.</p><button class="btn" id="fcr">${svg('heart')}Créer l'espace famille</button>`;
+  el.querySelector('#fcr').onclick=async()=>{try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;const r=await fetch(apiBase()+'/api/family',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentName:S.name||'Maman',tz})});const d=await r.json();if(!r.ok)throw 0;
+   F={api:apiBase(),token:d.token,role:'parent',code:d.code,parentName:S.name||'Maman',name:S.name||'Maman'};await famSave();S.mode='parent';await save();await famSync();famSettings(el);famNotif()}catch(e){toast("L'espace famille n'a pas pu être créé. Vérifiez le réseau.")}};return}
+ if(!FD.me)await famSync();const me=FD.me;if(!me){el.innerHTML=`<h2>Famille en ligne</h2><p class="hint">Pas de réseau pour le moment.</p>`;return}
+ const tzs=[['Europe/Paris','France (métropole)'],['Indian/Reunion','La Réunion'],['Indian/Mauritius','Maurice'],['America/Martinique','Antilles'],['Pacific/Noumea','Nouvelle-Calédonie']];if(!tzs.some(t=>t[0]===me.family.tz))tzs.push([me.family.tz,me.family.tz]);
+ el.innerHTML=`<h2>Famille en ligne</h2><p class="hint">Donnez ce code aux proches : ils installent Cap Proches sur leur téléphone et choisissent « À un proche ».</p>
+ <div class="code">${esc(me.family.code)}</div><button class="btn ghost" id="fsh">Partager le code</button>
+ <label class="field" style="margin-top:14px">Heure du « Tout va bien » (plein écran)<input type="time" id="fck" value="${esc(me.family.checkTime)}"></label>
+ <label class="field">Prévenir la famille sans réponse à<input type="time" id="fal" value="${esc(me.family.alertTime)}"></label>
+ <label class="field">Fuseau horaire du parent<select id="ftz">${tzs.map(t=>`<option value="${t[0]}"${t[0]===me.family.tz?' selected':''}>${t[1]}</option>`).join('')}</select></label>
+ <button class="btn ghost" id="fnt">${svg('bell')}Activer les alertes sur ce téléphone</button>
+ <h2 style="margin-top:14px">La famille</h2>${me.members.map(m=>`<div class="rem"><span class="ric">${m.role==='parent'?svg('heart'):initial(m.name)}</span><div><b>${esc(m.name)}</b><small>${m.role==='parent'?'Ce téléphone':'Proche'}${m.notif?' · alertes activées':''}</small></div></div>`).join('')}`;
+ el.querySelector('#fsh').onclick=()=>shareCode(me.family.code);
+ el.querySelector('#fnt').onclick=()=>famNotif();
+ const upd=async()=>{try{await api('/api/settings',{method:'PUT',json:{checkTime:el.querySelector('#fck').value,alertTime:el.querySelector('#fal').value,tz:el.querySelector('#ftz').value,parentName:S.name||undefined}});await famSync();toast('Enregistré')}catch(e){toast('Pas de réseau')}};
+ ['#fck','#fal','#ftz'].forEach(s=>el.querySelector(s).onchange=upd);
+}
+
 /* ---------- Démarrage ---------- */
 (async()=>{
  try{const s=await kvGet('settings');if(s)S={...DEFAULTS,...s,tiles:{...DEFAULTS.tiles,...(s.tiles||{})},help:{...DEFAULTS.help,...(s.help||{})}}}catch(e){}
  await loadBg();
+ const qa=new URLSearchParams(location.search).get('api');if(qa&&/^https?:\/\//.test(qa))localStorage.setItem('capApi',qa);
+ try{F=await kvGet('fam')||null;const c=await kvGet('famcache');if(F&&c)FD=c}catch(e){}
  view=location.hash.slice(1)||'accueil';
  if(view==='reglages'&&S.setup)view='accueil';
+ if(new URLSearchParams(location.search).get('join')&&!F&&apiBase())view='bienvenue';
  if(!VIEWS[view]||view==='dossier'||view==='viewer'||view==='moments'||view==='carnet')view='accueil';
  render();
- if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+ if(F){famSync().then(()=>famNotif(true))}
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 })();
 }

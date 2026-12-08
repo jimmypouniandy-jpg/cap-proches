@@ -1,0 +1,296 @@
+// Cap Proches : serveur de l'espace famille (Cloudflare Worker + D1 + R2)
+// Rôle : relier le téléphone du parent et ceux des proches, garder le fil de la famille,
+// le check du matin, les rappels, et envoyer les notifications (Web Push).
+// Aucune clé dans ce fichier : VAPID_PRIVATE est un secret Cloudflare, VAPID_PUBLIC une variable.
+
+const json = (data, status = 200, h = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...h } });
+const uid = (n = 16) => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const now = () => Date.now();
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O/1/I/L pour éviter les confusions
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => CODE_ABC[b % CODE_ABC.length]).join('');
+
+function cors(req, env) {
+  const o = req.headers.get('origin') || '';
+  const ok = o === env.APP_ORIGIN || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+  return ok ? { 'access-control-allow-origin': o, 'access-control-allow-headers': 'authorization, content-type',
+    'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS', 'access-control-max-age': '86400', vary: 'origin' } : {};
+}
+
+// Heure locale de la famille (fuseau stocké, La Réunion par défaut)
+function local(tz, t = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'Indian/Reunion', year: 'numeric',
+    month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t).map(x => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}` };
+}
+
+async function auth(req, env, url) {
+  const h = req.headers.get('authorization') || '';
+  const tok = h.startsWith('Bearer ') ? h.slice(7) : url.searchParams.get('t');
+  if (!tok) return null;
+  return env.DB.prepare('SELECT m.*, f.parent_name, f.code, f.tz, f.check_time, f.alert_time FROM members m JOIN families f ON f.id = m.family_id WHERE m.token = ?')
+    .bind(tok).first();
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url), c = cors(req, env);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: c });
+    try {
+      const r = await route(req, env, ctx, url);
+      for (const [k, v] of Object.entries(c)) r.headers.set(k, v);
+      return r;
+    } catch (e) {
+      return json({ error: 'erreur', detail: String(e && e.message || e) }, 500, c);
+    }
+  },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(tick(env)); }
+};
+
+async function route(req, env, ctx, url) {
+  const p = url.pathname.replace(/\/+$/, ''), M = req.method;
+  if (p === '/api' || p === '') return json({ ok: true, app: 'cap-proches', vapid: env.VAPID_PUBLIC || null });
+
+  // Le parent crée l'espace famille
+  if (p === '/api/family' && M === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const fid = uid(), mid = uid(), token = uid(24);
+    let code = newCode();
+    for (let i = 0; i < 5 && await env.DB.prepare('SELECT 1 FROM families WHERE code=?').bind(code).first(); i++) code = newCode();
+    const name = String(b.parentName || 'Maman').slice(0, 40);
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO families (id, code, parent_name, tz, created) VALUES (?,?,?,?,?)').bind(fid, code, name, String(b.tz || 'Indian/Reunion').slice(0, 50), now()),
+      env.DB.prepare('INSERT INTO members (id, family_id, name, role, token, created) VALUES (?,?,?,?,?,?)').bind(mid, fid, name, 'parent', token, now())
+    ]);
+    return json({ token, code, role: 'parent', memberId: mid });
+  }
+
+  // Un proche rejoint avec le code
+  if (p === '/api/join' && M === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const f = code.length === 8 && await env.DB.prepare('SELECT * FROM families WHERE code=?').bind(code).first();
+    if (!f) return json({ error: 'code' }, 404);
+    const mid = uid(), token = uid(24), name = String(b.name || 'Proche').slice(0, 40);
+    await env.DB.prepare('INSERT INTO members (id, family_id, name, role, token, created) VALUES (?,?,?,?,?,?)').bind(mid, f.id, name, 'proche', token, now()).run();
+    await notify(env, f.id, `${name} a rejoint la famille`, 'Ses nouvelles arriveront sur votre écran.', { role: 'parent' });
+    return json({ token, role: 'proche', parentName: f.parent_name, memberId: mid });
+  }
+
+  const me = await auth(req, env, url);
+  if (!me) return json({ error: 'auth' }, 401);
+  const fam = me.family_id;
+
+  if (p === '/api/me' && M === 'GET') {
+    const members = (await env.DB.prepare('SELECT id, name, role, (push IS NOT NULL) AS notif FROM members WHERE family_id=? ORDER BY created').bind(fam).all()).results;
+    const today = local(me.tz).day;
+    const check = await env.DB.prepare('SELECT at FROM checks WHERE family_id=? AND day=?').bind(fam, today).first();
+    return json({ me: { id: me.id, name: me.name, role: me.role }, family: { parentName: me.parent_name, code: me.role === 'parent' ? me.code : me.code,
+      tz: me.tz, checkTime: me.check_time, alertTime: me.alert_time }, members, today: { day: today, checkAt: check && check.at || null }, vapid: env.VAPID_PUBLIC || null });
+  }
+
+  if (p === '/api/settings' && M === 'PUT') {
+    const b = await req.json().catch(() => ({}));
+    const hm = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : null;
+    let tz = null;
+    try { if (b.tz) { new Intl.DateTimeFormat('fr', { timeZone: b.tz }); tz = String(b.tz).slice(0, 60); } } catch (e) {}
+    await env.DB.prepare('UPDATE families SET check_time=COALESCE(?,check_time), alert_time=COALESCE(?,alert_time), parent_name=COALESCE(?,parent_name), tz=COALESCE(?,tz) WHERE id=?')
+      .bind(hm(b.checkTime), hm(b.alertTime), b.parentName ? String(b.parentName).slice(0, 40) : null, tz, fam).run();
+    return json({ ok: true });
+  }
+
+  if (p === '/api/name' && M === 'PUT') {
+    const b = await req.json().catch(() => ({}));
+    await env.DB.prepare('UPDATE members SET name=? WHERE id=?').bind(String(b.name || me.name).slice(0, 40), me.id).run();
+    return json({ ok: true });
+  }
+
+  if (p === '/api/push' && M === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    if (!b || !b.endpoint || !b.keys || !b.keys.p256dh || !b.keys.auth) return json({ error: 'abonnement' }, 400);
+    await env.DB.prepare('UPDATE members SET push=? WHERE id=?').bind(JSON.stringify({ endpoint: b.endpoint, keys: b.keys }), me.id).run();
+    return json({ ok: true });
+  }
+
+  // Fil de la famille
+  if (p === '/api/feed' && M === 'GET') {
+    const lim = Math.min(60, +url.searchParams.get('limit') || 30);
+    const rows = (await env.DB.prepare('SELECT p.id, p.kind, p.text, p.media_type, p.created, p.author_id, m.name AS author FROM posts p LEFT JOIN members m ON m.id=p.author_id WHERE p.family_id=? ORDER BY p.created DESC LIMIT ?').bind(fam, lim).all()).results;
+    return json({ posts: rows.map(r => ({ ...r, media: r.media_type ? `/api/media/${r.id}` : null, mine: r.author_id === me.id })) });
+  }
+
+  if (p === '/api/posts' && M === 'POST') {
+    const fd = await req.formData();
+    const text = String(fd.get('text') || '').slice(0, 2000), file = fd.get('file');
+    const id = uid();
+    let mtype = null, kind = 'texte';
+    if (file && typeof file === 'object' && file.size) {
+      if (file.size > 80e6) return json({ error: 'trop gros' }, 413);
+      mtype = file.type || 'application/octet-stream';
+      kind = mtype.startsWith('video') ? 'video' : 'photo';
+      await env.MEDIA.put(`${fam}/${id}`, file.stream(), { httpMetadata: { contentType: mtype } });
+    }
+    if (!text && !mtype) return json({ error: 'vide' }, 400);
+    await env.DB.prepare('INSERT INTO posts (id, family_id, author_id, kind, text, media_key, media_type, created) VALUES (?,?,?,?,?,?,?,?)')
+      .bind(id, fam, me.id, kind, text, mtype ? `${fam}/${id}` : null, mtype, now()).run();
+    const what = kind === 'photo' ? 'une photo' : kind === 'video' ? 'une vidéo' : 'un message';
+    ctx.waitUntil(notify(env, fam, `${me.name} vous envoie ${what}`, text || 'Ouvrez Cap Proches pour la voir.', { except: me.id, tag: 'post' }));
+    return json({ ok: true, id });
+  }
+
+  let m;
+  if ((m = p.match(/^\/api\/posts\/([\w-]+)$/)) && M === 'DELETE') {
+    const post = await env.DB.prepare('SELECT * FROM posts WHERE id=? AND family_id=?').bind(m[1], fam).first();
+    if (!post) return json({ error: 'introuvable' }, 404);
+    if (post.author_id !== me.id && me.role !== 'parent') return json({ error: 'interdit' }, 403);
+    if (post.media_key) await env.MEDIA.delete(post.media_key);
+    await env.DB.prepare('DELETE FROM posts WHERE id=?').bind(m[1]).run();
+    return json({ ok: true });
+  }
+
+  if ((m = p.match(/^\/api\/media\/([\w-]+)$/)) && M === 'GET') {
+    const post = await env.DB.prepare('SELECT media_key FROM posts WHERE id=? AND family_id=?').bind(m[1], fam).first();
+    if (!post || !post.media_key) return new Response('introuvable', { status: 404 });
+    const range = req.headers.get('range');
+    const obj = await env.MEDIA.get(post.media_key, range ? { range: req.headers } : {});
+    if (!obj) return new Response('introuvable', { status: 404 });
+    const h = new Headers({ 'cache-control': 'private, max-age=31536000, immutable', 'accept-ranges': 'bytes' });
+    obj.writeHttpMetadata(h);
+    if (range && obj.range) {
+      const s = obj.range.offset || 0, l = obj.range.length ?? (obj.size - s);
+      h.set('content-range', `bytes ${s}-${s + l - 1}/${obj.size}`); h.set('content-length', String(l));
+      return new Response(obj.body, { status: 206, headers: h });
+    }
+    return new Response(obj.body, { headers: h });
+  }
+
+  // Check du matin
+  if (p === '/api/check' && M === 'POST') {
+    if (me.role !== 'parent') return json({ error: 'parent seulement' }, 403);
+    const t = local(me.tz), at = now();
+    const already = await env.DB.prepare('SELECT at FROM checks WHERE family_id=? AND day=?').bind(fam, t.day).first();
+    if (already && already.at) return json({ ok: true, at: already.at, already: true });
+    await env.DB.prepare('INSERT INTO checks (family_id, day, at) VALUES (?,?,?) ON CONFLICT(family_id, day) DO UPDATE SET at=excluded.at').bind(fam, t.day, at).run();
+    ctx.waitUntil(notify(env, fam, `✅ ${me.parent_name} va bien`, `Check du matin fait à ${t.hm.replace(':', ' h ')}.`, { role: 'proche', tag: 'check' }));
+    return json({ ok: true, at });
+  }
+  if (p === '/api/checks' && M === 'GET') {
+    const rows = (await env.DB.prepare('SELECT day, at FROM checks WHERE family_id=? ORDER BY day DESC LIMIT 14').bind(fam).all()).results;
+    return json({ checks: rows, today: local(me.tz).day });
+  }
+
+  // Rappels envoyés par les proches
+  if (p === '/api/reminders' && M === 'GET') {
+    const rows = (await env.DB.prepare('SELECT r.*, m.name AS author FROM reminders r LEFT JOIN members m ON m.id=r.author_id WHERE r.family_id=? AND (r.done_at IS NULL OR r.done_at > ?) ORDER BY r.at LIMIT 100')
+      .bind(fam, now() - 7 * 864e5).all()).results;
+    return json({ reminders: rows });
+  }
+  if (p === '/api/reminders' && M === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const title = String(b.title || '').trim().slice(0, 200), at = +b.at;
+    if (!title || !at) return json({ error: 'titre et heure' }, 400);
+    const id = uid();
+    const repeat = b.repeat === 'day' ? 'day' : null;
+    await env.DB.prepare('INSERT INTO reminders (id, family_id, author_id, title, at, repeat, created) VALUES (?,?,?,?,?,?,?)').bind(id, fam, me.id, title, at, repeat, now()).run();
+    return json({ ok: true, id });
+  }
+  if ((m = p.match(/^\/api\/reminders\/([\w-]+)\/done$/)) && M === 'POST') {
+    const r = await env.DB.prepare('SELECT * FROM reminders WHERE id=? AND family_id=?').bind(m[1], fam).first();
+    if (!r) return json({ error: 'introuvable' }, 404);
+    await env.DB.prepare('UPDATE reminders SET done_at=? WHERE id=?').bind(now(), r.id).run();
+    if (r.repeat === 'day') { // rappel de tous les jours : on prépare le suivant
+      let next = r.at + 864e5; while (next < now()) next += 864e5;
+      await env.DB.prepare('INSERT INTO reminders (id, family_id, author_id, title, at, repeat, created) VALUES (?,?,?,?,?,?,?)').bind(uid(), fam, r.author_id, r.title, next, 'day', now()).run();
+    }
+    ctx.waitUntil(notify(env, fam, `✅ ${me.parent_name} a fait : ${r.title}`, '', { only: r.author_id, tag: 'done' }));
+    return json({ ok: true });
+  }
+  if ((m = p.match(/^\/api\/reminders\/([\w-]+)$/)) && M === 'DELETE') {
+    await env.DB.prepare('DELETE FROM reminders WHERE id=? AND family_id=?').bind(m[1], fam).run();
+    return json({ ok: true });
+  }
+
+  return json({ error: 'route' }, 404);
+}
+
+// Toutes les 10 minutes : question du matin, alerte aux proches, rappels à l'heure
+async function tick(env) {
+  const fams = (await env.DB.prepare('SELECT * FROM families').all()).results;
+  for (const f of fams) {
+    const t = local(f.tz);
+    const c = await env.DB.prepare('SELECT * FROM checks WHERE family_id=? AND day=?').bind(f.id, t.day).first();
+    const done = c && c.at;
+    if (!done && t.hm >= f.check_time && t.hm < f.alert_time && !(c && c.alerted >= 1)) {
+      await env.DB.prepare('INSERT INTO checks (family_id, day, alerted) VALUES (?,?,1) ON CONFLICT(family_id, day) DO UPDATE SET alerted=1').bind(f.id, t.day).run();
+      await notify(env, f.id, `Bonjour ${f.parent_name} !`, 'Tout va bien ? Touchez pour le dire à la famille.', { role: 'parent', tag: 'check', urgent: true });
+    }
+    if (!done && t.hm >= f.alert_time && !(c && c.alerted >= 2)) {
+      await env.DB.prepare('INSERT INTO checks (family_id, day, alerted) VALUES (?,?,2) ON CONFLICT(family_id, day) DO UPDATE SET alerted=2').bind(f.id, t.day).run();
+      await notify(env, f.id, `Pas encore de nouvelles de ${f.parent_name}`, `Le check du matin n'a pas été fait. Un petit appel ?`, { role: 'proche', tag: 'alerte', urgent: true });
+    }
+  }
+  const due = (await env.DB.prepare('SELECT * FROM reminders WHERE notified=0 AND done_at IS NULL AND at <= ?').bind(now() + 60e3).all()).results;
+  for (const r of due) {
+    await env.DB.prepare('UPDATE reminders SET notified=1 WHERE id=?').bind(r.id).run();
+    await notify(env, r.family_id, `⏰ ${r.title}`, 'Touchez « C\'est fait » quand c\'est fait.', { role: 'parent', tag: 'rappel-' + r.id, urgent: true });
+  }
+}
+
+// ---------- Notifications Web Push (RFC 8291 + VAPID RFC 8292), sans librairie ----------
+async function notify(env, fam, title, body, opt = {}) {
+  if (!env.VAPID_PRIVATE || !env.VAPID_PUBLIC) return;
+  let q = 'SELECT id, push FROM members WHERE family_id=? AND push IS NOT NULL', args = [fam];
+  if (opt.role) { q += ' AND role=?'; args.push(opt.role); }
+  if (opt.only) { q += ' AND id=?'; args.push(opt.only); }
+  if (opt.except) { q += ' AND id<>?'; args.push(opt.except); }
+  const rows = (await env.DB.prepare(q).bind(...args).all()).results;
+  const payload = JSON.stringify({ title, body, tag: opt.tag || 'cap', urgent: !!opt.urgent });
+  await Promise.all(rows.map(async r => {
+    try {
+      const res = await sendPush(env, JSON.parse(r.push), payload, opt.urgent);
+      if (res.status === 404 || res.status === 410) await env.DB.prepare('UPDATE members SET push=NULL WHERE id=?').bind(r.id).run();
+    } catch (e) { /* une notification ratée ne doit rien bloquer */ }
+  }));
+}
+
+function b64u(buf) { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function ub64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+const te = new TextEncoder();
+async function hkdf(salt, ikm, info, len) {
+  const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, len * 8));
+}
+
+async function vapidJWT(env, aud) {
+  const pub = ub64(env.VAPID_PUBLIC);
+  const jwk = { kty: 'EC', crv: 'P-256', d: env.VAPID_PRIVATE, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)) };
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const head = b64u(te.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const claims = b64u(te.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.APP_ORIGIN + '/cap-proches/' })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, te.encode(`${head}.${claims}`));
+  return `${head}.${claims}.${b64u(sig)}`;
+}
+
+async function sendPush(env, sub, payload, urgent) {
+  const uaPub = ub64(sub.keys.p256dh), authSecret = ub64(sub.keys.auth);
+  const as = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey('raw', as.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', uaPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, as.privateKey, 256));
+  const ikm = await hkdf(authSecret, shared, cat(te.encode('WebPush: info\0'), uaPub, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, te.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, te.encode('Content-Encoding: nonce\0'), 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, cat(te.encode(payload), new Uint8Array([2]))));
+  const rs = new Uint8Array([0, 0, 16, 0]);
+  const body = cat(salt, rs, new Uint8Array([asPub.length]), asPub, ct);
+  const aud = new URL(sub.endpoint).origin;
+  return fetch(sub.endpoint, { method: 'POST', body, headers: {
+    'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '86400',
+    urgency: urgent ? 'high' : 'normal', authorization: `vapid t=${await vapidJWT(env, aud)}, k=${env.VAPID_PUBLIC}` } });
+}
+
+// Exporté pour les tests locaux uniquement
+export { sendPush, local };

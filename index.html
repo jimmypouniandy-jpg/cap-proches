@@ -218,6 +218,15 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 .dline{width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:var(--ink);font:inherit}.dline:first-child{border-top:0}
 .chips button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .caps,.story{padding:14px;display:flex;flex-direction:column;gap:6px}.caps small,.story small{color:var(--muted);font-size:.8rem}.caps b,.story b{font-size:1.15rem}.caps.sealed{background:repeating-linear-gradient(135deg,var(--card),var(--card) 12px,var(--soft) 12px,var(--soft) 24px)}.caps audio,.story audio{width:100%}.caps video,.caps img{width:100%;border-radius:12px}.caps .mini,.story .mini{align-self:flex-start;display:inline-flex;gap:6px;align-items:center}.caps .mini svg,.story .mini svg{width:18px;height:18px}
+.lmap{height:min(52vh,420px);border-radius:22px;overflow:hidden;z-index:0}.lmap.small{height:220px}.lmap .leaflet-control-attribution{font-size:10px}
+.lpin{background:none;border:0}.lpin span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4);font-size:20px;line-height:1}
+.place{display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;color:var(--ink);width:100%}.place b{display:block;font-size:1.05rem}.place small{color:var(--muted);font-size:.82rem}
+.pin{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none;color:#fff}.pin svg{width:26px;height:26px;stroke:#fff}
+.srow{display:flex;gap:8px}.srow input{flex:1;min-width:0}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.obj{display:flex;flex-direction:column;gap:6px;padding:8px;text-align:left;color:var(--ink)}.obj img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--soft)}.obj b{font-size:1rem}.obj small{color:var(--muted);font-size:.8rem}.obj .mini{align-self:flex-start;min-height:40px}.obj .mini svg{width:18px;height:18px}
+.oph{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;background:var(--soft)}.oph svg{width:48px;height:48px;stroke:var(--accent)}
+.sunday{background:linear-gradient(160deg,#ffcf6b,#ff9a5a 60%,#e8667a);color:#3a1c12;border-radius:22px;padding:20px 18px;margin-bottom:6px}.sunday h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:1.3rem}.sunday h2 svg{width:30px;height:30px}.sunday p{margin:0 0 14px}.sunday .btn{background:#3a1c12;color:#fff;border-color:#3a1c12}
+.tourv{background:var(--bg)}.tourv .tcard{padding:14px 16px;background:var(--card);color:var(--ink);border-top:2px solid var(--line);max-height:42vh;overflow:auto}.tcard small{color:var(--muted);font-weight:700}.tcard b{display:block;font-size:1.3rem;margin:4px 0}.tcard img{width:100%;max-height:22vh;object-fit:cover;border-radius:14px}.tcard audio{width:100%}.tcard p{margin:6px 0}
 .night{background:linear-gradient(160deg,#141b3a,#2c2457 60%,#4a2f63);color:#f3ecff;border-radius:22px;padding:20px 18px;margin-bottom:14px}.night h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:1.3rem}.night h2 svg{width:30px;height:30px;stroke:#ffd98a}.night p{margin:0 0 14px;opacity:.9}.night .btn{background:#ffd98a;color:#2c2457;border-color:#ffd98a}
 </style>
 </head>
@@ -226,6 +235,7 @@ body.photo .label{color:var(--ink);background:color-mix(in srgb,var(--card) 80%,
 <input type="file" id="fileAlbum" accept="image/*,video/*,audio/*" multiple class="hidden">
 <input type="file" id="fileCam" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="fileVid" accept="video/*" capture="environment" class="hidden">
+<input type="file" id="fileVidPick" accept="video/*" class="hidden">
 <input type="file" id="fileMusic" accept="audio/*,.mp3,.m4a" multiple class="hidden">
 <input type="file" id="fileScan" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="fileScanPick" accept="image/*" class="hidden">
@@ -281,8 +291,8 @@ const svg=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------- Données ---------- */
 const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a','#fdeee8'],['vanille','Vanille','#7a5200','#fbf3df'],['lavande','Lavande','#5a3ea6','#efeafb'],['foret','Forêt','#2d6a29','#e8f1e4'],['nuit','Nuit','#5cc8c0','#0f1716'],['contraste','Contraste fort','#ffe600','#000']];
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
-const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
-const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
+const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
+const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
 let S=structuredClone(DEFAULTS), bgURL='';
 
 let dbp=null;
@@ -356,13 +366,14 @@ VIEWS.accueil=async()=>{
  <div class="top panel glass"><div>${S.custom&&S.custom._emblem?(()=>{const f=face('_emblem');return `<div class="famhead">${f.icon}<span>${esc(f.name)}</span></div>`})():''}<div class="clock" id="clk"></div><div class="date" id="dt"></div><div class="hello">Bonjour${S.name?' '+esc(S.name):''}</div></div>
   <button class="icon-btn" id="gear" aria-label="Réglages">${svg('gear')}</button></div>
  ${S.help.tel?`<button class="help" id="help">${svg('sos')}<span>Aide<small>Prévenir ${esc(S.help.name||'un proche')} ou appeler</small></span></button>`:''}
- ${famCard()}${feteBanner()}
+ ${famCard()}${feteBanner()}<div id="hx"></div>
  <div class="tiles">${tiles}</div>
  ${faces?`<div class="label">Appeler en un appui</div><div class="faces panel glass">${faces}</div>`:''}`;
  const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
  tick();render.tick=setInterval(tick,15000);
  document.getElementById('gear').onclick=lock;
  const h=document.getElementById('help');if(h)h.onclick=helpSheet;
+ homeExtras();
 };
 
 VIEWS.appeler=async()=>{
@@ -527,7 +538,7 @@ async function makeVideo(pick){
 }
 function momResult(){
  const r=mom.result,url=URL.createObjectURL(r.blob);
- app.innerHTML=bar('Votre vidéo','moments')+`<div class="stackv"><video src="${url}" controls playsinline style="width:100%;max-height:60vh;border-radius:16px;background:#000"></video>
+ app.innerHTML=bar('Votre vidéo',mom.back||'moments')+`<div class="stackv"><video src="${url}" controls playsinline style="width:100%;max-height:60vh;border-radius:16px;background:#000"></video>
  <button class="btn" id="vs">${svg('share')}Envoyer (WhatsApp, Facebook…)</button>
  <button class="btn ghost" id="vk">${svg('photo')}Garder dans mon album</button>
  <button class="btn ghost" id="vr">Refaire une vidéo</button></div>`;
@@ -535,6 +546,7 @@ function momResult(){
  document.getElementById('vs').onclick=()=>shareFile(new File([r.blob],name,{type:r.blob.type}));
  document.getElementById('vk').onclick=async()=>{await put('media',{id:uid(),type:'video',blob:r.blob,thumb:r.thumb,date:Date.now()});mediaCache=null;toast('Gardée dans l\'album')};
  document.getElementById('vr').onclick=()=>{URL.revokeObjectURL(url);mom.result=null;render()};
+ app.querySelector('.back').addEventListener('click',()=>{URL.revokeObjectURL(url);mom.result=null;mom.back=null},true);
 }
 
 /* Mes idées : carnets où l'on parle, écrit, dessine, s'enregistre */
@@ -983,7 +995,7 @@ function contactSheet(i){
 /* ---------- Boutique d'activités : chaque famille choisit ses tuiles ---------- */
 const CATS=[
  ['essentiel','L\'essentiel','Pour tous les jours',['appeler','discussion','famille','agenda','pensebete','oubli']],
- ['souvenirs','Souvenirs et famille','Raconter, garder, transmettre',['memoire','histoires','futur','fetes','recettes','album','moments']],
+ ['souvenirs','Souvenirs et famille','Raconter, garder, transmettre',['memoire','carte','objets','savoir','histoires','futur','coffre','fetes','cejour','dimanche','recettes','album','moments']],
  ['loisirs','Loisirs et passions','Ce qui fait plaisir',['musique','idees','lecture','peinture','jardin']],
  ['papiers','Papiers et pratique','Ranger, lire, se déplacer',['scanner','papiers','regarder','meteo','trajets']],
  ['esprit','Corps et esprit','Garder la forme',['jeux','gym','signes']],
@@ -1036,6 +1048,9 @@ const SYM={
  horloge:['Horloge','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
  lettre:['Lettre','<path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/>'],
  sourire:['Sourire','<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.5 3 4 3s3-1 4-3M9 9.5h.01M15 9.5h.01"/>'],
+ monde:['Le monde','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>'],
+ cadeau:['Cadeau','<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7C10.5 4 7 3.5 7 5.5S10 7 12 7zM12 7c1.5-3 5-3.5 5-1.5S14 7 12 7z"/>'],
+ coffre:['Coffre','<path d="M3 10h18v10H3z"/><path d="M3 10a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4"/><path d="M10 12.5h4v3h-4z"/>'],
  mains:['Main ouverte','<path d="M7 21v-6L4 11a1.5 1.5 0 0 1 2.2-2L9 12V5a1.5 1.5 0 0 1 3 0v6"/><path d="M17 21v-6l3-4a1.5 1.5 0 0 0-2.2-2L15 12V5a1.5 1.5 0 0 0-3 0"/>'],
 };
 Object.entries(SYM).forEach(([k,v])=>{if(!I[k])I[k]=v[1]});
@@ -1160,8 +1175,9 @@ const trSrc=t=>apiBase()+t.media+'?t='+encodeURIComponent(F.token);
 function trMedia(t){if(!t.media)return'';const s=esc(trSrc(t));return /^video/.test(t.media_type)?`<video src="${s}" controls playsinline preload="metadata"></video>`:/^audio/.test(t.media_type)?`<audio src="${s}" controls preload="none"></audio>`:`<img src="${s}" alt="">`}
 const needFam=what=>`<div class="panel empty"><b>${what} se gardent en ligne pour toute la famille</b>Créez d'abord l'espace famille : Réglages, puis « Famille en ligne ».</div>`;
 async function loadTr(){try{TR=(await api('/api/tresors')).tresors}catch(e){toast('Pas de réseau')}}
-async function sendTr(fields,blob,name){const fd=new FormData();for(const k in fields)if(fields[k]!=null&&fields[k]!=='')fd.append(k,fields[k]);if(blob)fd.append('file',blob,name);
- try{await api('/api/tresors',{method:'POST',body:fd});return true}catch(e){toast(e.status===413?'Trop gros (25 Mo maximum)':"Pas enregistré : vérifiez le réseau");return false}}
+async function sendTr(fields,blob,name){if(blob&&blob.size>25e6){toast('Trop gros : 25 Mo maximum (une vidéo de moins d\'une minute)');return false}
+ const fd=new FormData();for(const k in fields)if(fields[k]!=null&&fields[k]!=='')fd.append(k,fields[k]);if(blob)fd.append('file',blob,name);
+ try{const r=await api('/api/tresors',{method:'POST',body:fd});CJ=null;return r||true}catch(e){toast(e.status===413?'Trop gros (25 Mo maximum)':"Pas enregistré : vérifiez le réseau");return false}}
 const EVENTS=['ses 18 ans','son mariage','la naissance de son premier enfant','son diplôme','quand je ne serai plus là'];
 VIEWS.futur=async()=>{
  if(!F){app.innerHTML=bar('Messages du futur')+needFam('Les messages du futur');return}
@@ -1210,6 +1226,329 @@ VIEWS.histoires=async()=>{
  document.getElementById('nw').onclick=()=>voiceAsk('Le titre de l\'histoire','Par exemple : « Ti Jean et le grand diable », « Quand j\'étais petite à Cilaos ».','Titre',title=>voiceSheet(async b=>{toast('Envoi…');if(await sendTr({kind:'histoire',title},b,'histoire.'+(b.type.includes('mp4')?'m4a':'webm'))){toast('Histoire gardée');render()}}));
  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer cette histoire ?','Elle sera effacée pour toujours.','Oui, supprimer',true))return;try{await api('/api/tresors/'+b.dataset.del,{method:'DELETE'});render()}catch(e){toast('Pas de réseau')}});
 };
+
+
+/* ---------- Trésors à plusieurs morceaux : lieux, objets, savoir-faire ---------- */
+async function imgBlob(f){const im=await loadImg(f);const b=await toBlob(fit(im,1600),.82);URL.revokeObjectURL(im.src);return b}
+const extOf=b=>/video/.test(b.type)?(b.type.includes('webm')?'webm':'mp4'):/audio/.test(b.type)?(b.type.includes('mp4')?'m4a':b.type.includes('ogg')?'ogg':'webm'):/pdf/.test(b.type)?'pdf':'jpg';
+const kids=id=>TR.filter(t=>t.parent===id).sort((a,b)=>a.created-b.created);
+const canEdit=t=>t.mine||(F&&F.role==='parent');
+function pickPhoto(title){return new Promise(res=>{modal(`<h2>${esc(title||'Une photo')}</h2><button class="btn" id="pc">${svg('cam')}Prendre une photo</button><button class="btn ghost" id="pg">${svg('photo')}Choisir une photo</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+ const pick=async id=>{close();const f=await readFile(document.getElementById(id));if(!f.length){res(null);return}try{res(await imgBlob(f[0]))}catch(e){toast("Cette photo n'a pas pu être ouverte");res(null)}};
+ el.querySelector('#pc').onclick=()=>pick('fileCam');el.querySelector('#pg').onclick=()=>pick('fileImg');el.querySelector('#cx').onclick=()=>{close();res(null)}})})}
+function pickVideo(){return new Promise(res=>{modal(`<h2>Une vidéo</h2><p class="hint">Courte de préférence : moins d'une minute.</p><button class="btn" id="pc">${svg('cam')}Filmer</button><button class="btn ghost" id="pg">${svg('film')}Choisir une vidéo</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+ const pick=async id=>{close();const f=await readFile(document.getElementById(id));res(f.length?f[0]:null)};
+ el.querySelector('#pc').onclick=()=>pick('fileVid');el.querySelector('#pg').onclick=()=>pick('fileVidPick');el.querySelector('#cx').onclick=()=>{close();res(null)}})})}
+function piecesHTML(id){const k=kids(id);if(!k.length)return'<p class="hint" style="margin:4px">Rien encore. Ajoutez une photo, votre voix, un récit ou une vidéo.</p>';
+ return `<div class="stackv">${k.map(p=>`<div class="caps panel glass">${trMedia(p)}${p.text?`<p class="souvtxt">${esc(p.text)}</p>`:''}<small>${esc(p.author||'')} · ${new Date(p.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</small>${canEdit(p)?`<button class="mini" data-delp="${p.id}" aria-label="Supprimer">${svg('trash')}</button>`:''}</div>`).join('')}</div>`}
+const addBar=()=>`<div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px"><button data-add="photo">${svg('photo')}<br>Photo</button><button data-add="voix">${svg('mic')}<br>Ma voix</button><button data-add="texte">${svg('pen')}<br>Raconter</button><button data-add="video">${svg('film')}<br>Vidéo</button></div>`;
+function wirePieces(parent){
+ app.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addPiece(parent,b.dataset.add));
+ app.querySelectorAll('[data-delp]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer ?','Ce souvenir sera effacé pour toute la famille.','Oui, supprimer',true))return;try{await api('/api/tresors/'+b.dataset.delp,{method:'DELETE'});render()}catch(e){toast('Pas de réseau')}});
+}
+async function addPiece(parent,how){
+ const send=async(fields,blob)=>{toast('Envoi…');if(await sendTr({kind:'piece',parent,...fields},blob,blob?'souvenir.'+extOf(blob):null)){toast('Ajouté');render()}};
+ if(how==='texte')return textSheet('',true,t=>send({text:t}));
+ if(how==='voix')return voiceSheet(b=>send({},b));
+ if(how==='video'){const f=await pickVideo();if(f)send({},f);return}
+ const f=await pickPhoto();if(f)send({},f);
+}
+async function trDelete(t,back){if(!await ask('Supprimer « '+t.title+' » ?','Il sera effacé pour toute la famille, avec ses photos et ses voix.','Oui, supprimer',true))return;try{await api('/api/tresors/'+t.id,{method:'DELETE'});go(back)}catch(e){toast('Pas de réseau')}}
+async function trPatch(id,b){try{await api('/api/tresors/'+id,{method:'PATCH',json:b});return true}catch(e){toast('Pas de réseau');return false}}
+
+/* ---------- Carte de vie ---------- */
+const PKINDS=[['naissance','Né ici','👶','#c98a00'],['vecu','Vécu ici','🏠','#0b6e6a'],['mariage','Mariage','💍','#b23a48'],['travail','Travail','🛠️','#2f5d9e'],['voyage','Voyage','✈️','#5a3ea6'],['autre','Autre','⭐','#7a5200']];
+const pk=k=>PKINDS.find(x=>x[0]===k)||PKINDS[5];
+let LMAP=null,carteF='tout';
+function leaflet(){if(window.L)return Promise.resolve();return new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='lib/leaflet.css';document.head.append(l);const s=document.createElement('script');s.src='lib/leaflet.js';s.onload=res;s.onerror=rej;document.head.append(s)})}
+const yearOf=t=>{const m=String((t.data&&(t.data.date||t.data.when))||'').match(/\d{4}/);return m?+m[0]:9999};
+const lieux=()=>TR.filter(t=>t.kind==='lieu'&&t.data&&isFinite(t.data.lat)&&isFinite(t.data.lon)).sort((a,b)=>yearOf(a)-yearOf(b)||a.created-b.created);
+async function drawMap(el,list,o={}){
+ if(LMAP){try{LMAP.remove()}catch(e){}LMAP=null}
+ if(!el)return null;
+ try{await leaflet()}catch(e){el.innerHTML='<div class="empty"><b>Pas de carte</b>Elle a besoin d\'Internet.</div>';return null}
+ if(!el.isConnected)return null;
+ const map=L.map(el,{worldCopyJump:true,zoomSnap:.5}).setView([20,15],2);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+ const pts=[];
+ list.forEach(t=>{const k=pk(t.data.type),ll=[+t.data.lat,+t.data.lon];pts.push(ll);
+  L.marker(ll,{title:t.title,icon:L.divIcon({className:'lpin',html:`<span style="background:${k[3]}">${k[2]}</span>`,iconSize:[44,44],iconAnchor:[22,42]})}).addTo(map).on('click',()=>o.onPick?o.onPick(t):go('lieu',t.id))});
+ if(pts.length>1&&o.line!==false)L.polyline(pts,{color:'#b23a48',weight:3,dashArray:'6 9',opacity:.75}).addTo(map);
+ if(pts.length===1)map.setView(pts[0],o.zoom||7);else if(pts.length)map.fitBounds(pts,{padding:[34,34],maxZoom:7});
+ LMAP=map;setTimeout(()=>{try{map.invalidateSize()}catch(e){}},250);return map}
+VIEWS.carte=async()=>{
+ if(!F){app.innerHTML=bar('Carte de vie')+needFam('Les lieux de la carte de vie');return}
+ await loadTr();const all=lieux(),list=carteF==='tout'?all:all.filter(t=>t.data.type===carteF);
+ app.innerHTML=`${bar('Carte de vie')}
+ <div id="map" class="lmap panel"></div>
+ ${all.length?`<div class="chips" style="margin-top:12px"><button data-f="tout" aria-pressed="${carteF==='tout'}">Tout (${all.length})</button>${PKINDS.filter(k=>all.some(t=>t.data.type===k[0])).map(k=>`<button data-f="${k[0]}" aria-pressed="${carteF===k[0]}">${k[2]} ${k[1]}</button>`).join('')}</div>`:''}
+ <div class="row" style="margin-top:12px"><button class="btn" id="nw">${svg('plus')}Ajouter un lieu</button><button class="btn ghost" id="tour"${list.length<2?' disabled style="opacity:.5"':''}>${svg('play')}Le voyage d'une vie</button></div>
+ <div class="stackv" style="margin-top:12px">${list.map(t=>{const k=pk(t.data.type),n=kids(t.id).length;return `<button class="place panel glass" data-pl="${t.id}"><span class="pin" style="background:${k[3]}">${k[2]}</span><span><b>${esc(t.title)}</b><small>${esc(k[1])}${t.data.when?' · '+esc(t.data.when):''}${t.data.who?' · '+esc(t.data.who):''}${n?` · ${n} souvenir${n>1?'s':''}`:''}</small></span></button>`}).join('')||`<div class="panel empty"><b>La carte attend ses premiers lieux</b>Le lieu de naissance, la maison d'enfance, le mariage, le travail, les voyages…</div>`}</div>`;
+ app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{carteF=b.dataset.f;render()});
+ app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>go('lieu',b.dataset.pl));
+ document.getElementById('nw').onclick=()=>placeSheet({});
+ document.getElementById('tour').onclick=()=>{if(list.length>1)lifeTour(list)};
+ drawMap(document.getElementById('map'),list);
+};
+VIEWS.lieu=async()=>{
+ if(!F){go('carte');return}
+ await loadTr();const t=TR.find(x=>x.id===param&&x.kind==='lieu');if(!t){go('carte');return}
+ const k=pk(t.data.type);
+ app.innerHTML=`${bar(t.title,'carte')}
+ <div id="map" class="lmap small panel"></div>
+ <div class="caps panel glass" style="margin-top:12px"><small>${k[2]} ${esc(k[1])}${t.data.when?' · '+esc(t.data.when):''}</small><b>${esc(t.title)}</b>${t.data.who?`<p style="margin:0">Avec ${esc(t.data.who)}</p>`:''}${t.data.place&&t.data.place!==t.title?`<small>${esc(t.data.place)}</small>`:''}<small>Ajouté par ${esc(t.author||'?')}</small></div>
+ <div class="label">Souvenirs de ce lieu</div>${piecesHTML(t.id)}${addBar()}
+ ${canEdit(t)?`<div class="row" style="margin-top:14px"><button class="btn ghost" id="ed">${svg('pen')}Modifier</button><button class="btn ghost" id="rm">${svg('trash')}Supprimer</button></div>`:''}`;
+ wirePieces(t.id);
+ const ed=document.getElementById('ed');if(ed){ed.onclick=()=>placeSheet({...t.data,id:t.id,title:t.title});document.getElementById('rm').onclick=()=>trDelete(t,'carte')}
+ drawMap(document.getElementById('map'),[t],{zoom:8,onPick:()=>{}});
+};
+async function geoSearch(q){
+ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=fr&q='+encodeURIComponent(q));
+ if(!r.ok)throw new Error('geo');return (await r.json()).map(x=>({name:x.name||String(x.display_name).split(',')[0],place:String(x.display_name).split(',').slice(0,3).join(',').trim(),lat:+(+x.lat).toFixed(5),lon:+(+x.lon).toFixed(5)}))}
+function placeSheet(p){
+ p.type=p.type||'vecu';
+ modal(`<h2>${p.id?'Modifier le lieu':'Un lieu de la vie'}</h2>
+ <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${PKINDS.map(k=>`<button data-k="${k[0]}" aria-pressed="${p.type===k[0]}">${k[2]}<br>${k[1]}</button>`).join('')}</div>
+ <label class="field" style="margin-top:12px">Où ?<span class="srow"><input id="pq" value="${esc(p.q||p.place||'')}" placeholder="Saint-Pierre, Cilaos, Paris, Madagascar…" autocomplete="off"><button class="mini" id="ps">Chercher</button></span></label>
+ <div id="pr">${p.lat!=null?`<p class="hint">📍 ${esc(p.place||p.title||'')} ✓</p>`:''}</div>
+ <button class="mini" id="here" style="margin-bottom:12px">📍 Je suis à cet endroit maintenant</button>
+ <label class="field">Nom affiché<input id="pt" value="${esc(p.title||'')}" placeholder="La maison de la rue des Bougainvilliers" autocomplete="off"></label>
+ <label class="field">Quand ?<input id="pw" value="${esc(p.when||'')}" placeholder="1975, ou de 1968 à 1982" autocomplete="off"></label>
+ <label class="field">Date précise, si vous la connaissez<input type="date" id="pd" value="${esc(p.date||'')}"></label>
+ <label class="field">Avec qui ?<input id="po" value="${esc(p.who||'')}" placeholder="Mamie et Papy, toute la famille…" autocomplete="off"></label>
+ <button class="btn" id="ok">${svg('pin')}${p.id?'Enregistrer':'Mettre sur la carte'}</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  const q=s=>el.querySelector(s);
+  const keep=()=>{p.q=q('#pq').value.trim();p.title=q('#pt').value.trim();p.when=q('#pw').value.trim();p.date=q('#pd').value;p.who=q('#po').value.trim()};
+  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{p.type=b.dataset.k;el.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  const search=async()=>{keep();if(!p.q){toast('Dites ou écrivez le lieu');return}const pr=q('#pr');pr.innerHTML='<p class="hint">Recherche…</p>';
+   try{const r=await geoSearch(p.q);if(!r.length){pr.innerHTML='<p class="hint">Rien trouvé. Essayez la ville ou le pays.</p>';return}
+    pr.innerHTML=`<p class="hint">Touchez le bon lieu :</p><div class="stackv" style="margin-bottom:12px">${r.map((x,i)=>`<button class="mini" data-r="${i}" style="text-align:left;min-height:52px">📍 ${esc(x.place)}</button>`).join('')}</div>`;
+    pr.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const x=r[+b.dataset.r];p.lat=x.lat;p.lon=x.lon;p.place=x.place;if(!q('#pt').value.trim())q('#pt').value=x.name;pr.innerHTML=`<p class="hint">📍 ${esc(x.place)} ✓</p>`})}
+   catch(e){pr.innerHTML='<p class="hint">La recherche a besoin d\'Internet.</p>'}};
+  q('#ps').onclick=search;q('#pq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
+  q('#here').onclick=()=>{if(!navigator.geolocation){toast('Position indisponible');return}toast('Recherche de la position…');navigator.geolocation.getCurrentPosition(pos=>{p.lat=+pos.coords.latitude.toFixed(5);p.lon=+pos.coords.longitude.toFixed(5);p.place='Ma position';q('#pr').innerHTML='<p class="hint">📍 Votre position ✓</p>';if(!q('#pt').value.trim())q('#pt').focus()},()=>toast('Autorisez la position pour l\'utiliser'),{enableHighAccuracy:true,timeout:15000})};
+  q('#cx').onclick=close;
+  q('#ok').onclick=async()=>{keep();if(p.lat==null){toast('Cherchez d\'abord le lieu, puis touchez-le');return}if(!p.title)p.title=(p.place||'').split(',')[0];if(!p.title){toast('Donnez un nom au lieu');return}
+   const data={type:p.type,lat:p.lat,lon:p.lon,place:p.place||'',when:p.when,date:p.date,who:p.who};const b=q('#ok');b.disabled=true;
+   if(p.id){if(await trPatch(p.id,{title:p.title,data})){close();render()}else b.disabled=false;return}
+   const r=await sendTr({kind:'lieu',title:p.title,data:JSON.stringify(data)});if(r){close();toast('Lieu ajouté : racontez-le !');go('lieu',r.id)}else b.disabled=false};
+ });
+}
+/* Le voyage d'une vie : la carte vole d'un lieu à l'autre, dans l'ordre des années */
+async function lifeTour(list){
+ const v=document.createElement('div');v.className='viewer tourv';
+ v.innerHTML=`<div id="tmap" style="flex:1;min-height:0"></div><div class="tcard"><small id="tk"></small><b id="tt"></b><div id="tm"></div></div>
+ <div class="vbar"><button id="pv">${svg('prev')}</button><button id="cx">Fermer</button><button id="nx">${svg('next')}</button></div>`;
+ document.body.append(v);let i=0;
+ const map=await drawMap(v.querySelector('#tmap'),list,{onPick:t=>{i=list.indexOf(t);step()}});
+ const step=()=>{const t=list[i],k=pk(t.data.type),ps=kids(t.id),ph=ps.find(p=>/^image/.test(p.media_type||'')),vo=ps.find(p=>/^audio/.test(p.media_type||'')),tx=ps.find(p=>p.text);
+  v.querySelector('#tk').textContent=`${i+1} / ${list.length} · ${k[2]} ${k[1]}${t.data.when?' · '+t.data.when:''}`;v.querySelector('#tt').textContent=t.title;
+  v.querySelector('#tm').innerHTML=`${ph?`<img src="${esc(trSrc(ph))}" alt="">`:''}${tx?`<p>${esc(tx.text.length>220?tx.text.slice(0,220)+'…':tx.text)}</p>`:''}${vo?`<audio src="${esc(trSrc(vo))}" controls></audio>`:''}`;
+  if(map)map.flyTo([+t.data.lat,+t.data.lon],7,{duration:2.2})};
+ v.querySelector('#pv').onclick=()=>{i=(i-1+list.length)%list.length;step()};
+ v.querySelector('#nx').onclick=()=>{i=(i+1)%list.length;step()};
+ v.querySelector('#cx').onclick=()=>{v.remove();render()};
+ step();
+}
+
+/* ---------- La boîte à objets ---------- */
+VIEWS.objets=async()=>{
+ if(!F){app.innerHTML=bar('Boîte à objets')+needFam('Les objets et leur histoire');return}
+ await loadTr();const list=TR.filter(t=>t.kind==='objet');
+ app.innerHTML=`${bar('Boîte à objets')}
+ <div class="qday panel glass"><h2>Chaque objet a son histoire</h2><p class="hint">La montre de Papy, la marmite de Mamie, une médaille… Une photo, son histoire racontée, et à qui le transmettre.</p><button class="btn" id="nw">${svg('cam')}Ajouter un objet</button></div>
+ <div class="ogrid">${list.map(t=>`<button class="obj panel glass" data-ob="${t.id}">${t.media?`<img src="${esc(trSrc(t))}" alt="" loading="lazy">`:`<span class="oph">${svg('cadeau')}</span>`}<b>${esc(t.title)}</b>${t.to?`<small>Pour ${esc(t.to)}</small>`:''}</button>`).join('')}</div>
+ ${list.length?'':`<p class="hint" style="margin:12px 4px">La boîte est vide pour l'instant.</p>`}`;
+ app.querySelectorAll('[data-ob]').forEach(b=>b.onclick=()=>go('objet',b.dataset.ob));
+ document.getElementById('nw').onclick=async()=>{const ph=await pickPhoto('La photo de l\'objet');if(!ph)return;
+  voiceAsk('Quel est cet objet ?','Par exemple : « La montre de Papy », « La marmite en fonte ».','Nom de l\'objet',async title=>{toast('Envoi…');const r=await sendTr({kind:'objet',title},ph,'objet.jpg');if(r)go('objet',r.id)})};
+};
+VIEWS.objet=async()=>{
+ if(!F){go('objets');return}
+ await loadTr();const t=TR.find(x=>x.id===param&&x.kind==='objet');if(!t){go('objets');return}
+ app.innerHTML=`${bar(t.title,'objets')}
+ <div class="caps panel glass">${t.media?`<img src="${esc(trSrc(t))}" alt="">`:''}<b>${esc(t.title)}</b><small>Ajouté par ${esc(t.author||'?')}</small>
+ <div class="rem"><span class="ric">🎁</span><div><small>À transmettre à</small><b>${t.to?esc(t.to):'Pas encore choisi'}</b></div></div>
+ ${canEdit(t)?`<button class="mini" id="to">${svg('heart')} ${t.to?'Changer':'Choisir'} à qui le transmettre</button>`:''}</div>
+ <div class="label">Son histoire</div>${piecesHTML(t.id)}${addBar()}
+ ${canEdit(t)?`<div class="row" style="margin-top:14px"><button class="btn ghost" id="ed">${svg('pen')}Renommer</button><button class="btn ghost" id="rm">${svg('trash')}Supprimer</button></div>`:''}`;
+ wirePieces(t.id);
+ const q=s=>document.getElementById(s);
+ if(q('to'))q('to').onclick=()=>voiceAsk('À qui le transmettre ?','Le prénom de la personne, ou « à partager entre tous ».','Prénom',async n=>{if(await trPatch(t.id,{to:n}))render()});
+ if(q('ed')){q('ed').onclick=()=>voiceAsk('Le nom de l\'objet','',t.title,async n=>{if(await trPatch(t.id,{title:n}))render()});q('rm').onclick=()=>trDelete(t,'objets')}
+};
+
+/* ---------- Transmissions : les savoir-faire en courtes vidéos ---------- */
+const SCATS=['Cuisine','Jardin','Bricolage','Couture et tricot','Chants et musique','Langue et expressions','Astuces de la maison','Autre'];
+let savF='';
+VIEWS.savoir=async()=>{
+ if(!F){app.innerHTML=bar('Transmissions')+needFam('Les savoir-faire');return}
+ await loadTr();const all=TR.filter(t=>t.kind==='savoir'),list=savF?all.filter(t=>(t.data||{}).cat===savF):all;
+ app.innerHTML=`${bar('Transmissions')}
+ <div class="qday panel glass"><h2>Les gestes qui ne s'écrivent pas</h2><p class="hint">Le cari de Mamie, tresser, greffer un manguier, une chanson… Filmez-le en une petite vidéo, il restera à la famille.</p><button class="btn" id="nw">${svg('film')}Filmer un savoir-faire</button></div>
+ ${all.length?`<div class="chips"><button data-c="" aria-pressed="${!savF}">Tout</button>${SCATS.filter(c=>all.some(t=>(t.data||{}).cat===c)).map(c=>`<button data-c="${esc(c)}" aria-pressed="${savF===c}">${esc(c)}</button>`).join('')}</div>`:''}
+ <div class="stackv">${list.map(t=>{const n=kids(t.id).length;return `<button class="place panel glass" data-sv="${t.id}"><span class="pin" style="background:var(--accent)">${svg('play')}</span><span><b>${esc(t.title)}</b><small>${esc((t.data||{}).cat||'')} · par ${esc(t.author||'?')}${n?` · ${n} étape${n>1?'s':''} en plus`:''}</small></span></button>`}).join('')||'<p class="hint" style="margin:12px 4px">Pas encore de savoir-faire filmé.</p>'}</div>`;
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{savF=b.dataset.c;render()});
+ app.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>go('transmission',b.dataset.sv));
+ document.getElementById('nw').onclick=()=>savSheet({});
+};
+function savSheet(s){
+ modal(`<h2>Un savoir-faire</h2>
+ <label class="field">Quoi ?<input id="st" value="${esc(s.title||'')}" placeholder="Le rougail saucisses de Mamie" autocomplete="off"></label>
+ <div class="chips">${SCATS.map(c=>`<button data-c="${esc(c)}" aria-pressed="${s.cat===c}">${esc(c)}</button>`).join('')}</div>
+ ${s.blob?`<p class="hint">✓ Vidéo prête (${Math.round(s.blob.size/1e6)} Mo)</p>`:''}
+ <button class="btn ${s.blob?'ghost':''}" id="vd">${svg('cam')}${s.blob?'Changer la vidéo':'Filmer ou choisir la vidéo'}</button>
+ ${s.text?`<p class="souvtxt">${esc(s.text)}</p>`:''}<button class="btn ghost" id="tx">${svg('mic')}${s.text?'Changer les étapes':'Dire les étapes (facultatif)'}</button>
+ <button class="btn" id="ok">${svg('send')}Garder pour la famille</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  const keep=()=>{s.title=el.querySelector('#st').value.trim()};
+  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{s.cat=b.dataset.c;el.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  el.querySelector('#vd').onclick=async()=>{keep();close();const f=await pickVideo();if(f)s.blob=f;savSheet(s)};
+  el.querySelector('#tx').onclick=()=>{keep();close();textSheet(s.text||'',true,t=>{s.text=t;savSheet(s)})};
+  el.querySelector('#cx').onclick=close;
+  el.querySelector('#ok').onclick=async()=>{keep();if(!s.title){toast('Dites ce que vous montrez');return}if(!s.blob){toast('Ajoutez la vidéo');return}
+   const b=el.querySelector('#ok');b.disabled=true;b.textContent='Envoi… gardez l\'appli ouverte';
+   const r=await sendTr({kind:'savoir',title:s.title,text:s.text,data:JSON.stringify({cat:s.cat||'Autre'})},s.blob,'savoir.'+extOf(s.blob));
+   if(r){close();toast('Savoir-faire gardé');go('transmission',r.id)}else{b.disabled=false;b.textContent='Garder pour la famille'}};
+ });
+}
+VIEWS.transmission=async()=>{
+ if(!F){go('savoir');return}
+ await loadTr();const t=TR.find(x=>x.id===param&&x.kind==='savoir');if(!t){go('savoir');return}
+ app.innerHTML=`${bar(t.title,'savoir')}
+ <div class="caps panel glass">${trMedia(t)}<b>${esc(t.title)}</b><small>${esc((t.data||{}).cat||'')} · montré par ${esc(t.author||'?')}</small>${t.text?`<p class="souvtxt">${esc(t.text)}</p><button class="mini" id="rd">${svg('play')} Lire à voix haute</button>`:''}</div>
+ <div class="label">Étapes et astuces en plus</div>${piecesHTML(t.id)}${addBar()}
+ ${canEdit(t)?`<button class="btn ghost" id="rm" style="margin-top:14px">${svg('trash')}Supprimer</button>`:''}`;
+ wirePieces(t.id);
+ const rd=document.getElementById('rd');if(rd)rd.onclick=()=>say(t.text);
+ const rm=document.getElementById('rm');if(rm)rm.onclick=()=>trDelete(t,'savoir');
+};
+
+/* ---------- Rituel du dimanche ---------- */
+const lymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const weekKey=(ts=Date.now())=>{const d=new Date(ts);d.setDate(d.getDate()+((7-d.getDay())%7));return lymd(d)}; // le dimanche qui termine la semaine
+const dayLong=k=>new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+const weekLbl=k=>{const e=new Date(k+'T12:00:00'),b=new Date(e);b.setDate(e.getDate()-6);return `Semaine du ${b.getDate()}${b.getMonth()!==e.getMonth()?' '+b.toLocaleDateString('fr-FR',{month:'long'}):''} au ${dayLong(k)}`};
+VIEWS.dimanche=async()=>{
+ if(mom.result&&mom.back==='dimanche')return momResult();
+ if(!F){app.innerHTML=bar('Rituel du dimanche')+needFam('Les photos du dimanche');return}
+ await loadTr();const all=TR.filter(t=>t.kind==='dimanche'&&t.media),wk=weekKey(),byW={};
+ all.forEach(t=>{const k=(t.data||{}).week||weekKey(t.created);(byW[k]=byW[k]||[]).push(t)});
+ const cur=byW[wk]||[],mineDone=cur.some(t=>t.mine),past=Object.keys(byW).filter(k=>k!==wk).sort().reverse();
+ const grid=l=>`<div class="ogrid">${l.map(t=>`<div class="obj panel glass"><img src="${esc(trSrc(t))}" alt="" loading="lazy"><b>${esc(t.author||'?')}</b>${t.text?`<small>${esc(t.text)}</small>`:''}${canEdit(t)?`<button class="mini" data-del="${t.id}" aria-label="Supprimer">${svg('trash')}</button>`:''}</div>`).join('')}</div>`;
+ app.innerHTML=`${bar('Rituel du dimanche')}
+ <div class="sunday"><h2>${svg('soleil')} La semaine de chacun</h2><p>Chaque dimanche, chacun envoie une photo de sa semaine. Le soir, on regarde le petit film tous ensemble.</p>
+ <button class="btn" id="nw">${svg('cam')}${mineDone?'Envoyer une autre photo':'Envoyer ma photo de la semaine'}</button></div>
+ <div class="label">${esc(weekLbl(wk))}</div>
+ ${cur.length?grid(cur)+`<button class="btn" data-film="${wk}" style="margin-top:12px">${svg('film')}Voir le film de la semaine</button>`:'<p class="hint" style="margin:4px">Pas encore de photo cette semaine.</p>'}
+ ${past.map(k=>`<div class="label">${esc(weekLbl(k))}</div>${grid(byW[k])}<button class="btn ghost" data-film="${k}" style="margin-top:10px">${svg('film')}Revoir le film</button>`).join('')}`;
+ document.getElementById('nw').onclick=async()=>{const ph=await pickPhoto('La photo de ma semaine');if(ph)dimSheet(ph)};
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer cette photo ?','Elle sera effacée pour toute la famille.','Oui, supprimer',true))return;try{await api('/api/tresors/'+b.dataset.del,{method:'DELETE'});render()}catch(e){toast('Pas de réseau')}});
+ app.querySelectorAll('[data-film]').forEach(b=>b.onclick=async()=>{const l=byW[b.dataset.film]||[];b.disabled=true;b.textContent='Préparation des photos…';
+  const pick=[];for(const t of l.slice(0,20)){try{const r=await fetch(trSrc(t));if(r.ok)pick.push({blob:await r.blob(),date:t.created})}catch(e){}}
+  if(!pick.length){toast('Pas de réseau');render();return}
+  mom.title='La semaine du '+dayLong(b.dataset.film);mom.tune='douce';mom.file=null;mom.back='dimanche';makeVideo(pick)});
+};
+function dimSheet(blob){const u=URL.createObjectURL(blob);
+ modal(`<h2>Ma semaine</h2><img src="${u}" alt="" style="width:100%;max-height:40vh;object-fit:contain;border-radius:14px">
+ <label class="field" style="margin-top:12px">Un petit mot (facultatif)<input id="dw" placeholder="Le marché de Saint-Paul avec Lucas" autocomplete="off" maxlength="140"></label>
+ <button class="btn" id="ok">${svg('send')}Envoyer à la famille</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  el.querySelector('#cx').onclick=()=>{URL.revokeObjectURL(u);close()};
+  el.querySelector('#ok').onclick=async()=>{const b=el.querySelector('#ok');b.disabled=true;b.textContent='Envoi…';
+   const r=await sendTr({kind:'dimanche',text:el.querySelector('#dw').value.trim(),data:JSON.stringify({week:weekKey()})},blob,'semaine.jpg');
+   if(r){URL.revokeObjectURL(u);close();toast('Photo envoyée');if(view==='dimanche')render()}else{b.disabled=false;b.textContent='Envoyer à la famille'}};
+ });
+}
+
+/* ---------- Coffre des volontés : ouvert en douceur ---------- */
+const VKINDS=[['souhait','Mes souhaits','Comment j\'aimerais que les choses se passent','etoile'],['mot','Un mot pour…','Un message pour une personne','lettre'],['papier','Où sont mes papiers','Notaire, banque, assurances, clés…','cle']];
+VIEWS.coffre=async()=>{
+ if(!F){app.innerHTML=bar('Coffre des volontés')+needFam('Le coffre des volontés');return}
+ await loadTr();const list=TR.filter(t=>t.kind==='volonte');
+ const card=t=>{const vk=VKINDS.find(k=>k[0]===(t.data||{}).type)||VKINDS[0];
+  const head=`<small>${esc(vk[1])} · de ${esc(t.author||'?')}${t.to?' · pour '+esc(t.to):''}</small><b>${t.locked?'🔒 ':''}${esc(t.title)}</b>`;
+  const body=`${t.text?`<p class="souvtxt">${esc(t.text)}</p>`:''}${trMedia(t)}`;
+  if(!t.locked)return `<div class="caps panel glass">${head}${body}${canEdit(t)?`<button class="mini" data-del="${t.id}">${svg('trash')}</button>`:''}</div>`;
+  if(t.mine)return `<div class="caps panel glass sealed">${head}<p class="hint">Fermé. ${t.keys?`${t.keys} proche a demandé à l'ouvrir.`:'Personne n\'a demandé à l\'ouvrir.'}</p><details><summary>Relire</summary>${body}</details><div class="row"><button class="mini" data-op="${t.id}">Ouvrir maintenant</button><button class="mini" data-del="${t.id}">${svg('trash')} Supprimer</button></div></div>`;
+  return `<div class="caps panel glass sealed">${head}<p class="hint">Gardé fermé jusqu'au bon moment.</p>${t.askedByMe?`<p class="hint"><b>Vous avez demandé l'ouverture.</b> Il faut l'accord d'un deuxième proche.</p>`:`<button class="mini" data-op="${t.id}">${svg('cle')} Demander l'ouverture</button>`}</div>`};
+ app.innerHTML=`${bar('Coffre des volontés')}
+ <div class="qday panel glass"><h2>Ce que je veux transmettre</h2><p class="hint">Mes souhaits, un mot pour chacun, où trouver mes papiers. Vous choisissez : visible tout de suite, ou gardé fermé jusqu'au bon moment.</p>
+ <p class="hint">Un élément fermé s'ouvre quand vous le décidez, ou quand <b>deux proches</b> le demandent. Vous êtes prévenu à chaque demande.</p>
+ <button class="btn" id="nw">${svg('coffre')}Ranger quelque chose dans le coffre</button></div>
+ <div class="stackv">${list.map(card).join('')||'<p class="hint" style="margin:12px 4px">Le coffre est vide.</p>'}</div>
+ <p class="note">Les papiers de santé n'ont pas leur place ici. Le plus sûr : écrire où se trouvent les papiers, plutôt que les photographier.</p>`;
+ document.getElementById('nw').onclick=()=>volSheet({});
+ app.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{const t=list.find(x=>x.id===b.dataset.op);
+  if(!await ask(t.mine?'Ouvrir maintenant ?':'Demander l\'ouverture ?',t.mine?'Toute la famille pourra le lire.':'Le coffre s\'ouvre quand deux proches le demandent. L\'auteur et la famille sont prévenus.',t.mine?'Oui, ouvrir':'Oui, demander'))return;
+  try{const r=await api('/api/tresors/'+t.id+'/open',{method:'POST'});toast(r.opened?'Ouvert':'Demande envoyée');render()}catch(e){toast('Pas de réseau')}});
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer ?','Il sera effacé pour toujours.','Oui, supprimer',true))return;try{await api('/api/tresors/'+b.dataset.del,{method:'DELETE'});render()}catch(e){toast('Pas de réseau')}});
+};
+function volSheet(c){
+ c.type=c.type||'souhait';if(c.sealed==null)c.sealed=true;
+ modal(`<h2>Dans le coffre</h2>
+ <div class="seg">${VKINDS.map(k=>`<button data-k="${k[0]}" aria-pressed="${c.type===k[0]}">${svg(k[3])}<br>${esc(k[1])}</button>`).join('')}</div>
+ ${c.type==='mot'?`<label class="field" style="margin-top:12px">Pour qui<input id="vto" value="${esc(c.to||'')}" placeholder="Pour ma fille, pour Lucas…" autocomplete="off"></label>`:''}
+ <label class="field" style="margin-top:12px">Titre<input id="vti" value="${esc(c.title||'')}" placeholder="${c.type==='papier'?'Où trouver les papiers de la maison':c.type==='mot'?'Pour toi, ma chérie':'Mes souhaits pour plus tard'}" autocomplete="off"></label>
+ ${c.text?`<p class="souvtxt">${esc(c.text)}</p>`:''}${c.blob?`<p class="hint">✓ ${/^audio/.test(c.blob.type)?'Voix':'Photo'} ajoutée</p>`:''}
+ <div class="seg"><button id="tx">${svg('mic')}<br>${c.text?'Compléter':'Parler'}</button><button id="vx">${svg('wave')}<br>Ma voix</button><button id="ph">${svg('cam')}<br>Photo</button></div>
+ <h3>Qui peut le lire ?</h3><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-s="1" aria-pressed="${c.sealed}">🔒 Fermé jusqu'au bon moment</button><button data-s="0" aria-pressed="${!c.sealed}">Visible par la famille</button></div>
+ <button class="btn" id="ok" style="margin-top:12px">${svg('coffre')}Ranger dans le coffre</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  const keep=()=>{c.title=el.querySelector('#vti').value.trim();const to=el.querySelector('#vto');if(to)c.to=to.value.trim()};
+  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{keep();c.type=b.dataset.k;close();volSheet(c)});
+  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{c.sealed=b.dataset.s==='1';el.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  el.querySelector('#tx').onclick=()=>{keep();close();textSheet(c.text||'',true,t=>{c.text=t;volSheet(c)})};
+  el.querySelector('#vx').onclick=()=>{keep();close();voiceSheet(b=>{c.blob=b;volSheet(c)})};
+  el.querySelector('#ph').onclick=async()=>{keep();close();const f=await pickPhoto();if(f)c.blob=f;volSheet(c)};
+  el.querySelector('#cx').onclick=close;
+  el.querySelector('#ok').onclick=async()=>{keep();if(!c.title){toast('Donnez un titre');return}if(!c.text&&!c.blob){toast('Dites ou enregistrez ce que vous voulez transmettre');return}
+   const b=el.querySelector('#ok');b.disabled=true;b.textContent='Envoi…';
+   const r=await sendTr({kind:'volonte',title:c.title,to:c.type==='mot'?c.to:'',text:c.text,data:JSON.stringify({type:c.type,sealed:!!c.sealed})},c.blob,c.blob?'coffre.'+extOf(c.blob):null);
+   if(r){close();toast('Rangé dans le coffre');if(view==='coffre')render()}else{b.disabled=false;b.textContent='Ranger dans le coffre'}};
+ });
+}
+
+/* ---------- Ce jour-là : le même jour, les années passées ---------- */
+let CJ=null;
+async function cejourData(){
+ const now=new Date(),md=lymd(now).slice(5),yr=now.getFullYear(),key=lymd(now);
+ if(CJ&&CJ.key===key&&Date.now()-CJ.at<6e5)return CJ;
+ const items=[],near=[];const mdOf=ts=>lymd(new Date(ts)).slice(5);
+ const dist=ts=>{const d=new Date(ts);d.setFullYear(yr);return Math.round(Math.abs(d-new Date(key+'T12:00:00'))/864e5)};
+ try{(await media()).forEach(m=>{const ts=m.taken||m.date,y=new Date(ts).getFullYear();if(y>=yr)return;const it={y,kind:'photo',m,ts};if(mdOf(ts)===md)items.push(it);else if(dist(ts)<=3)near.push(it)})}catch(e){}
+ try{(await all('souvenirs')).forEach(s=>{const y=new Date(s.date).getFullYear();if(y<yr&&mdOf(s.date)===md)items.push({y,kind:'souv',s,ts:s.date})})}catch(e){}
+ (S.dates||[]).forEach(x=>{const y=+x.date.slice(0,4);if(y>1800&&y<yr&&x.date.slice(5)===md)items.push({y,kind:'date',x})});
+ if(F){try{const r=await api('/api/cejour?md='+md);r.posts.forEach(p=>items.push({y:new Date(p.created).getFullYear(),kind:'post',p}));r.tresors.forEach(t=>items.push({y:new Date(t.created).getFullYear(),kind:'tr',t}))}catch(e){}
+  try{if(!TR.length)await loadTr();lieux().forEach(t=>{if(t.data.date&&t.data.date.slice(5)===md&&+t.data.date.slice(0,4)<yr)items.push({y:+t.data.date.slice(0,4),kind:'lieu',t})})}catch(e){}}
+ items.sort((a,b)=>a.y-b.y);near.sort((a,b)=>b.ts-a.ts);
+ CJ={key,at:Date.now(),items,near:near.slice(0,12),yr};return CJ}
+function cjItem(it){
+ if(it.kind==='photo'){const m=it.m;return `<button class="obj panel glass" data-cjm="${m.id}"><img src="${m.thumb||''}" alt=""><small>${new Date(it.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</small></button>`}
+ if(it.kind==='souv')return `<div class="caps panel glass"><small>Vous avez raconté</small><b>${esc(it.s.q||'')}</b>${it.s.text?`<p class="souvtxt">${esc(it.s.text.slice(0,300))}</p>`:''}</div>`;
+ if(it.kind==='date'){const k=DKINDS.find(z=>z[0]===it.x.kind)||DKINDS[3];return `<div class="caps panel glass"><small>${k[2]} ${esc(k[1])}</small><b>${esc(it.x.name)}</b></div>`}
+ if(it.kind==='post'){const p=it.p;return `<div class="caps panel glass"><small>${esc(p.author||'')} a partagé</small>${p.media&&/^(image|video|audio)/.test(p.media_type||'')?trMedia({media:p.media,media_type:p.media_type}):''}${p.text?`<p class="souvtxt">${esc(p.text)}</p>`:''}</div>`}
+ if(it.kind==='lieu'){const k=pk(it.t.data.type);return `<button class="place panel glass" data-go="lieu" data-p="${it.t.id}"><span class="pin" style="background:${k[3]}">${k[2]}</span><span><b>${esc(it.t.title)}</b><small>${esc(k[1])}</small></span></button>`}
+ const t=it.t,lbl={lieu:'Un lieu de la carte de vie',objet:'Un objet raconté',savoir:'Un savoir-faire',dimanche:'La photo du dimanche',histoire:'Une histoire du soir',piece:'Un souvenir ajouté'}[t.kind]||'';
+ return `<div class="caps panel glass"><small>${esc(lbl)} · ${esc(t.author||'')}</small>${t.title?`<b>${esc(t.title)}</b>`:''}${t.media?trMedia(t):''}${t.text?`<p class="souvtxt">${esc(t.text.slice(0,300))}</p>`:''}</div>`}
+VIEWS.cejour=async()=>{
+ app.innerHTML=bar('Ce jour-là')+'<p class="hint">Je cherche dans vos souvenirs…</p>';
+ const d=await cejourData();if(view!=='cejour')return;
+ const by={};d.items.forEach(it=>{(by[it.y]=by[it.y]||[]).push(it)});
+ const ys=Object.keys(by).sort((a,b)=>b-a);
+ const block=y=>{const l=by[y],ph=l.filter(i=>i.kind==='photo'),ot=l.filter(i=>i.kind!=='photo'),n=d.yr-y;
+  return `<div class="label">Il y a ${n} an${n>1?'s':''} · ${y}</div>${ph.length?`<div class="ogrid">${ph.map(cjItem).join('')}</div>`:''}<div class="stackv" style="margin-top:${ph.length?10:0}px">${ot.map(cjItem).join('')}</div>`};
+ app.innerHTML=`${bar('Ce jour-là')}
+ <div class="qday panel glass"><small>${esc(today())}</small><h2>${d.items.length?'Ce jour-là, les autres années':'Rien ce jour-là… pour l\'instant'}</h2><p class="hint">${d.items.length?'Les photos, les souvenirs et les nouvelles de la famille du même jour.':'Plus vous gardez de photos, de souvenirs et de dates, plus cette page se remplit.'}</p></div>
+ ${ys.map(block).join('')}
+ ${!d.items.length&&d.near.length?`<div class="label">Autour de ce jour, les autres années</div><div class="ogrid">${d.near.map(cjItem).join('')}</div>`:''}`;
+ app.querySelectorAll('[data-cjm]').forEach(b=>b.onclick=async()=>{const all=await media();const i=all.findIndex(m=>m.id===b.dataset.cjm);if(i>=0)viewer(i)});
+};
+/* Petits rappels sur l'accueil : ce jour-là, rituel du dimanche */
+async function homeExtras(){
+ const box=document.getElementById('hx');if(!box)return;let h='';
+ if(F&&S.tiles.dimanche&&new Date().getDay()===0){h+=`<button class="fban panel glass" data-go="dimanche">${svg('soleil')}<span><b>C'est dimanche !</b> Envoyez la photo de votre semaine à la famille.</span></button>`}
+ if(S.tiles.cejour){try{const d=await cejourData();if(d.items.length){const y=d.items[0].y,n=d.yr-y;h+=`<button class="fban panel glass" data-go="cejour">${svg('horloge')}<span><b>Ce jour-là, il y a ${n} an${n>1?'s':''}</b> · ${d.items.length} souvenir${d.items.length>1?'s':''} à revoir</span></button>`}}catch(e){}}
+ if(view==='accueil'&&box.isConnected)box.innerHTML=h;
+}
 
 /* ---------- Ma vie : une question par jour, la réponse devient un livre ---------- */
 const VIE=[
@@ -1554,6 +1893,12 @@ VIEWS.proche=async()=>{
   <button class="tile" data-go="histoires"><span class="ic">${svg('nuit')}</span><b>Histoires du soir</b><small>La voix de la famille</small></button>
   <button class="tile" data-go="futur"><span class="ic">${svg('lettre')}</span><b>Messages du futur</b><small>À ouvrir plus tard</small></button>
   <button class="tile" data-go="fetes"><span class="ic">${svg('bougie')}</span><b>Fêtes et dates</b><small>Anniversaires, fêtes</small></button>
+  <button class="tile" data-go="carte"><span class="ic">${svg('monde')}</span><b>Carte de vie</b><small>Lieux, photos, récits</small></button>
+  <button class="tile" data-go="objets"><span class="ic">${svg('cadeau')}</span><b>Boîte à objets</b><small>Leur histoire</small></button>
+  <button class="tile" data-go="savoir"><span class="ic">${svg('mains')}</span><b>Transmissions</b><small>Savoir-faire en vidéo</small></button>
+  <button class="tile" data-go="dimanche"><span class="ic">${svg('soleil')}</span><b>Rituel du dimanche</b><small>La photo de ma semaine</small></button>
+  <button class="tile" data-go="coffre"><span class="ic">${svg('coffre')}</span><b>Coffre des volontés</b><small>Ouvert en douceur</small></button>
+  <button class="tile" data-go="cejour"><span class="ic">${svg('horloge')}</span><b>Ce jour-là</b><small>Les autres années</small></button>
  </div>
  <div class="label">Rappels</div><div class="panel glass sec">${remHTML(FD.rem)}</div>
 `;

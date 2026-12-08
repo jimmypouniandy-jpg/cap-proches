@@ -42,10 +42,13 @@ const SCHEMA = ["CREATE TABLE IF NOT EXISTS families ( id TEXT PRIMARY KEY, code
   'CREATE INDEX IF NOT EXISTS rem_fam ON reminders(family_id, at)',
   'CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)',
   'CREATE TABLE IF NOT EXISTS tresors ( id TEXT PRIMARY KEY, family_id TEXT NOT NULL, author_id TEXT, kind TEXT, title TEXT, to_name TEXT, open_at INTEGER, event TEXT, text TEXT, media_key TEXT, media_type TEXT, opened INTEGER DEFAULT 0, created INTEGER )'];
+// Ajouts de colonnes (ignorés s'ils existent déjà)
+const MIGR = ['ALTER TABLE tresors ADD COLUMN data TEXT', 'ALTER TABLE tresors ADD COLUMN parent_id TEXT', 'CREATE INDEX IF NOT EXISTS tr_fam ON tresors(family_id, created)'];
 let ready = null, V = null;
 function setup(env) {
   if (!ready) ready = (async () => {
     await env.DB.batch(SCHEMA.map(q => env.DB.prepare(q)));
+    for (const q of MIGR) { try { await env.DB.prepare(q).run(); } catch (e) { /* colonne déjà là */ } }
     if (env.VAPID_PRIVATE && env.VAPID_PUBLIC) { V = { pub: env.VAPID_PUBLIC, priv: env.VAPID_PRIVATE }; return; }
     const row = await env.DB.prepare("SELECT v FROM config WHERE k='vapid'").first();
     if (row) { V = JSON.parse(row.v); return; }
@@ -183,54 +186,118 @@ async function route(req, env, ctx, url) {
     return sendMedia(env, post.media_key, req);
   }
 
-  // Trésors : messages du futur (kind 'capsule') et histoires de Mamie et Papy (kind 'histoire')
-  const isLocked = (t) => t.kind === 'capsule' && !t.opened && !(t.open_at && t.open_at <= now());
+  // Trésors de la famille, tous rangés au même endroit :
+  // capsule (message du futur), histoire (voix du soir), lieu (carte de vie), objet (boîte à objets),
+  // savoir (transmissions), dimanche (rituel du dimanche), volonte (coffre des volontés), piece (photo, voix ou texte ajouté à un lieu ou un objet)
+  const KINDS = ['capsule', 'histoire', 'lieu', 'objet', 'savoir', 'dimanche', 'volonte', 'piece'];
+  const dataOf = t => { try { return JSON.parse(t.data || '{}') || {}; } catch (e) { return {}; } };
+  const isLocked = (t) => (t.kind === 'capsule' && !t.opened && !(t.open_at && t.open_at <= now())) || (t.kind === 'volonte' && !t.opened && !!dataOf(t).sealed);
+  const getTr = id => env.DB.prepare('SELECT * FROM tresors WHERE id=? AND family_id=?').bind(id, fam).first();
+  const putFile = async (file, key) => {
+    if (env.MEDIA) await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type || 'application/octet-stream' } });
+    else await env.KV.put(key, await file.arrayBuffer(), { metadata: { type: file.type || 'application/octet-stream' } }); // KV gratuit : 25 Mo max
+  };
   if (p === '/api/tresors' && M === 'GET') {
+    const kind = url.searchParams.get('kind');
     const rows = (await env.DB.prepare('SELECT t.*, m.name AS author FROM tresors t LEFT JOIN members m ON m.id=t.author_id WHERE t.family_id=? ORDER BY t.created DESC').bind(fam).all()).results;
-    return json({ tresors: rows.map(t => { const mine = t.author_id === me.id, locked = isLocked(t), hide = locked && !mine;
-      return { id: t.id, kind: t.kind, title: t.title, to: t.to_name, openAt: t.open_at, event: t.event, author: t.author, created: t.created, mine, locked,
-        text: hide ? null : t.text, media: hide || !t.media_type ? null : `/api/tresor-media/${t.id}`, media_type: hide ? null : t.media_type }; }) });
+    const byId = Object.fromEntries(rows.map(t => [t.id, t]));
+    const out = [];
+    for (const t of rows) {
+      const par = t.parent_id && byId[t.parent_id];
+      if (kind && t.kind !== kind && !(par && par.kind === kind)) continue;
+      const mine = t.author_id === me.id, locked = isLocked(t) || !!(par && isLocked(par) && par.author_id !== me.id), hide = locked && !mine;
+      const d = dataOf(t); const keys = Array.isArray(d.keys) ? d.keys : []; delete d.keys;
+      out.push({ id: t.id, kind: t.kind, parent: t.parent_id || null, title: t.title, to: t.to_name, openAt: t.open_at, event: t.event, author: t.author, authorId: t.author_id, created: t.created, mine, locked,
+        data: d, keys: keys.length, askedByMe: keys.includes(me.id), text: hide ? null : t.text, media: hide || !t.media_type ? null : `/api/tresor-media/${t.id}`, media_type: hide ? null : t.media_type });
+    }
+    return json({ tresors: out });
   }
   if (p === '/api/tresors' && M === 'POST') {
     const fd = await req.formData();
-    const kind = fd.get('kind') === 'histoire' ? 'histoire' : 'capsule', id = uid(), file = fd.get('file');
-    const title = String(fd.get('title') || '').trim().slice(0, 120), text = String(fd.get('text') || '').slice(0, 5000);
+    const kind = KINDS.includes(fd.get('kind')) ? fd.get('kind') : 'capsule', id = uid(), file = fd.get('file');
+    const title = String(fd.get('title') || '').trim().slice(0, 120), text = String(fd.get('text') || '').slice(0, 8000);
     const to = String(fd.get('to') || '').slice(0, 60), event = String(fd.get('event') || '').slice(0, 120), openAt = +fd.get('openAt') || null;
+    let data = null; try { const d = JSON.parse(String(fd.get('data') || 'null')); if (d && typeof d === 'object') { delete d.keys; data = JSON.stringify(d).slice(0, 4000); } } catch (e) {}
+    let parent = null;
+    if (kind === 'piece') { parent = await getTr(String(fd.get('parent') || '')); if (!parent || parent.kind === 'piece') return json({ error: 'parent' }, 400); }
     let mtype = null, key = null;
     if (file && typeof file === 'object' && file.size) {
       if (file.size > (env.MEDIA ? 80e6 : 25e6)) return json({ error: 'trop gros' }, 413);
       mtype = file.type || 'application/octet-stream'; key = `${fam}/t-${id}`;
-      if (env.MEDIA) await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: mtype } });
-      else await env.KV.put(key, await file.arrayBuffer(), { metadata: { type: mtype } });
+      await putFile(file, key);
     }
-    if (!title || (!text && !mtype)) return json({ error: 'vide' }, 400);
-    await env.DB.prepare('INSERT INTO tresors (id, family_id, author_id, kind, title, to_name, open_at, event, text, media_key, media_type, opened, created) VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?)')
-      .bind(id, fam, me.id, kind, title, to, openAt, event, text, key, mtype, now()).run();
-    if (kind === 'histoire') ctx.waitUntil(notify(env, fam, `🌙 Nouvelle histoire de ${me.name}`, title, { except: me.id, tag: 'histoire' }));
-    else ctx.waitUntil(notify(env, fam, `📬 ${me.name} a scellé un message du futur`, to ? `Pour ${to}` : 'Il s\'ouvrira le moment venu.', { except: me.id, tag: 'capsule' }));
+    const needBody = ['capsule', 'histoire', 'savoir', 'dimanche', 'volonte', 'piece'].includes(kind);
+    if ((kind !== 'piece' && kind !== 'dimanche' && !title) || (needBody && !text && !mtype)) return json({ error: 'vide' }, 400);
+    await env.DB.prepare('INSERT INTO tresors (id, family_id, author_id, kind, title, to_name, open_at, event, text, media_key, media_type, opened, created, data, parent_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?,?,?)')
+      .bind(id, fam, me.id, kind, title, to, openAt, event, text, key, mtype, now(), data, parent ? parent.id : null).run();
+    const N = {
+      histoire: [`🌙 Nouvelle histoire de ${me.name}`, title],
+      capsule: [`📬 ${me.name} a scellé un message du futur`, to ? `Pour ${to}` : 'Il s\'ouvrira le moment venu.'],
+      lieu: [`🗺️ ${me.name} a ajouté un lieu à la carte de vie`, title],
+      objet: [`🎁 ${me.name} a raconté un objet`, title + (to ? ` · pour ${to}` : '')],
+      savoir: [`🤲 Nouvelle transmission de ${me.name}`, title],
+      dimanche: [`☀️ La semaine de ${me.name}`, text || 'Sa photo du dimanche est arrivée.'],
+      volonte: [`🗝️ ${me.name} a rangé quelque chose dans son coffre`, 'Il sera ouvert le moment venu, en douceur.'],
+      piece: parent ? [`✨ ${me.name} a ajouté un souvenir`, parent.title] : null };
+    if (N[kind]) ctx.waitUntil(notify(env, fam, N[kind][0], N[kind][1], { except: me.id, tag: kind }));
     return json({ ok: true, id });
   }
-  if ((m = p.match(/^\/api\/tresors\/([\w-]+)\/open$/)) && M === 'POST') {
-    const t = await env.DB.prepare('SELECT * FROM tresors WHERE id=? AND family_id=?').bind(m[1], fam).first();
+  if ((m = p.match(/^\/api\/tresors\/([\w-]+)$/)) && M === 'PATCH') {
+    const t = await getTr(m[1]);
     if (!t) return json({ error: 'introuvable' }, 404);
+    if (t.author_id !== me.id && me.role !== 'parent') return json({ error: 'interdit' }, 403);
+    const b = await req.json().catch(() => ({}));
+    let data = t.data;
+    if (b.data && typeof b.data === 'object') { const keep = dataOf(t).keys; const d = { ...b.data }; if (keep) d.keys = keep; data = JSON.stringify(d).slice(0, 4000); }
+    await env.DB.prepare('UPDATE tresors SET title=?, text=?, to_name=?, data=? WHERE id=?').bind(
+      b.title != null ? String(b.title).trim().slice(0, 120) || t.title : t.title, b.text != null ? String(b.text).slice(0, 8000) : t.text,
+      b.to != null ? String(b.to).slice(0, 60) : t.to_name, data, t.id).run();
+    return json({ ok: true });
+  }
+  if ((m = p.match(/^\/api\/tresors\/([\w-]+)\/open$/)) && M === 'POST') {
+    const t = await getTr(m[1]);
+    if (!t) return json({ error: 'introuvable' }, 404);
+    if (t.kind === 'volonte') { // coffre : s'ouvre si l'auteur le décide, ou quand deux proches différents le demandent
+      if (t.opened) return json({ ok: true, opened: true });
+      if (t.author_id === me.id) { await env.DB.prepare('UPDATE tresors SET opened=1 WHERE id=?').bind(t.id).run(); return json({ ok: true, opened: true }); }
+      const d = dataOf(t); const keys = Array.isArray(d.keys) ? d.keys : [];
+      if (!keys.includes(me.id)) keys.push(me.id);
+      d.keys = keys; const open = keys.length >= 2;
+      await env.DB.prepare('UPDATE tresors SET data=?, opened=? WHERE id=?').bind(JSON.stringify(d), open ? 1 : 0, t.id).run();
+      if (open) ctx.waitUntil(notify(env, fam, '🗝️ Le coffre est ouvert', t.title, { tag: 'coffre-' + t.id }));
+      else ctx.waitUntil(notify(env, fam, `🗝️ ${me.name} demande à ouvrir « ${t.title} »`, 'Il faut l\'accord d\'un deuxième proche. L\'auteur est prévenu aussi.', { except: me.id, tag: 'coffre-' + t.id }));
+      return json({ ok: true, opened: open, keys: keys.length });
+    }
     if (t.open_at && t.open_at > now()) return json({ error: 'pas encore' }, 403);
     await env.DB.prepare('UPDATE tresors SET opened=1 WHERE id=?').bind(t.id).run();
     ctx.waitUntil(notify(env, fam, `📬 Un message du futur est ouvert`, `${t.title}${t.to_name ? ' · pour ' + t.to_name : ''}`, { tag: 'capsule-' + t.id }));
     return json({ ok: true });
   }
   if ((m = p.match(/^\/api\/tresors\/([\w-]+)$/)) && M === 'DELETE') {
-    const t = await env.DB.prepare('SELECT * FROM tresors WHERE id=? AND family_id=?').bind(m[1], fam).first();
+    const t = await getTr(m[1]);
     if (!t) return json({ error: 'introuvable' }, 404);
     if (t.author_id !== me.id && me.role !== 'parent') return json({ error: 'interdit' }, 403);
-    if (t.media_key) await (env.MEDIA || env.KV).delete(t.media_key);
-    await env.DB.prepare('DELETE FROM tresors WHERE id=?').bind(t.id).run();
+    const kids = (await env.DB.prepare('SELECT id, media_key FROM tresors WHERE parent_id=? AND family_id=?').bind(t.id, fam).all()).results;
+    for (const x of [t, ...kids]) if (x.media_key) await (env.MEDIA || env.KV).delete(x.media_key);
+    await env.DB.batch([env.DB.prepare('DELETE FROM tresors WHERE parent_id=? AND family_id=?').bind(t.id, fam), env.DB.prepare('DELETE FROM tresors WHERE id=?').bind(t.id)]);
     return json({ ok: true });
   }
   if ((m = p.match(/^\/api\/tresor-media\/([\w-]+)$/)) && M === 'GET') {
-    const t = await env.DB.prepare('SELECT * FROM tresors WHERE id=? AND family_id=?').bind(m[1], fam).first();
+    const t = await getTr(m[1]);
     if (!t || !t.media_key) return new Response('introuvable', { status: 404 });
-    if (isLocked(t) && t.author_id !== me.id) return new Response('pas encore', { status: 403 });
+    const par = t.parent_id && await getTr(t.parent_id);
+    if ((isLocked(t) && t.author_id !== me.id) || (par && isLocked(par) && par.author_id !== me.id)) return new Response('pas encore', { status: 403 });
     return sendMedia(env, t.media_key, req);
+  }
+
+  // Ce jour-là : ce que la famille a partagé le même jour, les années passées
+  if (p === '/api/cejour' && M === 'GET') {
+    const md = /^\d\d-\d\d$/.test(url.searchParams.get('md') || '') ? url.searchParams.get('md') : local(me.tz).day.slice(5);
+    const yr = local(me.tz).day.slice(0, 4);
+    const q = (tbl, extra) => env.DB.prepare(`SELECT x.*, m.name AS author FROM ${tbl} x LEFT JOIN members m ON m.id=x.author_id WHERE x.family_id=? AND strftime('%m-%d', x.created/1000, 'unixepoch') = ? AND strftime('%Y', x.created/1000, 'unixepoch') < ? ${extra} ORDER BY x.created DESC LIMIT 30`).bind(fam, md, yr).all();
+    const posts = (await q('posts', '')).results.map(r => ({ id: r.id, kind: r.kind, text: r.text, author: r.author, created: r.created, media_type: r.media_type, media: r.media_type ? `/api/media/${r.id}` : null }));
+    const tr = (await q('tresors', "AND x.kind IN ('lieu','objet','savoir','dimanche','histoire','piece')")).results.map(t => ({ id: t.id, kind: t.kind, parent: t.parent_id, title: t.title, text: t.text, author: t.author, created: t.created, media_type: t.media_type, media: t.media_type ? `/api/tresor-media/${t.id}` : null }));
+    return json({ md, posts, tresors: tr });
   }
 
 
@@ -297,6 +364,19 @@ async function tick(env) {
     if (!done && t.hm >= f.alert_time && !(c && c.alerted >= 2)) {
       await env.DB.prepare('INSERT INTO checks (family_id, day, alerted) VALUES (?,?,2) ON CONFLICT(family_id, day) DO UPDATE SET alerted=2').bind(f.id, t.day).run();
       await notify(env, f.id, `Pas encore de nouvelles de ${f.parent_name}`, `Le check du matin n'a pas été fait. Un petit appel ?`, { role: 'proche', tag: 'alerte', urgent: true });
+    }
+  }
+  // Rituel du dimanche : 10 h, on invite chacun à envoyer la photo de sa semaine ; 18 h, le film est prêt
+  for (const f of fams) {
+    const t = local(f.tz);
+    if (new Date(t.day + 'T12:00:00Z').getUTCDay() !== 0) continue;
+    for (const [hm, tag, title, body, need] of [['10:00', 'am', '☀️ Rituel du dimanche', 'Envoyez la photo de votre semaine à la famille.', 0], ['18:00', 'pm', '🎬 Le film de la semaine est prêt', 'Les photos du dimanche de toute la famille, en petit film.', 2]]) {
+      if (t.hm < hm || t.hm >= (tag === 'am' ? '13:00' : '21:00')) continue;
+      const k = `dim-${f.id}-${t.day}-${tag}`;
+      if (await env.DB.prepare('SELECT 1 FROM config WHERE k=?').bind(k).first()) continue;
+      await env.DB.prepare('INSERT OR IGNORE INTO config (k, v) VALUES (?, ?)').bind(k, '1').run();
+      if (need) { const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM tresors WHERE family_id=? AND kind='dimanche' AND created > ?").bind(f.id, now() - 7 * 864e5).first(); if (!n || n.n < need) continue; }
+      await notify(env, f.id, title, body, { tag: 'dimanche' });
     }
   }
   const caps = (await env.DB.prepare('SELECT * FROM tresors WHERE kind=\'capsule\' AND opened=0 AND open_at IS NOT NULL AND open_at <= ?').bind(now()).all()).results;

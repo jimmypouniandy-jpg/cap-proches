@@ -25,5 +25,6 @@ CREATE INDEX IF NOT EXISTS rem_fam ON reminders(family_id, at);
 CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS tresors (
   id TEXT PRIMARY KEY, family_id TEXT NOT NULL, author_id TEXT, kind TEXT, title TEXT, to_name TEXT,
-  open_at INTEGER, event TEXT, text TEXT, media_key TEXT, media_type TEXT, opened INTEGER DEFAULT 0, created INTEGER
+  open_at INTEGER, event TEXT, text TEXT, media_key TEXT, media_type TEXT, opened INTEGER DEFAULT 0, created INTEGER,
+  data TEXT, parent_id TEXT
 );

@@ -154,14 +154,14 @@ async function route(req, env, ctx, url) {
     if (file && typeof file === 'object' && file.size) {
       if (file.size > (env.MEDIA ? 80e6 : 25e6)) return json({ error: 'trop gros' }, 413);
       mtype = file.type || 'application/octet-stream';
-      kind = mtype.startsWith('video') ? 'video' : 'photo';
+      kind = mtype.startsWith('video') ? 'video' : mtype.startsWith('audio') ? 'voix' : 'photo';
       if (env.MEDIA) await env.MEDIA.put(`${fam}/${id}`, file.stream(), { httpMetadata: { contentType: mtype } });
       else await env.KV.put(`${fam}/${id}`, await file.arrayBuffer(), { metadata: { type: mtype } }); // KV gratuit, sans carte : 25 Mo max
     }
     if (!text && !mtype) return json({ error: 'vide' }, 400);
     await env.DB.prepare('INSERT INTO posts (id, family_id, author_id, kind, text, media_key, media_type, created) VALUES (?,?,?,?,?,?,?,?)')
       .bind(id, fam, me.id, kind, text, mtype ? `${fam}/${id}` : null, mtype, now()).run();
-    const what = kind === 'photo' ? 'une photo' : kind === 'video' ? 'une vidéo' : 'un message';
+    const what = kind === 'photo' ? 'une photo' : kind === 'video' ? 'une vidéo' : kind === 'voix' ? 'un message vocal' : 'un message';
     ctx.waitUntil(notify(env, fam, `${me.name} vous envoie ${what}`, text || 'Ouvrez Cap Proches pour la voir.', { except: me.id, tag: 'post' }));
     return json({ ok: true, id });
   }

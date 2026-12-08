@@ -2490,12 +2490,14 @@ function shareCode(code){const link=location.origin+location.pathname+'?join='+c
 let instEvt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;document.querySelectorAll('.instb').forEach(b=>b.classList.add('ready'))});
 window.addEventListener('appinstalled',()=>{instEvt=null;document.querySelectorAll('.instb').forEach(b=>b.remove());toast('Cap Proches est sur l\'écran d\'accueil !')});
-const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(document.referrer.startsWith('android-app://'))try{localStorage.setItem('cp-app','1')}catch(e){}
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||localStorage.getItem('cp-app')==='1';
 const instBtn=()=>isApp()?'':`<button class="instb${instEvt?' ready':''}" id="inst">${svg('plus')}<span><b>Installer l'appli</b><small>Une icône Cap Proches sur l'écran du téléphone</small></span></button>`;
 function instWire(){const b=document.getElementById('inst');if(b)b.onclick=installApp}
 async function installApp(){
  if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>({}));if(r.outcome==='accepted')instEvt=null;return}
  const ua=navigator.userAgent,url=location.origin+location.pathname;
+ if(/Android/i.test(ua))return apkSheet();
  const ios=isIOS,and=/Android/i.test(ua),inApp=/FBAN|FBAV|Instagram|WhatsApp|Messenger|; wv\)|Line\//i.test(ua),
   chrome=/Chrome\//.test(ua)&&!/EdgA|OPR|SamsungBrowser|MiuiBrowser|XiaoMi|HeyTap|UCBrowser|YaBrowser|Firefox/i.test(ua)&&!inApp,
   samsung=/SamsungBrowser/i.test(ua),firefox=/Firefox/i.test(ua),safari=ios&&/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS/i.test(ua)&&!inApp;
@@ -2514,6 +2516,18 @@ async function installApp(){
   el.querySelector('#cx').onclick=close;const cp=el.querySelector('#cp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Lien copié')}catch(e){toast(url)}}});
 }
 
+// Android : la vraie appli (fichier APK) se télécharge et s'installe, sans Play Store
+function apkSheet(){
+ const a=document.createElement('a');a.href='cap-proches.apk';a.download='Cap-Proches.apk';document.body.append(a);a.click();a.remove();
+ const step=(n,t)=>`<div class="istep"><span class="inum">${n}</span><div><p>${t}</p></div></div>`;
+ modal(`<h2>Installer Cap Proches</h2><p class="hint">Le téléchargement de l'appli a commencé (moins de 1 Mo).</p>
+ ${step(1,'Quand il est fini, touchez « Ouvrir » en bas de l\'écran, ou ouvrez le fichier Cap-Proches.apk dans Téléchargements.')}
+ ${step(2,'La première fois, le téléphone demande d\'autoriser cette source : touchez « Paramètres », activez « Autoriser », puis revenez.')}
+ ${step(3,'Touchez « Installer ». Si Play Protect s\'affiche, touchez « Installer quand même ».')}
+ ${step(4,'C\'est fini : l\'icône Cap Proches est sur l\'écran du téléphone.')}
+ <a class="btn ghost" href="cap-proches.apk" download="Cap-Proches.apk">${svg('plus')}Relancer le téléchargement</a>
+ <p class="note">L'appli est gratuite, faite par la famille. Elle ne demande aucun accès en plus.</p><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close});
+}
 VIEWS.bienvenue=async()=>{
  const code=new URLSearchParams(location.search).get('join')||'';
  app.innerHTML=`${instBtn()}<div class="welcome"><h2>Bienvenue dans Cap Proches</h2><p>À qui est ce téléphone ?</p></div>

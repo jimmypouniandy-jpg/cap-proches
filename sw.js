@@ -1,11 +1,12 @@
 // Cap Proches : garde l'appli disponible sans réseau. Changer VERSION à chaque mise à jour.
-const VERSION='cap-proches-v23';
+const VERSION='cap-proches-v24';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
+  if(u.pathname.endsWith('.apk'))return; // le fichier d'installation Android passe toujours par le réseau
   if(u.origin===location.origin&&(r.mode==='navigate')){
     // page : réseau d'abord (pour recevoir les mises à jour), sinon copie locale
     e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(VERSION).then(x=>x.put('./index.html',c));return res}).catch(()=>caches.match('./index.html')));

@@ -2457,11 +2457,12 @@ function txDetect(t){const s=t.toLowerCase();const sc=[[/[Ѐ-ӿ]/,'ru'],[/[؀-ۿ
  const ws=s.split(/[^\p{L}]+/u);let best='',bn=0;for(const[c,l]of Object.entries(W)){const set=new Set(l.split(' '));const n=ws.filter(w=>set.has(w)).length;if(n>bn){bn=n;best=c}}
  if(!best){if(/[ãõç]/.test(s))return'pt';if(/[ñ¿¡]/.test(s))return'es';if(/[àèéêç]/.test(s))return'fr';if(/[äöüß]/.test(s))return'de';return'en'}return best}
 VIEWS.traduire=async()=>{
- await lgData().catch(()=>{});const st=txSt(),A=txL(st.a),B=txL(st.b);
+ await lgData().catch(()=>{});const st=txSt(),A=txL(st.a),B=txL(st.b);if(!TXLOG.length){const ss=await txSess();TXLOG=ss.items.slice(-30).reverse()}
  app.innerHTML=`${bar(face('traduire').name)}
  <div class="txpair"><button class="txl" id="txa" translate="no"><span>${A[2]}</span>${esc(trS(A[1]))}</button><button class="cbtn" id="txsw" aria-label="Inverser les langues">⇄</button><button class="txl" id="txb" translate="no"><span>${B[2]}</span>${esc(trS(B[1]))}</button></div>
  <div class="txmics"><button class="btn txmic" id="m1">${svg('mic')}<b>Je parle</b><small translate="no">${A[2]} ${esc(trS(A[1]))}</small></button><button class="btn txmic alt" id="m2">${svg('mic')}<b id="m2t">L'autre personne parle</b><small translate="no">${B[2]} ${esc(trS(B[1]))}</small></button></div>
  <div class="panel glass txwrite"><textarea id="txt" rows="2" placeholder="Ou écrivez une phrase…"></textarea><div class="row"><button class="btn ghost" id="txgo">${svg('send')}Traduire</button><button class="btn ghost" id="txface">${svg('wave')}Face à face</button></div></div>
+ <div class="txrec"><button class="txl" id="txrec" aria-pressed="${!!st.rec}">${st.rec?'⏺ Échange gardé sur le téléphone':'○ Garder l\'échange'}</button><button class="txl" id="txcr">${svg('book')}Compte rendu</button></div>
  <div id="txlog" class="txlog">${TXLOG.map(txCard).join('')||`<p class="hint">Touchez « Je parle », dites une phrase : l'appli la traduit, l'écrit en grand et la lit à voix haute. Tendez ensuite le téléphone : l'autre personne touche le second bouton et répond dans sa langue.</p>`}</div>`;
  const pick=side=>modal(`<h2>Choisir la langue</h2><div class="lggrid">${txLangs().map(l=>`<button data-x="${l[0]}" aria-pressed="${st[side]===l[0]}" translate="no"><span>${l[2]}</span>${esc(trS(l[1]))}</button>`).join('')}</div><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{st[side]=b.dataset.x;if(st.a===st.b)st[side==='a'?'b':'a']=side==='a'?(st.a==='en'?'fr':'en'):(st.b==='fr'?'en':'fr');save();close();render()})});
  lq('txa').onclick=()=>pick('a');lq('txb').onclick=()=>pick('b');
@@ -2470,10 +2471,12 @@ VIEWS.traduire=async()=>{
  lq('m1').onclick=()=>txTurn(st.a,st.b,lq('m1'));lq('m2').onclick=()=>txTurn(st.b,st.a,lq('m2'));
  lq('txgo').onclick=async()=>{const t=lq('txt').value.trim();if(!t)return;const from=txDetect(t)===st.b?st.b:st.a;await txAdd(t,from,from===st.a?st.b:st.a);lq('txt').value=''};
  lq('txface').onclick=()=>txFace();
+ lq('txrec').onclick=async()=>{st.rec=!st.rec;save();const s=await txSess();if(st.rec)kvSet('txsess',s);else kvSet('txsess',{start:0,items:[]});toast(st.rec?'L\'échange est gardé sur ce téléphone (pas sur internet)':'L\'échange ne sera plus gardé');render()};
+ lq('txcr').onclick=()=>go('txcr');
  txWire()};
 const txCard=(x,i)=>`<div class="panel glass txcard${x.from===txSt().b?' other':''}"><small translate="no" dir="auto">${txL(x.from)[2]} ${esc(x.src)}</small><b translate="no" dir="auto">${txL(x.to)[2]} ${esc(x.out)}</b><button class="cbtn" data-txs="${i}" aria-label="Réécouter">${svg('play')}</button></div>`;
 function txWire(){app.querySelectorAll('[data-txs]').forEach(b=>b.onclick=()=>{const x=TXLOG[+b.dataset.txs];if(x)txSay(x.out,x.to)})}
-async function txAdd(src,from,to){try{const out=await txDo(src,from,to);TXLOG.unshift({src,out,from,to});TXLOG=TXLOG.slice(0,30);txSay(out,to);if(view==='traduire'){const l=lq('txlog');l.innerHTML=TXLOG.map(txCard).join('');txWire()}document.dispatchEvent(new Event('txnew'));return out}catch(e){txErr(e);return null}}
+async function txAdd(src,from,to){try{const out=await txDo(src,from,to);TXLOG.unshift({src,out,from,to});txRecord({src,out,from,to});TXLOG=TXLOG.slice(0,30);txSay(out,to);if(view==='traduire'){const l=lq('txlog');l.innerHTML=TXLOG.map(txCard).join('');txWire()}document.dispatchEvent(new Event('txnew'));return out}catch(e){txErr(e);return null}}
 async function txTurn(from,to,btn){if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){toast('Ce téléphone ne reconnaît pas la voix ici : écrivez la phrase');return}
  btn&&btn.classList.add('rec');const t=await txHear(from);btn&&btn.classList.remove('rec');if(t===null){toast('Micro indisponible');return}if(!t){toast("Je n'ai rien entendu, réessayez");return}return txAdd(t,from,to)}
 // face à face : le haut de l'écran est retourné pour la personne en face
@@ -2487,6 +2490,30 @@ function txFace(){const st=txSt(),A=txL(st.a),B=txL(st.b);const d=document.creat
 // Discussion : bouton « Traduire » sous les messages des autres
 function txChatWire(root){root.querySelectorAll('[data-txm]').forEach(b=>b.onclick=async()=>{const p=b.previousElementSibling;if(!p)return;const t=p.textContent,from=txDetect(t),to=txMe();
  if(from===to){toast('Ce message est déjà dans votre langue');return}b.disabled=true;try{const out=await txDo(t,from,to);b.insertAdjacentHTML('afterend',`<p class="txout" translate="no" dir="auto">${esc(out)}</p>`);b.remove()}catch(e){b.disabled=false;txErr(e)}})}
+
+// Compte rendu de l'échange : gardé sur le téléphone seulement si on le choisit
+let TXS=null;
+async function txSess(){if(!TXS){TXS=(txSt().rec&&await kvGet('txsess').catch(()=>null))||{start:0,items:[]}}return TXS}
+async function txRecord(x){const s=await txSess();if(!s.start)s.start=Date.now();s.items.push({...x,at:Date.now()});if(txSt().rec)kvSet('txsess',s)}
+const TX_KEY=/\d|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|demain|rendez-vous|adresse|\brue\b|€|\$|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|address|street|appointment/i;
+function txReport(s,title,who){const st=txSt(),me=st.a,d=new Date(s.start||Date.now()),end=s.items.length?s.items[s.items.length-1].at:Date.now(),min=Math.max(1,Math.round((end-(s.start||end))/60000));
+ const mine=x=>x.from===me?x.src:x.to===me?x.out:x.src;const keys=s.items.map(mine).filter(t=>TX_KEY.test(t));
+ const langs=[...new Set(s.items.flatMap(x=>[x.from,x.to]))].map(c=>txL(c)[2]+' '+trS(txL(c)[1])).join(' · ');
+ return `<h1>${esc(title)}</h1><p><b>${esc(d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</b>, ${esc(d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}))} · ${min} min · ${s.items.length} ${esc(trS('phrases'))}</p>
+ <p>${esc(trS('Avec'))} : ${esc(who||trS("L'autre personne"))} · ${esc(langs)}</p>
+ ${keys.length?`<h2>${esc(trS('À retenir'))}</h2><ul>${keys.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}
+ <h2>${esc(trS("L'échange"))}</h2><ol>${s.items.map(x=>`<li><b>${esc(x.from===me?trS('Moi'):(who||trS("L'autre personne")))}</b> <small>${esc(new Date(x.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}))}</small><br><span dir="auto">${txL(x.from)[2]} ${esc(x.src)}</span><br><i dir="auto">${txL(x.to)[2]} ${esc(x.out)}</i></li>`).join('')}</ol>`}
+function txReportText(s,title,who){const t=document.createElement('div');t.innerHTML=txReport(s,title,who);return [...t.querySelectorAll('h1,p,h2,li')].map(e=>(e.tagName==='LI'?'• ':'')+e.innerText.replace(/\n/g,' / ')).join('\n')}
+VIEWS.txcr=async()=>{const s=await txSess();if(!s.items.length){toast("Pas encore d'échange à résumer");go('traduire');return}
+ const d=new Date(s.start);let title=trS('Échange du')+' '+d.toLocaleDateString(LOC(),{day:'numeric',month:'long'}),who='';
+ app.innerHTML=`${bar('Compte rendu','traduire')}<div class="panel glass"><label class="field">Titre<input id="crt" value="${esc(title)}"></label><label class="field">Avec qui ?<input id="crw" placeholder="Ex. : le médecin, la mairie, Maria…"></label></div>
+ <div class="panel glass book txrep" id="crb" translate="no">${txReport(s,title,who)}</div>
+ <div class="stackv"><button class="btn" id="crs">${svg('book')}Garder dans Mes idées</button><button class="btn ghost" id="crp">${svg('share')}Envoyer ou imprimer</button><button class="btn ghost" id="crl">${svg('play')}Lire à voix haute</button><button class="btn ghost danger" id="crn">Commencer un nouvel échange</button></div>`;
+ const up=()=>{title=lq('crt').value.trim()||title;who=lq('crw').value.trim();lq('crb').innerHTML=txReport(s,title,who)};lq('crt').oninput=up;lq('crw').oninput=up;
+ lq('crs').onclick=async()=>{let nb=(await all('carnets')).find(b=>norm(b.name)==='comptes rendus');if(!nb){nb={id:uid(),name:'Comptes rendus',date:Date.now(),color:NBCOL[1]};await put('carnets',nb)}nb.date=Date.now();await put('carnets',nb);await put('notes',{id:uid(),nb:nb.id,type:'texte',text:txReportText(s,title,who),date:Date.now()});toast('Gardé dans le carnet « Comptes rendus »')};
+ lq('crp').onclick=()=>{const html=`<!doctype html><html lang="${txMe()}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:17px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#222}h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:1.4em}li{margin:.5em 0}i{color:#555}</style><body>${txReport(s,title,who)}<p style="color:#888;font-size:.85rem">Cap Proches</p></body></html>`;shareFile(new File([html],(title.replace(/[^\p{L}\p{N} -]/gu,'').trim()||'compte-rendu')+'.html',{type:'text/html'}))};
+ lq('crl').onclick=()=>{const me=txSt().a;txSay(txReportText(s,title,who).split('\n').join('. '),me)};
+ lq('crn').onclick=async()=>{if(await ask('Nouvel échange ?',"L'échange en cours sera effacé de cet écran. Ce que vous avez gardé dans Mes idées reste.",'Oui, recommencer',true)){TXS={start:0,items:[]};TXLOG=[];await kvSet('txsess',TXS);go('traduire')}}};
 
 /* ---------- Polices au choix (chargées seulement si on les choisit) ---------- */
 const FONTS=[['auto','Selon le style',''],['lisible','Très lisible','font-family:"Atkinson Hyperlegible",sans-serif'],['ronde','Ronde et douce','font-family:Nunito,sans-serif'],['classique','Comme un livre','font-family:Lora,Georgia,serif'],['elegante','Élégante','font-family:Fraunces,Georgia,serif'],['main','Écrite à la main','font-family:Kalam,cursive']];
@@ -2519,6 +2546,7 @@ VIEWS.guide=async()=>{
 };
 function guideBan(){return S.guideSeen?'':`<button class="instb soft" id="gban">${svg('aide')}<span><b>Découvrir l'appli</b><small>Un petit guide en 1 minute, à lire ou à écouter</small></span></button>`}
 const AIDE={
+ txcr:"Le résumé de l'échange : la date, la durée, les phrases à retenir (dates, heures, adresses, prix) et tout l'échange dans les deux langues. Gardez-le dans Mes idées, envoyez-le ou imprimez-le.",
  traduire:"Choisissez les deux langues en haut. Touchez « Je parle » et dites une phrase : l'appli la traduit et la lit à voix haute. L'autre personne touche le second bouton et répond dans sa langue. « Face à face » partage l'écran en deux, chacun de son côté.",
  appeler:"Touchez un visage pour appeler. Le bouton vert ouvre WhatsApp pour un appel vidéo. Les proches s'ajoutent dans les réglages.",
  album:"Vos photos et vidéos. Touchez une photo pour l'agrandir, puis les flèches pour passer à la suivante. « Diaporama » les fait défiler toutes seules.",

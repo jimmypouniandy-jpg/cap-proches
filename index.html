@@ -384,6 +384,17 @@ html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-lo
 .lgopts{display:grid;grid-template-columns:1fr;gap:10px}.lgopts.pics{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lgopts button{min-height:64px;padding:12px;font:inherit;font-size:1.2rem;font-weight:700;color:var(--ink)}
 .lgopts button.ok{border-color:#2e7d32!important;background:#e3f4e4!important;color:#1b5e20}.lgopts button.ko{border-color:var(--alert)!important;background:#fde8e6!important;color:#8f1d1d}
+.lgchip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}
+.lgchip button{min-width:44px;min-height:44px;padding:4px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:1.35rem;font-weight:700}
+.lgchip button.on,.lgalph button.on{border-color:var(--accent);background:var(--soft)}
+.hzrow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0}
+.hzbox{width:min(36vw,190px);height:min(36vw,190px);border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.lgpad{display:block;width:100%;border-radius:16px;border:2px solid var(--line);background:var(--card);touch-action:none;margin:10px 0}
+.lgalph{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin:10px 0}
+.lgalph button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:1.4rem;font-weight:700}
+.lgalphbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:8px;padding:10px 14px;border-radius:18px;background:var(--card);border:2px solid var(--line)}
+.lgbigl{font-size:3rem;font-weight:800;line-height:1}
+.lgalpha{width:100%;margin-bottom:8px}
 .lggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .lggrid button{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;text-align:left}
 .lggrid button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.lggrid span{font-size:1.5rem}
@@ -402,6 +413,6 @@ html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-lo
 <input type="file" id="fileFam" accept="image/*,video/*" class="hidden">
 <input type="file" id="fileImg" accept="image/*" class="hidden">
 <input type="file" id="fileAudio" accept="audio/*" class="hidden">
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>

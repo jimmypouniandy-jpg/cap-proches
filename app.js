@@ -2342,7 +2342,7 @@ VIEWS.langues=async()=>{
  <div class="lgchips"><button aria-pressed="true" id="lgcur"><span>${fam?'⭐':cur[2]}</span>${esc(fam?lgFam():cur[1])}</button><button id="lgch"><span>🌍</span>Changer de langue</button></div>
  ${st.streak?`<p class="lgstreak">🔥 ${st.streak} ${st.streak>1?'jours de suite':'jour'}</p>`:''}
  ${fam?`<div class="panel glass qday"><h2>${esc(lgFam())}</h2><p class="hint">Les mots enregistrés par la famille dans « Les mots de la famille », avec leur vraie voix. On écoute, on répète, puis on devine le sens.</p><button class="btn" id="lgf">${svg('play')}Commencer</button><button class="btn ghost" data-go="mots">${svg('mic')}Ajouter des mots</button></div>`
- :`<button class="btn lgday" id="lgd"><span>${next[2]}</span>Leçon du jour : ${esc(next[1])}</button>
+ :`<button class="btn ghost lgalpha" data-go="alphabet"><span>${st.to==='zh'?'字':'🔤'}</span>${st.to==='zh'?'Les caractères : écouter et écrire':'L\'alphabet : écouter et écrire'}</button><button class="btn lgday" id="lgd"><span>${next[2]}</span>Leçon du jour : ${esc(next[1])}</button>
  <div class="lgthemes">${LD.themes.map(t=>`<button class="panel glass" data-th="${t[0]}"><span class="lge">${t[2]}</span><b>${esc(t[1])}</b><small translate="no">${stars(st.stars[st.to+'.'+t[0]])}</small></button>`).join('')}</div>`}`;
  const pick=()=>modal(`<h2>Quelle langue apprendre ?</h2><div class="lggrid">${langs.map(l=>`<button data-lg="${l[0]}" aria-pressed="${st.to===l[0]}"><span>${l[2]}</span>${esc(l[1])}</button>`).join('')}<button data-lg="famille" aria-pressed="${fam}"><span>⭐</span>${esc(lgFam())}</button></div><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;
   el.querySelectorAll('[data-lg]').forEach(b=>b.onclick=async()=>{st.to=b.dataset.lg;close();await save();render()})});
@@ -2362,11 +2362,11 @@ VIEWS.lecon=async()=>{
  const n=LG.items.length,tot=n*2;
  if(LG.phase==='learn'){const it=LG.items[LG.i];
   app.innerHTML=`${bar(LG.title,'langues')}<div class="lgprog"><i style="width:${Math.round(LG.i/tot*100)}%"></i></div>
-  <div class="panel glass lgcard"><span class="lgbig">${it.e}</span><b class="lgword" translate="no" dir="auto">${esc(it.to)}</b>${it.ro?`<span class="lgro" translate="no">${esc(it.ro)}</span>`:''}<span class="lgsrc" translate="no">${esc(it.src)}</span>${it.who?`<small>${esc(trS('La voix de'))} ${esc(it.who)}</small>`:''}</div>
-  <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button id="lgl">${svg('play')}Écouter</button><button id="lgr">${svg('mic')}Je répète</button></div><p class="lgfb" id="fb"></p>
+  <div class="panel glass lgcard"><span class="lgbig">${it.e}</span><b class="lgword" translate="no" dir="auto" id="lgwd">${esc(it.to)}</b>${LG.fam?'':lgChips(it.to)}${it.ro?`<span class="lgro" translate="no">${esc(it.ro)}</span>`:''}<span class="lgsrc" translate="no">${esc(it.src)}</span>${it.who?`<small>${esc(trS('La voix de'))} ${esc(it.who)}</small>`:''}</div>
+  <div class="seg" style="grid-template-columns:repeat(${LG.fam?2:3},minmax(0,1fr))"><button id="lgl">${svg('play')}Écouter</button><button id="lgr">${svg('mic')}Je répète</button>${LG.fam?'':`<button id="lgwr">${svg('pen')}J'écris</button>`}</div><p class="lgfb" id="fb"></p>
   <button class="btn" id="lgn">Suivant${svg('next')}</button>`;
   setTimeout(()=>lgPlay(it),250);
-  lq('lgl').onclick=()=>lgPlay(it);
+  lq('lgl').onclick=()=>lgPlay(it);lq('lgwd').onclick=()=>lgPlay(it);lgChipsWire(LG.to);const wr=lq('lgwr');if(wr)wr.onclick=()=>lgWrite(it.to,LG.to,it.ro);
   lq('lgr').onclick=async()=>{const fb=lq('fb');fb.textContent=trS('Je vous écoute…');const r=await lgListen(LG.to==='famille'?'fr':LG.to);
    if(r===null){fb.textContent=trS('Répétez à voix haute, puis touchez « Suivant ».');return}
    const best=Math.max(0,...r.map(x=>Math.max(lgSim(x,it.to),it.ro?lgSim(x,it.ro):0)));fb.textContent=best>=.6?trS('Bravo, très bien dit !')+' 👏':trS('Presque ! Écoutez encore et réessayez.');fb.className='lgfb '+(best>=.6?'ok':'ko')};
@@ -2389,6 +2389,50 @@ VIEWS.lecon=async()=>{
   <p>${LG.ok} / ${n} ${esc(trS('bonnes réponses'))}</p><p class="lgstreak">🔥 ${st.streak} ${st.streak>1?'jours de suite':'jour'}</p></div>
   <button class="btn" id="lga">${svg('play')}Recommencer</button><button class="btn ghost" data-go="langues">Autres leçons</button>`;
  lq('lga').onclick=()=>LG.fam?lgFamStart():lgStart(LG.th)};
+
+/* Écouter chaque lettre d'un mot, l'alphabet, et apprendre à écrire (tracé animé des caractères chinois, modèle à suivre au doigt pour les autres écritures) */
+const lgGraph=t=>{try{return [...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(t)].map(x=>x.segment)}catch(e){return [...t]}};
+function lgChips(t){const g=lgGraph(t).filter(x=>x.trim()&&!/[\p{P}…]/u.test(x));if(g.length<2||g.length>16)return'';return `<span class="lgchip" translate="no" dir="auto">${g.map(x=>`<button data-ch="${esc(x)}">${esc(x)}</button>`).join('')}</span>`}
+function lgChipsWire(code){app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>{e.stopPropagation();app.querySelectorAll('[data-ch]').forEach(x=>x.classList.remove('on'));b.classList.add('on');lgSay(b.dataset.ch,code)})}
+let HZ=null;
+async function lgHanzi(){if(HZ)return HZ;await new Promise((res,rej)=>{if(window.HanziWriter)return res();const sc=document.createElement('script');sc.src='lib/hanzi-writer.min.js';sc.onload=res;sc.onerror=rej;document.head.append(sc)});HZ=await (await fetch('lib/traits-hanzi.json')).json();return HZ}
+async function lgWrite(text,code,ro){
+ const chars=lgGraph(text).filter(x=>x.trim()&&!/[\p{P}…]/u.test(x));let hz=null;
+ if(code==='zh'||code==='ja'){try{const d=await lgHanzi();if(chars.length&&chars.length<=6&&chars.every(c=>d[c]))hz=d}catch(e){}}
+ const m=modal(`<h2>J'écris : <span translate="no" dir="auto">${esc(text)}</span></h2>${ro?`<p class="lgro" translate="no">${esc(ro)}</p>`:''}
+  ${hz?`<p class="hint">Regardez le tracé, trait par trait, puis écrivez au doigt : l'appli vérifie chaque trait.</p><div class="hzrow" translate="no">${chars.map((c,i)=>`<div class="hzbox" id="hz${i}"></div>`).join('')}</div>`
+   :`<p class="hint">Suivez le modèle avec le doigt. « Montrer » fait apparaître le mot lettre par lettre.</p><canvas class="lgpad" id="lgpad"></canvas>`}
+  <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button id="wsh">${svg('eye')}Montrer</button><button id="wme">${svg('pen')}${hz?'À moi':'Effacer'}</button><button id="wsa">${svg('play')}Écouter</button></div>
+  <button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close});
+ const el=m.firstChild,ink=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#8a5a22';
+ el.querySelector('#wsa').onclick=()=>lgSay(text,code);
+ if(hz){const W=chars.map((c,i)=>HanziWriter.create(el.querySelector('#hz'+i),c,{width:120,height:120,padding:6,showOutline:true,strokeColor:ink,radicalColor:ink,outlineColor:'#ddd',drawingColor:'#333',drawingWidth:8,showHintAfterMisses:2,charDataLoader:(ch,ok)=>ok(hz[ch])}));
+  const show=async()=>{for(let i=0;i<W.length;i++){lgSay(chars[i],code);await W[i].animateCharacter()}};
+  el.querySelector('#wsh').onclick=show;setTimeout(show,300);
+  el.querySelector('#wme').onclick=()=>{let i=0;const next=()=>{if(i>=W.length){lgSay(text,code);toast(trS('Bravo, très bien écrit !'));return}W[i].quiz({onComplete:()=>{i++;next()}})};next()};return}
+ const cv=el.querySelector('#lgpad'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=Math.max(170,Math.min(260,w*.55));cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+ const rtl=code==='ar';let fs=Math.min(h*.6,w*1.6/Math.max(2,chars.length));const fam='"Noto Sans","Segoe UI",system-ui,sans-serif';
+ const guide=(alpha)=>{g.clearRect(0,0,w,h);g.font=`600 ${fs}px ${fam}`;let tw=g.measureText(text).width;while(tw>w*.92&&fs>14){fs*=.9;g.font=`600 ${fs}px ${fam}`;tw=g.measureText(text).width}
+  g.textAlign='center';g.textBaseline='middle';g.direction=rtl?'rtl':'ltr';g.fillStyle=`rgba(120,120,120,${alpha})`;g.fillText(text,w/2,h/2);
+  g.strokeStyle='rgba(120,120,120,.25)';g.setLineDash([6,6]);g.beginPath();g.moveTo(10,h/2+fs*.35);g.lineTo(w-10,h/2+fs*.35);g.stroke();g.setLineDash([])};
+ guide(.22);let drawing=false;g.lineCap='round';g.lineJoin='round';
+ const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);g.strokeStyle=ink;g.lineWidth=Math.max(5,fs/12);g.beginPath();g.moveTo(x,y)};
+ cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pos(e);g.lineTo(x,y);g.stroke()};cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+ el.querySelector('#wme').onclick=()=>guide(.22);
+ el.querySelector('#wsh').onclick=()=>{guide(.22);const tw=g.measureText(text).width,x0=(w-tw)/2;let t0=null;const dur=Math.max(900,chars.length*450);let said=-1;
+  const step=ts=>{if(!t0)t0=ts;const k=Math.min(1,(ts-t0)/dur);g.save();g.beginPath();if(rtl)g.rect(x0+tw*(1-k),0,tw*k+2,h);else g.rect(x0-2,0,tw*k+2,h);g.clip();g.fillStyle=ink;g.fillText(text,w/2,h/2);g.restore();
+   const ci=Math.min(chars.length-1,Math.floor(k*chars.length));if(ci!==said&&chars.length<=12){said=ci;lgSay(chars[ci],code)}if(k<1)requestAnimationFrame(step);else setTimeout(()=>{lgSay(text,code);guide(.22)},900)};requestAnimationFrame(step)}}
+VIEWS.alphabet=async()=>{
+ await lgData();const st=lgSt(),code=st.to,L=lgLang(code);if(!L){go('langues');return}
+ let list=(LD.alpha||{})[code];
+ if(!list){const set=new Set();(LD.words[code]||[]).forEach(w=>lgGraph(w.split('|')[0]).forEach(c=>{if(/\p{L}/u.test(c))set.add(c)}));list=[...set].join(' ')}
+ const items=list.split(' ').map(x=>{const[a,b]=x.split('|');return{a,say:b||a}});let cur=items[0];
+ app.innerHTML=`${bar((code==='zh'?trS('Les caractères'):trS('L\'alphabet'))+' · '+trS(L[1]),'langues')}<p class="hint">Touchez une lettre pour l'entendre, puis « J'écris » pour apprendre à la tracer.</p>
+ <div class="lgalph" translate="no" dir="auto">${items.map((x,i)=>`<button data-al="${i}">${esc(x.a)}</button>`).join('')}</div>
+ <div class="lgalphbar"><span class="lgbigl" id="alc" translate="no">${esc(cur.a)}</span><button class="btn" id="alw">${svg('pen')}J'écris</button></div>`;
+ app.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{cur=items[+b.dataset.al];app.querySelectorAll('[data-al]').forEach(x=>x.classList.toggle('on',x===b));lq('alc').textContent=cur.a;lgSay(cur.say,code)});
+ lq('alw').onclick=()=>lgWrite(cur.a,code)};
 
 /* ---------- Polices au choix (chargées seulement si on les choisit) ---------- */
 const FONTS=[['auto','Selon le style',''],['lisible','Très lisible','font-family:"Atkinson Hyperlegible",sans-serif'],['ronde','Ronde et douce','font-family:Nunito,sans-serif'],['classique','Comme un livre','font-family:Lora,Georgia,serif'],['elegante','Élégante','font-family:Fraunces,Georgia,serif'],['main','Écrite à la main','font-family:Kalam,cursive']];

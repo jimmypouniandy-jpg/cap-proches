@@ -28,6 +28,7 @@ send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
  play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ trad:'<path d="M3 5h8M7 3v2M5 5c0 4 3 7 6 8M9 5c0 3-2 6-6 8"/><path d="M12 21l4-9 4 9M13.5 18h5"/>',
  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
  brush:'<path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12c-2 0-3 1.5-3 3.5S2 20 2 20s3 .5 5-1 1.5-3 1.5-3"/>',
  wave:'<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/>',
@@ -47,8 +48,8 @@ const svg=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------- Données ---------- */
 const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a','#fdeee8'],['vanille','Vanille','#7a5200','#fbf3df'],['lavande','Lavande','#5a3ea6','#efeafb'],['foret','Forêt','#2d6a29','#e8f1e4'],['nuit','Nuit','#5cc8c0','#0f1716'],['contraste','Contraste fort','#ffe600','#000']];
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
-const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Langues et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['langues','Apprendre une langue','5 minutes par jour, en images','monde'],['chansons','Chansons de la famille','Les paroles et nos voix','music'],['portraitmois','Le portrait du mois','Quelqu\'un à l\'honneur','etoile'],['lettres','Boîte aux lettres','Les dessins des petits','lettre'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
-const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,mots:true,quatremains:true,langues:true,quiz:true,chansons:true,portraitmois:true,lettres:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
+const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Langues et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['langues','Apprendre une langue','5 minutes par jour, en images','monde'],['traduire','Traducteur','Parler avec tout le monde','trad'],['chansons','Chansons de la famille','Les paroles et nos voix','music'],['portraitmois','Le portrait du mois','Quelqu\'un à l\'honneur','etoile'],['lettres','Boîte aux lettres','Les dessins des petits','lettre'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
+const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,mots:true,quatremains:true,langues:true,traduire:true,quiz:true,chansons:true,portraitmois:true,lettres:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
 let S=structuredClone(DEFAULTS), bgURL='', bgLum=.5;
 
 let dbp=null;
@@ -178,6 +179,7 @@ async function doAsk(raw){
   goTo('recettes');return}
  if(has(t,/\b(jeu|jouer|joue[rz]? a|qui est ce|devin|game|play a|juego|jogo|jugar|jogar)\b/)&&!has(t,/\b(musique|chanson|song)/))return goTo('quiz');
  if(has(t,/\b(chanson[s]? de la famille|on chante|chanter|berceuse|sing)/))return goTo('chansons');
+ if(has(t,/\b(tradui|traduct|translat|traduc)/))return goTo('traduire');
  if(has(t,/\b(apprendre (une langue|l'anglais|l'espagnol|le portugais|le creole)|langue|lecon d'|anglais|espagnol|portugais|learn english|aprender)/))return goTo('langues');
  if(has(t,/\b(musique|ecouter|mets|met|joue|chanson|music|song|musica|play|pon|poe)\b/)){const q=raw.replace(/^.*?\b(?:mets|met|joue|écouter|écoute|musique|play|pon|toca)\b\s*(?:de la|du|des|moi|la|le|les|un peu de)?\s*/i,'').replace(/\bmusique\b/i,'').trim();if(q&&!/^(de la )?musique$/i.test(q)){playMusic(q);return}return goTo('musique')}
  if(has(t,/\b(retien[st]?|rappelle[ -]moi|n oublie|pense[ -]bete|note[rz]? que|remember|recuerda|lembra)/)){const x=afterWord(raw,'que|qu\'|that')||raw.replace(/^.*?\b(?:retiens|retient|rappelle-moi|rappelle moi|note|noter)\b\s*/i,'');const b=await penseBete(true);await put('notes',{id:uid(),nb:b.id,type:'texte',text:x,date:Date.now()});toast(trS('Noté dans le Pense-bête'));say(trS('C\'est noté.'));return goTo('pensebete')}
@@ -219,7 +221,7 @@ const DOSSIERS=[['cuisine','Cuisine','Recettes et plats en famille','pot',['rece
  ['ensemble','En famille','Jeux, lettres, rituels, fêtes','heart',['lettres','portraitmois','dimanche','quiz','langues','fetes']],
  ['photos','Photos et vidéos','Album et films souvenirs','photo',['album','moments']],
  ['notes','Mes notes','Idées, pense-bête, questions','pen',['idees','pensebete','oubli']],
- ['pratique','Papiers et pratique','Scanner, ranger, lire','folder',['scanner','papiers','regarder']]];
+ ['pratique','Papiers et pratique','Scanner, ranger, lire','folder',['scanner','papiers','regarder','traduire']]];
 function homeItems(){const ids=activeIds();if(S.folders===false)return ids.map(id=>({id}));const out=[],done=new Set();
  ids.forEach(id=>{if(done.has(id))return;const d=DOSSIERS.find(x=>x[4].includes(id));const ins=d?ids.filter(x=>d[4].includes(x)):[];
   if(d&&ins.length>1){ins.forEach(x=>done.add(x));out.push({dos:d,ids:ins})}else{done.add(id);out.push({id})}});return out}
@@ -875,7 +877,7 @@ const CATS=[
  ['essentiel','L\'essentiel','Pour tous les jours',['appeler','discussion','famille','agenda','pensebete','oubli']],
  ['souvenirs','Souvenirs et famille','Raconter, garder, transmettre',['memoire','carte','objets','savoir','histoires','futur','coffre','mots','fetes','cejour','dimanche','recettes','quatremains','chansons','portraitmois','lettres','album','moments']],
  ['loisirs','Loisirs et passions','Ce qui fait plaisir',['musique','idees','lecture','peinture','jardin']],
- ['papiers','Papiers et pratique','Ranger, lire, se déplacer',['scanner','papiers','regarder','meteo','trajets']],
+ ['papiers','Papiers et pratique','Ranger, lire, se déplacer',['scanner','papiers','regarder','traduire','meteo','trajets']],
  ['esprit','Corps et esprit','Garder la forme',['quiz','langues','jeux','gym','signes']],
 ];
 // tuiles prévues dans les prochaines vagues : visibles dans la boutique, pas encore activables
@@ -1994,7 +1996,7 @@ VIEWS.livre=async()=>{
 
 /* ---------- Discussion de famille : notre propre messagerie ---------- */
 let chatDraft='';
-function bubble(p){return `<div class="msg${p.mine?' me':''}"><small>${p.mine?'':esc(p.author||'Famille')+' · '}${esc(ago(p.created))}</small>${postMedia(p)}${p.text?`<p>${esc(p.text)}</p>`:''}</div>`}
+function bubble(p){return `<div class="msg${p.mine?' me':''}"><small>${p.mine?'':esc(p.author||'Famille')+' · '}${esc(ago(p.created))}</small>${postMedia(p)}${p.text?`<p>${esc(p.text)}</p>${p.mine?'':'<button class="txbtn" data-txm>Traduire</button>'}`:''}</div>`}
 async function chatSend(text,blob,name){
  const fd=new FormData();if(text)fd.append('text',text.slice(0,2000));if(blob)fd.append('file',blob,name);
  try{await api('/api/posts',{method:'POST',body:fd});await famSync();if(view==='discussion')render();return true}
@@ -2013,7 +2015,7 @@ VIEWS.discussion=async()=>{
  document.getElementById('cp').onclick=async()=>{const f=await readFile(document.getElementById('fileFam'));if(!f.length)return;let up=f[0];
   if(/^image/.test(up.type)&&!/gif/.test(up.type)){try{const im=await loadImg(up);up=await toBlob(fit(im,1600),.85);URL.revokeObjectURL(im.src)}catch(e){}}
   toast('Envoi…');chatSend('',up,f[0].name||'photo.jpg')};
- feedWire(app);
+ feedWire(app);txChatWire(app);
  if(FD.feed.length)kvSet('famSeen',Math.max(...FD.feed.map(x=>x.created)));
  setTimeout(()=>scrollTo(0,document.body.scrollHeight),60);
 };
@@ -2434,6 +2436,58 @@ VIEWS.alphabet=async()=>{
  app.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{cur=items[+b.dataset.al];app.querySelectorAll('[data-al]').forEach(x=>x.classList.toggle('on',x===b));lq('alc').textContent=cur.a;lgSay(cur.say,code)});
  lq('alw').onclick=()=>lgWrite(cur.a,code)};
 
+/* ---------- Traducteur en direct : parler ou écrire, l'appli traduit et lit à voix haute ---------- */
+const TX_MORE=[['mg','Malgache','🇲🇬','mg-MG'],['ta','Tamoul','🇮🇳','ta-IN'],['uk','Ukrainien','🇺🇦','uk-UA'],['el','Grec','🇬🇷','el-GR'],['ro','Roumain','🇷🇴','ro-RO'],['sv','Suédois','🇸🇪','sv-SE'],['cs','Tchèque','🇨🇿','cs-CZ'],['hu','Hongrois','🇭🇺','hu-HU'],['id','Indonésien','🇮🇩','id-ID'],['ms','Malais','🇲🇾','ms-MY'],['sw','Swahili','🇰🇪','sw-KE'],['he','Hébreu','🇮🇱','he-IL'],['fa','Persan','🇮🇷','fa-IR'],['bn','Bengali','🇧🇩','bn-BD'],['ur','Ourdou','🇵🇰','ur-PK'],['ht','Créole haïtien','🇭🇹','ht-HT']];
+const txLangs=()=>[...((LD&&LD.langs)||[['fr','Français','🇫🇷','fr-FR'],['en','Anglais','🇬🇧','en-GB']]),...TX_MORE];
+const txL=c=>txLangs().find(l=>l[0]===c)||[c,c,'🌐',c];
+const txMe=()=>{const u=S.ui||'fr';return u==='rcf'?'fr':u};
+const txSt=()=>{S.trad=S.trad||{a:txMe(),b:txMe()==='en'?'es':'en'};return S.trad};
+const TXC=new Map();let TXLOG=[];
+async function txDo(text,from,to){
+ text=String(text||'').trim();if(!text||from===to)return text;const k=from+'>'+to+':'+text;if(TXC.has(k))return TXC.get(k);let out=null;
+ try{if(self.Translator&&await Translator.availability({sourceLanguage:from,targetLanguage:to})==='available'){const t=await Translator.create({sourceLanguage:from,targetLanguage:to});out=await t.translate(text)}}catch(e){}
+ if(!out){if(!navigator.onLine)throw new Error('offline');const r=await fetch(apiBase()+'/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,from,to})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.text)throw new Error(d.error||String(r.status));out=d.text}
+ TXC.set(k,out);return out}
+const txErr=e=>toast(e.message==='offline'?'Pas de réseau : la traduction a besoin d\'internet':e.message==='limit'?'Trop de phrases d\'un coup : attendez une minute':'Traduction impossible pour le moment, réessayez');
+function txSay(t,c){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),loc=txL(c)[3];u.lang=loc;u.rate=.9;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(c));if(v)u.voice=v;speechSynthesis.speak(u)}
+function txHear(c){return new Promise(res=>{const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SRc){res(null);return}const r=new SRc();r.lang=txL(c)[3];r.interimResults=false;let out='';r.onresult=e=>{out=e.results[0][0].transcript};r.onerror=()=>{};r.onend=()=>res(out);try{r.start()}catch(e){res(null)}})}
+// devine la langue d'un message (écriture, puis petits mots fréquents)
+function txDetect(t){const s=t.toLowerCase();const sc=[[/[Ѐ-ӿ]/,'ru'],[/[؀-ۿ]/,'ar'],[/[฀-๿]/,'th'],[/[぀-ヿ]/,'ja'],[/[가-힯]/,'ko'],[/[一-鿿]/,'zh'],[/[ऀ-ॿ]/,'hi'],[/[஀-௿]/,'ta'],[/[֐-׿]/,'he'],[/[Ͱ-Ͽ]/,'el']];for(const[r,c]of sc)if(r.test(s))return c;
+ const W={fr:'le la les et est un une des du que qui pas pour avec je tu vous nous on ce',en:'the and is are you to of in it that for with my we this have',es:'el la los las y es un una que de en por con mi muy para',pt:'o a os as e é um uma que de em não com meu você para',de:'der die das und ist ein eine nicht ich du mit zu wir',it:'il lo la gli e è un una che di non per con sono',nl:'de het een en is niet ik je met van dat wij',pl:'i w nie się jest to na że z do jak',tr:'ve bir bu için çok ne da de ben sen',vi:'và là của không có tôi bạn được một những'};
+ const ws=s.split(/[^\p{L}]+/u);let best='',bn=0;for(const[c,l]of Object.entries(W)){const set=new Set(l.split(' '));const n=ws.filter(w=>set.has(w)).length;if(n>bn){bn=n;best=c}}
+ if(!best){if(/[ãõç]/.test(s))return'pt';if(/[ñ¿¡]/.test(s))return'es';if(/[àèéêç]/.test(s))return'fr';if(/[äöüß]/.test(s))return'de';return'en'}return best}
+VIEWS.traduire=async()=>{
+ await lgData().catch(()=>{});const st=txSt(),A=txL(st.a),B=txL(st.b);
+ app.innerHTML=`${bar(face('traduire').name)}
+ <div class="txpair"><button class="txl" id="txa" translate="no"><span>${A[2]}</span>${esc(trS(A[1]))}</button><button class="cbtn" id="txsw" aria-label="Inverser les langues">⇄</button><button class="txl" id="txb" translate="no"><span>${B[2]}</span>${esc(trS(B[1]))}</button></div>
+ <div class="txmics"><button class="btn txmic" id="m1">${svg('mic')}<b>Je parle</b><small translate="no">${A[2]} ${esc(trS(A[1]))}</small></button><button class="btn txmic alt" id="m2">${svg('mic')}<b id="m2t">L'autre personne parle</b><small translate="no">${B[2]} ${esc(trS(B[1]))}</small></button></div>
+ <div class="panel glass txwrite"><textarea id="txt" rows="2" placeholder="Ou écrivez une phrase…"></textarea><div class="row"><button class="btn ghost" id="txgo">${svg('send')}Traduire</button><button class="btn ghost" id="txface">${svg('wave')}Face à face</button></div></div>
+ <div id="txlog" class="txlog">${TXLOG.map(txCard).join('')||`<p class="hint">Touchez « Je parle », dites une phrase : l'appli la traduit, l'écrit en grand et la lit à voix haute. Tendez ensuite le téléphone : l'autre personne touche le second bouton et répond dans sa langue.</p>`}</div>`;
+ const pick=side=>modal(`<h2>Choisir la langue</h2><div class="lggrid">${txLangs().map(l=>`<button data-x="${l[0]}" aria-pressed="${st[side]===l[0]}" translate="no"><span>${l[2]}</span>${esc(trS(l[1]))}</button>`).join('')}</div><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{st[side]=b.dataset.x;if(st.a===st.b)st[side==='a'?'b':'a']=side==='a'?(st.a==='en'?'fr':'en'):(st.b==='fr'?'en':'fr');save();close();render()})});
+ lq('txa').onclick=()=>pick('a');lq('txb').onclick=()=>pick('b');
+ lq('txsw').onclick=()=>{[st.a,st.b]=[st.b,st.a];save();render()};
+ txDo("L'autre personne parle",'fr',st.b).then(t=>{const e=lq('m2t');if(e&&t){e.textContent=t;e.setAttribute('translate','no')}}).catch(()=>{});
+ lq('m1').onclick=()=>txTurn(st.a,st.b,lq('m1'));lq('m2').onclick=()=>txTurn(st.b,st.a,lq('m2'));
+ lq('txgo').onclick=async()=>{const t=lq('txt').value.trim();if(!t)return;const from=txDetect(t)===st.b?st.b:st.a;await txAdd(t,from,from===st.a?st.b:st.a);lq('txt').value=''};
+ lq('txface').onclick=()=>txFace();
+ txWire()};
+const txCard=(x,i)=>`<div class="panel glass txcard${x.from===txSt().b?' other':''}"><small translate="no" dir="auto">${txL(x.from)[2]} ${esc(x.src)}</small><b translate="no" dir="auto">${txL(x.to)[2]} ${esc(x.out)}</b><button class="cbtn" data-txs="${i}" aria-label="Réécouter">${svg('play')}</button></div>`;
+function txWire(){app.querySelectorAll('[data-txs]').forEach(b=>b.onclick=()=>{const x=TXLOG[+b.dataset.txs];if(x)txSay(x.out,x.to)})}
+async function txAdd(src,from,to){try{const out=await txDo(src,from,to);TXLOG.unshift({src,out,from,to});TXLOG=TXLOG.slice(0,30);txSay(out,to);if(view==='traduire'){const l=lq('txlog');l.innerHTML=TXLOG.map(txCard).join('');txWire()}document.dispatchEvent(new Event('txnew'));return out}catch(e){txErr(e);return null}}
+async function txTurn(from,to,btn){if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){toast('Ce téléphone ne reconnaît pas la voix ici : écrivez la phrase');return}
+ btn&&btn.classList.add('rec');const t=await txHear(from);btn&&btn.classList.remove('rec');if(t===null){toast('Micro indisponible');return}if(!t){toast("Je n'ai rien entendu, réessayez");return}return txAdd(t,from,to)}
+// face à face : le haut de l'écran est retourné pour la personne en face
+function txFace(){const st=txSt(),A=txL(st.a),B=txL(st.b);const d=document.createElement('div');d.className='txface';
+ d.innerHTML=`<div class="txhalf top" dir="auto"><p class="txbig" id="fb2" translate="no">…</p><button class="btn txmic alt" id="f2">${svg('mic')}<b translate="no" id="f2t">${B[2]}</b></button></div>
+ <div class="txhalf"><p class="txbig" id="fb1" translate="no">…</p><div class="row"><button class="btn txmic" id="f1">${svg('mic')}<b>Je parle</b></button><button class="btn ghost" id="fx">Fermer</button></div></div>`;
+ document.body.append(d);const upd=()=>{const x=TXLOG[0];if(!x||![st.a,st.b].includes(x.from)||![st.a,st.b].includes(x.to))return;const forB=x.to===st.b;d.querySelector(forB?'#fb2':'#fb1').textContent=x.out;d.querySelector(forB?'#fb1':'#fb2').textContent=x.src};
+ txDo('Appuyez et parlez','fr',st.b).then(t=>{d.querySelector('#f2t').textContent=B[2]+' '+t}).catch(()=>{});
+ d.querySelector('#f1').onclick=e=>txTurn(st.a,st.b,e.currentTarget);d.querySelector('#f2').onclick=e=>txTurn(st.b,st.a,e.currentTarget);
+ document.addEventListener('txnew',upd);d.querySelector('#fx').onclick=()=>{document.removeEventListener('txnew',upd);d.remove();if(view==='traduire')render()};upd()}
+// Discussion : bouton « Traduire » sous les messages des autres
+function txChatWire(root){root.querySelectorAll('[data-txm]').forEach(b=>b.onclick=async()=>{const p=b.previousElementSibling;if(!p)return;const t=p.textContent,from=txDetect(t),to=txMe();
+ if(from===to){toast('Ce message est déjà dans votre langue');return}b.disabled=true;try{const out=await txDo(t,from,to);b.insertAdjacentHTML('afterend',`<p class="txout" translate="no" dir="auto">${esc(out)}</p>`);b.remove()}catch(e){b.disabled=false;txErr(e)}})}
+
 /* ---------- Polices au choix (chargées seulement si on les choisit) ---------- */
 const FONTS=[['auto','Selon le style',''],['lisible','Très lisible','font-family:"Atkinson Hyperlegible",sans-serif'],['ronde','Ronde et douce','font-family:Nunito,sans-serif'],['classique','Comme un livre','font-family:Lora,Georgia,serif'],['elegante','Élégante','font-family:Fraunces,Georgia,serif'],['main','Écrite à la main','font-family:Kalam,cursive']];
 const FONTURL={ronde:'nunito',classique:'lora',main:'kalam'};
@@ -2465,6 +2519,7 @@ VIEWS.guide=async()=>{
 };
 function guideBan(){return S.guideSeen?'':`<button class="instb soft" id="gban">${svg('aide')}<span><b>Découvrir l'appli</b><small>Un petit guide en 1 minute, à lire ou à écouter</small></span></button>`}
 const AIDE={
+ traduire:"Choisissez les deux langues en haut. Touchez « Je parle » et dites une phrase : l'appli la traduit et la lit à voix haute. L'autre personne touche le second bouton et répond dans sa langue. « Face à face » partage l'écran en deux, chacun de son côté.",
  appeler:"Touchez un visage pour appeler. Le bouton vert ouvre WhatsApp pour un appel vidéo. Les proches s'ajoutent dans les réglages.",
  album:"Vos photos et vidéos. Touchez une photo pour l'agrandir, puis les flèches pour passer à la suivante. « Diaporama » les fait défiler toutes seules.",
  scanner:"Prenez en photo un papier : l'appli le redresse et le rend bien lisible, puis le range dans un dossier.",

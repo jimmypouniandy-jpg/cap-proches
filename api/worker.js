@@ -10,6 +10,11 @@ const now = () => Date.now();
 const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O/1/I/L pour éviter les confusions
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => CODE_ABC[b % CODE_ABC.length]).join('');
 
+// Traducteur : 40 phrases par minute et par adresse (protège le quota gratuit du jour)
+const RATE = new Map();
+function rateOk(ip) { const m = Math.floor(Date.now() / 60000), k = ip + ':' + m, n = (RATE.get(k) || 0) + 1; RATE.set(k, n); if (RATE.size > 5000) RATE.clear(); return n <= 40; }
+const LNAME = { en: 'english', fr: 'french', es: 'spanish', pt: 'portuguese', de: 'german', it: 'italian', nl: 'dutch', pl: 'polish', ru: 'russian', tr: 'turkish', ar: 'arabic', zh: 'chinese', ja: 'japanese', ko: 'korean', th: 'thai', vi: 'vietnamese', hi: 'hindi', mg: 'malagasy', ta: 'tamil', uk: 'ukrainian', el: 'greek', ro: 'romanian', sv: 'swedish', id: 'indonesian', ms: 'malay', sw: 'swahili', he: 'hebrew', fa: 'persian', bn: 'bengali', ur: 'urdu', cs: 'czech', hu: 'hungarian', ht: 'haitian creole' };
+
 function cors(req, env) {
   const o = req.headers.get('origin') || '';
   const ok = o === env.APP_ORIGIN || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
@@ -81,6 +86,22 @@ export default {
 async function route(req, env, ctx, url) {
   const p = url.pathname.replace(/\/+$/, ''), M = req.method;
   if (p === '/api' || p === '') return json({ ok: true, app: 'cap-proches', vapid: V && V.pub || null });
+
+  // Traducteur : moteur gratuit Cloudflare Workers AI (m2m100). Le texte n'est ni gardé ni lié à un compte.
+  if (p === '/api/translate' && M === 'POST') {
+    if (!cors(req, env)['access-control-allow-origin']) return json({ error: 'origin' }, 403);
+    if (!env.AI) return json({ error: 'ai' }, 503);
+    if (!rateOk(req.headers.get('cf-connecting-ip') || '?')) return json({ error: 'limit' }, 429);
+    const b = await req.json().catch(() => ({}));
+    const text = String(b.text || '').trim().slice(0, 600), from = String(b.from || ''), to = String(b.to || '');
+    if (!text || !/^[a-z]{2,3}$/.test(from) || !/^[a-z]{2,3}$/.test(to)) return json({ error: 'bad' }, 400);
+    if (from === to) return json({ text });
+    for (const [s, t] of [[from, to], [LNAME[from], LNAME[to]]]) {
+      if (!s || !t) continue;
+      try { const r = await env.AI.run('@cf/meta/m2m100-1.2b', { text, source_lang: s, target_lang: t }); if (r && r.translated_text) return json({ text: r.translated_text }); } catch (e) {}
+    }
+    return json({ error: 'busy' }, 503);
+  }
 
   // Le parent crée l'espace famille
   if (p === '/api/family' && M === 'POST') {

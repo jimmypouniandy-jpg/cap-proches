@@ -2365,11 +2365,13 @@ function screenHelp(){const v=app.dataset.view||'';const t=AIDE[v]||"Touchez les
 document.addEventListener('click',e=>{if(e.target.closest('[data-qhelp]')){e.preventDefault();screenHelp()}else if(e.target.closest('#gban'))(gStep=0,go('guide'))});
 
 const instBtn=()=>isApp()?'':`<button class="instb${instEvt?' ready':''}" id="inst">${svg('plus')}<span><b>Installer l'appli</b><small>Une icône Cap Proches sur l'écran du téléphone</small></span></button>`;
-function instWire(){const b=document.getElementById('inst');if(b)b.onclick=installApp}
-async function installApp(){
- if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>({}));if(r.outcome==='accepted')instEvt=null;return}
+function instWire(){const b=document.getElementById('inst');if(b)b.onclick=()=>installApp()}
+async function installApp(force){
+ if(!force&&instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>({}));if(r.outcome==='accepted')instEvt=null;return}
  const ua=navigator.userAgent,url=location.origin+location.pathname;
- if(/Android/i.test(ua))return apkSheet();
+ if(force==='android'||(!force&&/Android/i.test(ua)))return apkSheet();
+ if(force==='ios'||(!force&&isIOS))return iosSheet(force==='ios'?true:/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//i.test(ua));
+ if(force==='pc')return pcSheet();
  const ios=isIOS,and=/Android/i.test(ua),inApp=/FBAN|FBAV|Instagram|WhatsApp|Messenger|; wv\)|Line\//i.test(ua),
   chrome=/Chrome\//.test(ua)&&!/EdgA|OPR|SamsungBrowser|MiuiBrowser|XiaoMi|HeyTap|UCBrowser|YaBrowser|Firefox/i.test(ua)&&!inApp,
   samsung=/SamsungBrowser/i.test(ua),firefox=/Firefox/i.test(ua),safari=ios&&/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS/i.test(ua)&&!inApp;
@@ -2384,9 +2386,37 @@ async function installApp(){
  else if(firefox)h=step(1,'Touchez ⋮ en haut ou en bas à droite.')+step(2,'Touchez « Installer » ou « Ajouter à l\'écran d\'accueil ».',menu('Installer'));
  else if(and)h=step(1,'Touchez les 3 petits points ⋮ en haut à droite de Chrome.',dots)+step(2,'Touchez « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».',menu('Ajouter à l\'écran d\'accueil'))+step(3,'Touchez Installer (ou Ajouter). L\'icône arrive sur l\'écran du téléphone.');
  else h=step(1,'Sur ordinateur, cliquez sur l\'icône d\'installation à droite de la barre d\'adresse, ou ouvrez ce lien sur le téléphone.')+`<button class="btn ghost" id="cp">${svg('send')}Copier le lien</button>`;
- modal(`<h2>Installer Cap Proches</h2>${h}<p class="note">Ensuite, ouvrez toujours Cap Proches depuis son icône, comme une vraie appli.</p><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{
+ modal(`<h2>Installer Cap Proches</h2>${h}<p class="note">Ensuite, ouvrez toujours Cap Proches depuis son icône, comme une vraie appli.</p>${notMine()}<button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{
   el.querySelector('#cx').onclick=close;const cp=el.querySelector('#cp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Lien copié')}catch(e){toast(url)}}});
 }
+
+// « Ce n'est pas mon téléphone ? » : l'appli reconnaît seule l'appareil, mais on peut toujours choisir à la main
+const notMine=()=>`<button class="linkb" data-notmine>Ce n'est pas mon téléphone ?</button>`;
+document.addEventListener('click',e=>{if(!e.target.closest('[data-notmine]'))return;document.querySelectorAll('.modal').forEach(m=>m.remove());
+ modal(`<h2>Quel appareil ?</h2><button class="tile wide" data-dev="ios"><span class="ic">${svg('phone')}</span><b>iPhone ou iPad</b><small>Apple</small></button><button class="tile wide" data-dev="android"><span class="ic">${svg('phone')}</span><b>Android</b><small>Samsung, Xiaomi, Redmi, Oppo, Huawei…</small></button><button class="tile wide" data-dev="pc"><span class="ic">${svg('monde')}</span><b>Ordinateur</b><small>PC ou Mac</small></button><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{close();installApp(b.dataset.dev)})})});
+function pcSheet(){const url=location.origin+location.pathname;
+ modal(`<h2>Installer Cap Proches</h2><div class="istep"><span class="inum">1</span><div><p>Dans Chrome ou Edge, cliquez sur l'icône d'installation à droite de la barre d'adresse, puis sur « Installer ».</p></div></div><div class="istep"><span class="inum">2</span><div><p>Pour un téléphone, envoyez-lui ce lien et ouvrez-le sur le téléphone.</p></div></div><button class="btn ghost" id="cp">${svg('send')}Copier le lien</button>${notMine()}<button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Lien copié')}catch(e){toast(url)}}})}
+/* iPhone et iPad : Apple n'autorise l'installation que depuis Safari, en 3 gestes. Dessins fidèles à Safari (iOS 17 à 26). */
+const IOS_SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 9.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.5a2 2 0 0 0-2-2h-1.5"/><path d="M12 14V3"/><path d="M8.5 6.3 12 2.8l3.5 3.5"/></svg>';
+const IOS_ADD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+function iosSheet(safari){const url=location.origin+location.pathname;
+ if(!safari){modal(`<h2>Installer Cap Proches</h2><p class="ilead">Sur iPhone, l'installation se fait seulement avec <b>Safari</b>.</p>
+  <div class="istep"><span class="inum">1</span><div><p>Touchez « Copier le lien ».</p><button class="btn" id="cp">${svg('send')}Copier le lien</button></div></div>
+  <div class="istep"><span class="inum">2</span><div><p>Ouvrez Safari, l'appli avec la boussole bleue.</p><span class="isafari"><svg viewBox="0 0 40 40"><defs><linearGradient id="sfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1ec8f5"/><stop offset="1" stop-color="#1a6af0"/></linearGradient></defs><rect width="40" height="40" rx="9" fill="#fff"/><circle cx="20" cy="20" r="15" fill="url(#sfg)"/><path d="M27 13 22 22 13 27 18 18z" fill="#fff"/><path d="M27 13 22 22 18 18z" fill="#f33"/></svg>Safari</span></div></div>
+  <div class="istep"><span class="inum">3</span><div><p>Touchez la barre d'adresse en bas, collez le lien et ouvrez-le. Touchez ensuite « Installer l'appli ».</p></div></div>
+  ${notMine()}<button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Lien copié : ouvrez Safari')}catch(e){toast(url)}}});return}
+ const m=modal(`<h2>Installer Cap Proches</h2><p class="ilead">3 gestes dans Safari, puis l'icône est sur l'écran de l'iPhone.</p>
+ <div class="istep"><span class="inum">1</span><div><p>Tout en bas de l'écran, touchez le bouton <b>Partager</b>.</p>
+  <span class="iosbar"><span class="iosurl">${esc(location.host)}</span><span class="iostools"><i>‹</i><i>›</i><i class="ioshl">${IOS_SHARE}</i><i>📖</i><i>⧉</i></span></span>
+  <p class="isub">Vous ne le voyez pas ? Touchez <b>•••</b> à droite de l'adresse, puis <b>Partager</b>.</p></div></div>
+ <div class="istep"><span class="inum">2</span><div><p>Faites glisser vers le haut et touchez <b>Sur l'écran d'accueil</b>.</p>
+  <span class="iossheet"><span class="iosapps"><i></i><i></i><i></i><i></i></span><span class="ioslist"><i>Copier<em>⧉</em></i><i>Ajouter un signet<em>📖</em></i><i>Ajouter aux favoris<em>☆</em></i><i class="ioshl">Sur l'écran d'accueil<em>${IOS_ADD}</em></i></span></span>
+  <p class="isub">Sur certains iPhone, touchez d'abord <b>Plus</b> pour voir cette ligne.</p></div></div>
+ <div class="istep"><span class="inum">3</span><div><p>Touchez <b>Ajouter</b>, en haut à droite.</p>
+  <span class="iostop"><span>Annuler</span><b>Sur l'écran d'accueil</b><span class="ioshl">Ajouter</span></span></div></div>
+ <p class="isub">Vous voyez une boussole en bas à droite ? Touchez-la d'abord : la page s'ouvre dans Safari.</p>
+ ${notMine()}<button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close});
+ const ar=document.createElement('div');ar.className='iosarrow';ar.innerHTML=`<span>${trS('Partager est ici')}</span>${svg('next')}`;m.append(ar)}
 
 // Android : la vraie appli (fichier APK) se télécharge et s'installe, sans Play Store
 function apkSheet(){
@@ -2398,7 +2428,7 @@ function apkSheet(){
  ${step(3,'Touchez « Installer ». Si Play Protect s\'affiche, touchez « Installer quand même ».')}
  ${step(4,'C\'est fini : l\'icône Cap Proches est sur l\'écran du téléphone.')}
  <a class="btn ghost" href="cap-proches.apk" download="Cap-Proches.apk">${svg('plus')}Relancer le téléchargement</a>
- <p class="note">L'appli est gratuite, faite par la famille. Elle ne demande aucun accès en plus.</p><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close});
+ <p class="note">L'appli est gratuite, faite par la famille. Elle ne demande aucun accès en plus.</p>${notMine()}<button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close});
 }
 VIEWS.bienvenue=async()=>{
  const code=new URLSearchParams(location.search).get('join')||'';

@@ -422,6 +422,17 @@ html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-lo
 .pwtip{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;margin-bottom:10px;border:2px solid var(--accent);color:var(--ink);font:inherit}.pwtip>span:first-child{font-size:2rem}.pwtip small{display:block;margin-top:4px;opacity:.85}
 .org{display:flex;flex-direction:column;gap:4px}.org>b{font-size:1.15rem}.orgbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.orgbtns .btn{flex:1 1 140px;min-height:48px}
 .sheet h3{margin:14px 0 4px;font-size:1.1rem}.pwsteps{padding-left:22px;margin:6px 0 12px}.pwsteps li{margin:6px 0;line-height:1.4}
+.jsec{padding:14px 16px}.jdate{font-size:1.15rem;font-weight:700;margin:4px 0 10px}.jsec{margin-top:10px;display:flex;flex-direction:column;gap:6px}.jsec h2{display:flex;align-items:center;gap:8px;font-size:1.15rem;margin:0 0 4px}
+.jline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:var(--soft);color:var(--ink);border:0;font:inherit;text-align:left;width:100%}.jline.urg{background:#fde3e0;color:#7a1410;font-weight:700}.jdt{flex-wrap:wrap}.jdt .btn{min-height:44px;flex:0 0 auto}
+.jtodo{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.jtodo.done span{text-decoration:line-through;opacity:.6}.jtodo small{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--soft);font-weight:700}.jtodo small.late{background:#fde3e0;color:#9b1c14}
+.jchk{width:40px;height:40px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--accent);font-size:1.3rem;font-weight:800}
+.jadd{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}.jadd input,.jadd select{min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 12px}
+.jlater summary,.jtext summary{cursor:pointer;font-weight:700;padding:8px 0}.jtext pre{white-space:pre-wrap;font:inherit;font-size:.95rem;max-height:40vh;overflow:auto;background:var(--soft);padding:10px;border-radius:12px}
+.jimp{background:#fff1d6;border:2px solid #e0a000;border-radius:14px;padding:10px 12px;font-weight:700;color:#6b4500}
+.jban.urg{border-color:#c0392b;animation:urgp 1.1s ease-in-out infinite}
+.ovl.urg{animation:urgbg 1s steps(2,jump-none) infinite}@keyframes urgbg{0%{background:#b3261e}100%{background:#6d0f0a}}.ovl.urg h1,.ovl.urg p{color:#fff}
+@keyframes urgp{50%{box-shadow:0 0 0 6px rgba(192,57,43,.35)}}
+.msg.urg{border:2px solid #c0392b;background:#fde3e0}.urgb[aria-pressed=true]{background:#c0392b;color:#fff;animation:urgp 1.1s infinite}
 .lggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .lggrid button{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;text-align:left}
 .lggrid button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.lggrid span{font-size:1.5rem}
@@ -441,6 +452,6 @@ html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-lo
 <input type="file" id="fileDoc" accept="application/pdf,image/*" class="hidden">
 <input type="file" id="fileImg" accept="image/*" class="hidden">
 <input type="file" id="fileAudio" accept="audio/*" class="hidden">
-<script src="app.js?v=37"></script>
+<script src="app.js?v=38"></script>
 </body>
 </html>

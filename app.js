@@ -50,8 +50,8 @@ const svg=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------- Données ---------- */
 const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a','#fdeee8'],['vanille','Vanille','#7a5200','#fbf3df'],['lavande','Lavande','#5a3ea6','#efeafb'],['foret','Forêt','#2d6a29','#e8f1e4'],['nuit','Nuit','#5cc8c0','#0f1716'],['contraste','Contraste fort','#ffe600','#000']];
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
-const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Langues et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['langues','Apprendre une langue','5 minutes par jour, en images','monde'],['traduire','Traducteur','Parler avec tout le monde','trad'],['demarches','Mes démarches','Remplir, signer, joindre','sign'],['chansons','Chansons de la famille','Les paroles et nos voix','music'],['portraitmois','Le portrait du mois','Quelqu\'un à l\'honneur','etoile'],['lettres','Boîte aux lettres','Les dessins des petits','lettre'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
-const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,mots:true,quatremains:true,langues:true,traduire:true,demarches:true,quiz:true,chansons:true,portraitmois:true,lettres:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
+const TILES=[['appeler','Appeler','Mes proches','phone'],['journee','Ma journée','Le résumé du jour','soleil'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Langues et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['langues','Apprendre une langue','5 minutes par jour, en images','monde'],['traduire','Traducteur','Parler avec tout le monde','trad'],['demarches','Mes démarches','Remplir, signer, joindre','sign'],['chansons','Chansons de la famille','Les paroles et nos voix','music'],['portraitmois','Le portrait du mois','Quelqu\'un à l\'honneur','etoile'],['lettres','Boîte aux lettres','Les dessins des petits','lettre'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
+const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,journee:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,mots:true,quatremains:true,langues:true,traduire:true,demarches:true,quiz:true,chansons:true,portraitmois:true,lettres:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
 let S=structuredClone(DEFAULTS), bgURL='', bgLum=.5;
 
 let dbp=null;
@@ -137,7 +137,7 @@ VIEWS.accueil=async()=>{
  ${faces?`<div class="label">Appeler en un appui</div><div class="faces panel glass">${faces}</div>`:''}`;
  const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
  tick();render.tick=setInterval(tick,15000);
- document.getElementById('gear').onclick=lock;document.getElementById('guideb').onclick=()=>{gStep=0;go('guide')};
+ journeeBan();document.getElementById('gear').onclick=lock;document.getElementById('guideb').onclick=()=>{gStep=0;go('guide')};
  const h=document.getElementById('help');if(h)h.onclick=helpSheet;
  askWire();instWire();homeExtras();
 };
@@ -182,6 +182,7 @@ async function doAsk(raw){
  if(has(t,/\b(jeu|jouer|joue[rz]? a|qui est ce|devin|game|play a|juego|jogo|jugar|jogar)\b/)&&!has(t,/\b(musique|chanson|song)/))return goTo('quiz');
  if(has(t,/\b(chanson[s]? de la famille|on chante|chanter|berceuse|sing)/))return goTo('chansons');
  if(has(t,/\b(tradui|traduct|translat|traduc)/))return goTo('traduire');
+ if(has(t,/\b(ma journee|programme du jour|a faire|courrier|todo)/))return goTo('journee');
  if(has(t,/\b(mot de passe|mots de passe|identifiant|organisme|caf\b|ameli)/))return goTo('organismes');
  if(has(t,/\b(demarche|formulaire|cerfa|remplir|signer|signature|parapher)/))return goTo('demarches');
  if(has(t,/\b(apprendre (une langue|l'anglais|l'espagnol|le portugais|le creole)|langue|lecon d'|anglais|espagnol|portugais|learn english|aprender)/))return goTo('langues');
@@ -878,7 +879,7 @@ function contactSheet(i){
 
 /* ---------- Boutique d'activités : chaque famille choisit ses tuiles ---------- */
 const CATS=[
- ['essentiel','L\'essentiel','Pour tous les jours',['appeler','discussion','famille','agenda','pensebete','oubli']],
+ ['essentiel','L\'essentiel','Pour tous les jours',['journee','appeler','discussion','famille','agenda','pensebete','oubli']],
  ['souvenirs','Souvenirs et famille','Raconter, garder, transmettre',['memoire','carte','objets','savoir','histoires','futur','coffre','mots','fetes','cejour','dimanche','recettes','quatremains','chansons','portraitmois','lettres','album','moments']],
  ['loisirs','Loisirs et passions','Ce qui fait plaisir',['musique','idees','lecture','peinture','jardin']],
  ['papiers','Papiers et pratique','Ranger, lire, se déplacer',['demarches','scanner','papiers','regarder','traduire','meteo','trajets']],
@@ -2000,9 +2001,9 @@ VIEWS.livre=async()=>{
 
 /* ---------- Discussion de famille : notre propre messagerie ---------- */
 let chatDraft='';
-function bubble(p){return `<div class="msg${p.mine?' me':''}"><small>${p.mine?'':esc(p.author||'Famille')+' · '}${esc(ago(p.created))}</small>${postMedia(p)}${p.text?`<p>${esc(p.text)}</p>${p.mine?'':'<button class="txbtn" data-txm>Traduire</button>'}`:''}</div>`}
-async function chatSend(text,blob,name){
- const fd=new FormData();if(text)fd.append('text',text.slice(0,2000));if(blob)fd.append('file',blob,name);
+function bubble(p){return `<div class="msg${p.mine?' me':''}${isUrg(p)?' urg':''}"><small>${p.mine?'':esc(p.author||'Famille')+' · '}${esc(ago(p.created))}</small>${postMedia(p)}${p.text?`<p>${esc(p.text)}</p>${p.mine?'':'<button class="txbtn" data-txm>Traduire</button>'}`:''}</div>`}
+async function chatSend(text,blob,name,urgent){
+ const fd=new FormData();if(urgent)fd.append('urgent','1');if(text)fd.append('text',text.slice(0,2000));if(blob)fd.append('file',blob,name);
  try{await api('/api/posts',{method:'POST',body:fd});await famSync();if(view==='discussion')render();return true}
  catch(e){toast(e.status===413?'Trop gros (25 Mo maximum)':"Pas envoyé : vérifiez le réseau");return false}}
 VIEWS.discussion=async()=>{
@@ -2011,10 +2012,11 @@ VIEWS.discussion=async()=>{
  app.innerHTML=`${bar('Discussion de famille',F.role==='proche'?'proche':'accueil')}
  <div class="chat">${msgs.map(bubble).join('')||`<div class="panel empty"><b>Pas encore de message</b>Écrivez, parlez ou envoyez une photo à toute la famille.</div>`}</div>
  <div class="composer panel glass"><button class="cbtn" id="cp" aria-label="Envoyer une photo">${svg('cam')}</button><button class="cbtn" id="cv" aria-label="Message vocal">${svg('mic')}</button>
- <textarea id="ct" rows="1" placeholder="Écrire un message…">${esc(chatDraft)}</textarea><button class="cbtn send" id="cs" aria-label="Envoyer">${svg('send')}</button></div>`;
+ <textarea id="ct" rows="1" placeholder="Écrire un message…">${esc(chatDraft)}</textarea><button class="cbtn urgb" id="cu" aria-pressed="false" aria-label="Urgent">🚨</button><button class="cbtn send" id="cs" aria-label="Envoyer">${svg('send')}</button></div>`;
  const ct=document.getElementById('ct');
  ct.oninput=()=>{chatDraft=ct.value;ct.style.height='auto';ct.style.height=Math.min(140,ct.scrollHeight)+'px'};
- document.getElementById('cs').onclick=async()=>{const t=ct.value.trim();if(!t)return;ct.disabled=true;chatDraft='';if(!await chatSend(t)){chatDraft=t;ct.disabled=false}};
+ const cu=document.getElementById('cu');cu.onclick=()=>{const on=cu.getAttribute('aria-pressed')!=='true';cu.setAttribute('aria-pressed',on);if(on)toast(trS('Message urgent : il clignotera chez toute la famille'))};
+ document.getElementById('cs').onclick=async()=>{const t=ct.value.trim();if(!t)return;const u=cu.getAttribute('aria-pressed')==='true';ct.disabled=true;chatDraft='';if(!await chatSend(t,null,null,u)){chatDraft=t;ct.disabled=false}};
  document.getElementById('cv').onclick=()=>voiceSheet(b=>chatSend('',b,'message-vocal.'+(b.type.includes('mp4')?'m4a':'webm')));
  document.getElementById('cp').onclick=async()=>{const f=await readFile(document.getElementById('fileFam'));if(!f.length)return;let up=f[0];
   if(/^image/.test(up.type)&&!/gif/.test(up.type)){try{const im=await loadImg(up);up=await toBlob(fit(im,1600),.85);URL.revokeObjectURL(im.src)}catch(e){}}
@@ -2064,6 +2066,7 @@ let ovlOn=false;
 function bell(){try{navigator.vibrate&&navigator.vibrate([350,150,350,150,350]);const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=[660,880,990][i];g.gain.setValueAtTime(.0001,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,a.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d+.3);o.connect(g).connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+.32)})}catch(e){}}
 function overlay(html,mount){ovlOn=true;const o=document.createElement('div');o.className='ovl';o.setAttribute('role','alertdialog');o.innerHTML=html;document.body.append(o);bell();const close=()=>{o.remove();ovlOn=false;setTimeout(famAlerts,400)};mount(o,close)}
 async function famAlerts(){
+ if(await urgAlert().catch(()=>false))return;
  if(!F||F.role!=='parent'||!FD.me||ovlOn)return;
  const tz=famTz(),now=zparts(tz),fam=FD.me.family;
  // 1. le « Tout va bien » du matin
@@ -2085,7 +2088,7 @@ async function famAlerts(){
   });return}
  // 3. une nouvelle photo ou un mot de la famille
  if(view==='discussion')return;
- const seen=(await kvGet('famSeen'))||0;const p=FD.feed.find(x=>!x.mine&&x.created>seen);
+ const seen=(await kvGet('famSeen'))||0,useen=(await kvGet('urgSeen'))||0;const p=FD.feed.find(x=>!x.mine&&x.created>seen&&!(isUrg(x)&&x.created<=useen));
  if(p){overlay(`<p class="who">Nouvelle de ${esc(p.author||'la famille')}</p>${postMedia(p,true)}${p.text?`<h1 class="txt">${esc(p.text)}</h1>`:''}
    <button class="big" id="ok">Merci !</button><button class="small" id="all">Voir toutes les nouvelles</button>`,(o,close)=>{
    const done=async()=>{await kvSet('famSeen',Math.max(...FD.feed.map(x=>x.created)));close()};
@@ -2668,6 +2671,77 @@ function pwGuide(){const and=/android/i.test(navigator.userAgent),ios=isIOS;
  <p class="hint">Ensuite, dans « Mes organismes », touchez « Se connecter » : le site s'ouvre et le coffre propose de remplir l'identifiant et le mot de passe après votre empreinte. Un enfant peut faire ces réglages une fois pour son parent.</p>
  <button class="btn" id="cx">J'ai compris</button>`,(el,close)=>{el.querySelector('#cx').onclick=close})}
 
+/* ---------- Ma journée : le résumé du jour, la liste à faire, les urgences, le courrier lu à voix haute ---------- */
+const URG=/\b(urgent|urgence|au secours|hopital|accident|tombe|tombee|malaise|pompiers|samu|appelle[- ]?moi vite|rappelle[- ]?moi vite|vite|emergency|help|asap|urgente|socorro|ajuda)\b/;
+const isUrg=p=>p.kind==='urgent'||(!!p.text&&URG.test(norm(p.text)));
+const dayKey=(t=Date.now())=>zparts(Intl.DateTimeFormat().resolvedOptions().timeZone,t).day;
+const todos=()=>{S.todo=S.todo||[];return S.todo};
+const todoDue=()=>{const d=dayKey();return todos().filter(t=>!t.done&&(!t.due||t.due<=d))};
+async function urgAlert(){if(!F||!FD.feed||ovlOn)return false;const seen=(await kvGet('urgSeen'))||0;const p=FD.feed.find(x=>!x.mine&&x.created>seen&&isUrg(x));if(!p)return false;
+ const c=S.contacts.find(c=>c.tel&&p.author&&norm(c.name).split(' ')[0]===norm(p.author).split(' ')[0]);
+ overlay(`<div class="ovl-ic">🚨</div><p class="who">${esc(trS('Urgent'))} · ${esc(p.author||trS('la famille'))}</p>${postMedia(p,true)}${p.text?`<h1 class="txt">${esc(p.text)}</h1>`:''}
+  <button class="big" id="ok">J'ai vu, je m'en occupe</button>${c?`<a class="small" id="cl" href="${telHref(c.tel)}">${esc(trS('Appeler'))} ${esc(c.name)}</a>`:`<button class="small" id="cl">Répondre</button>`}`,(o,close)=>{o.classList.add('urg');
+  const ack=async()=>{await kvSet('urgSeen',p.created);try{await chatSend("✅ Message bien reçu, je m'en occupe.")}catch(e){}};
+  o.querySelector('#ok').onclick=async()=>{await ack();close()};const cl=o.querySelector('#cl');if(cl.tagName==='BUTTON')cl.onclick=async()=>{await kvSet('urgSeen',p.created);close();go('discussion')};else cl.addEventListener('click',()=>{kvSet('urgSeen',p.created);setTimeout(close,300)})});return true}
+async function journeeData(){const d=dayKey(),out={urg:[],rem:[],todo:todoDue(),msgs:0,dem:[],fetes:[]};
+ if(F&&FD.feed){const us=(await kvGet('urgSeen'))||0,fs=(await kvGet('famSeen'))||0;out.urg=FD.feed.filter(x=>!x.mine&&isUrg(x)&&x.created>us);out.msgs=FD.feed.filter(x=>!x.mine&&x.created>fs).length;
+  out.rem=(FD.rem||[]).filter(r=>!r.done_at&&zparts(famTz(),r.at).day===zparts(famTz()).day).sort((a,b)=>a.at-b.at)}
+ out.dem=(await all('demarches')).filter(x=>!x.done);try{out.fetes=upcoming(1)}catch(e){}return out}
+async function journeeBan(){if(!S.tiles.journee)return;const el=document.getElementById('hx');if(!el)return;const j=await journeeData();const n=j.urg.length+j.rem.length+j.todo.length;const seen=(await kvGet('jSeen'))===dayKey();
+ if(!n&&seen)return;el.insertAdjacentHTML('afterbegin',`<button class="instb soft jban${j.urg.length?' urg':''}" data-go="journee">${svg('soleil')}<span><b>${esc(face('journee').name)}${n?' · '+n+' '+esc(trS(n>1?'choses':'chose')):''}</b><small>${j.urg.length?'🚨 '+esc(trS('Un message urgent')):esc(trS('Touchez pour voir votre journée'))}</small></span></button>`)}
+const fmtDue=d=>{if(!d)return'';const t=dayKey(),tm=dayKey(Date.now()+864e5);if(d<t)return trS('En retard');if(d===t)return trS("Aujourd'hui");if(d===tm)return trS('Demain');const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})};
+VIEWS.journee=async()=>{kvSet('jSeen',dayKey());const j=await journeeData(),t=dayKey(),later=todos().filter(x=>!x.done&&x.due&&x.due>t).sort((a,b)=>a.due<b.due?-1:1);
+ const sec=(ic,title,body)=>`<div class="panel glass jsec"><h2><span>${ic}</span>${esc(trS(title))}</h2>${body}</div>`;
+ const tdRow=x=>`<div class="jtodo${x.done?' done':''}"><button class="jchk" data-td="${x.id}" aria-label="Fait">${x.done?'✓':''}</button><span>${esc(x.t)}${x.due?` <small class="${x.due<t?'late':''}">${esc(fmtDue(x.due))}</small>`:''}</span><button class="cbtn" data-tdx="${x.id}" aria-label="Supprimer">${svg('trash')}</button></div>`;
+ app.innerHTML=`${bar(face('journee').name)}<p class="jdate">${esc(cap(today()))}</p>
+ <button class="btn" id="jsay">${svg('play')}Écouter ma journée</button>
+ ${j.urg.length?sec('🚨','Urgent',j.urg.map(p=>`<button class="jline urg" data-go="discussion"><b>${esc(p.author||'')}</b> ${esc(p.text||trS('Message'))}</button>`).join('')):''}
+ ${j.rem.length?sec('⏰','Rappels de la famille',j.rem.map(r=>`<div class="jline"><b>${esc(fmtHM(r.at))}</b> ${esc(r.title)}</div>`).join('')):''}
+ ${sec('✅','À faire',`${j.todo.map(tdRow).join('')||`<p class="hint">Rien d'urgent à faire aujourd'hui.</p>`}
+  <div class="jadd"><input id="tdt" placeholder="Ajouter : appeler la CAF, payer la facture…"><select id="tdd" aria-label="Pour quand ?"><option value="0">Aujourd'hui</option><option value="1">Demain</option><option value="7">Dans une semaine</option><option value="">Sans date</option></select><button class="btn" id="tda">${svg('plus')}Ajouter</button></div>
+  ${later.length?`<details class="jlater"><summary>${esc(trS('Plus tard'))} (${later.length})</summary>${later.map(tdRow).join('')}</details>`:''}`)}
+ ${F?sec('💬','À répondre',`<button class="jline" data-go="discussion">${j.msgs?`<b>${j.msgs}</b> ${esc(trS(j.msgs>1?'nouveaux messages de la famille':'nouveau message de la famille'))}`:esc(trS('Pas de nouveau message'))}</button>`):''}
+ ${j.dem.length?sec('📄','Démarches en cours',j.dem.map(x=>`<button class="jline" data-go="demarche" data-p="${x.id}">${esc(x.title)}</button>`).join('')):''}
+ ${j.fetes.length?sec('🎉',"Aujourd'hui",j.fetes.map(e=>`<div class="jline">${esc(e.n)}</div>`).join('')):''}
+ ${sec('✉️','Le courrier',`<p class="hint">Une lettre reçue ? Prenez-la en photo : l'appli la lit à voix haute, repère les dates et ce qui semble important.</p><button class="btn" id="jmail">${svg('cam')}Lire un courrier</button>`)}`;
+ lq('tda').onclick=()=>{const v=lq('tdt').value.trim();if(!v)return;const o=lq('tdd').value;todos().push({id:uid(),t:v,due:o===''?'':dayKey(Date.now()+(+o)*864e5),done:0});save();render()};
+ app.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{const x=todos().find(z=>z.id===b.dataset.td);if(!x)return;x.done=x.done?0:Date.now();save();if(x.done)toast(trS('Bravo !'));render()});
+ app.querySelectorAll('[data-tdx]').forEach(b=>b.onclick=()=>{S.todo=todos().filter(z=>z.id!==b.dataset.tdx);save();render()});
+ lq('jmail').onclick=courrier;
+ lq('jsay').onclick=()=>{const p=[`${trS('Bonjour')}${S.name?' '+S.name:''}. ${trS("Nous sommes le")} ${today()}.`];
+  if(j.urg.length)p.push(`${trS('Attention, message urgent de')} ${j.urg[0].author||''} : ${j.urg[0].text||''}.`);
+  j.rem.forEach(r=>p.push(`${trS('Rappel à')} ${fmtHM(r.at)} : ${r.title}.`));
+  if(j.todo.length)p.push(`${trS('À faire')} : ${j.todo.map(x=>x.t).join(', ')}.`);else p.push(trS("Rien d'urgent à faire aujourd'hui."));
+  if(j.msgs)p.push(`${j.msgs} ${trS(j.msgs>1?'nouveaux messages de la famille':'nouveau message de la famille')}.`);
+  if(j.dem.length)p.push(`${trS('Démarches en cours')} : ${j.dem.map(x=>x.title).join(', ')}.`);
+  j.fetes.forEach(e=>p.push(e.n+'.'));txSay(p.join(' '),txMe())}};
+// Courrier papier : lecture du texte sur le téléphone (Tesseract, rien n'est envoyé)
+let OCRW=null,OCRL='';
+async function ocrWorker(){const l={fr:'fra',en:'eng',es:'spa',pt:'por'}[txMe()]||'fra',langs=l==='eng'?'eng':l+'+eng';if(OCRW&&OCRL===langs)return OCRW;if(OCRW){await OCRW.terminate();OCRW=null}
+ await new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src='lib/ocr/tesseract.min.js';sc.onload=res;sc.onerror=rej;document.head.append(sc)});
+ const base=new URL('lib/ocr/',location.href).href;OCRW=await Tesseract.createWorker(langs,1,{workerPath:base+'worker.min.js',corePath:base,langPath:base+'lang',workerBlobURL:false});OCRL=langs;return OCRW}
+const MOIS_N={janvier:1,fevrier:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,septembre:9,octobre:10,novembre:11,decembre:12,january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12,enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,octubre:10,noviembre:11,diciembre:12,janeiro:1,fevereiro:2,marco:3,maio:5,junho:6,julho:7,setembro:9,outubro:10,novembro:11,dezembro:12};
+function mailDates(text){const n=norm(text),out=[],add=(d,m,y,i)=>{y=+y||new Date().getFullYear();if(y<100)y+=2000;if(m<1||m>12||d<1||d>31)return;const k=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const ctx=n.slice(Math.max(0,i-60),i+30).replace(/\s+/g,' ').trim();if(!out.find(o=>o.k===k))out.push({k,ctx})};
+ for(const m of n.matchAll(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/g))add(+m[1],+m[2],m[3],m.index);
+ for(const m of n.matchAll(/\b(1er|\d{1,2})\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|janeiro|fevereiro|marco|maio|junho|julho|setembro|outubro|novembro|dezembro)\s*(\d{4})?/g))add(m[1]==="1er"?1:+m[1],MOIS_N[m[2]],m[3],m.index);
+ const t=dayKey();return out.sort((a,b)=>(a.k<t)-(b.k<t)||(a.k<b.k?-1:1))}
+const IMPORTANT=/(mise en demeure|dernier avis|derniere relance|relance|impaye|huissier|commissaire de justice|resiliation|date limite|avant le|a payer|echeance|penalite|majoration|convocation|rendez-vous|a renvoyer|a retourner|pieces justificatives|controle|redressement|final notice|overdue|deadline|payment due|vencimiento|prazo)/;
+async function courrier(){const files=await readFile(document.getElementById('fileScan'));if(!files.length)return;
+ const m=modal(`<h2>Lecture du courrier…</h2><p class="hint" id="ocp">La première fois, l'appli prépare son outil de lecture (quelques secondes). Tout reste sur ce téléphone.</p><div class="lgprog"><i id="ocb" style="width:5%"></i></div>`);
+ let pages,text='';try{pages=await filesToPages(files);const w=await ocrWorker();for(let i=0;i<pages.length;i++){const b=document.getElementById('ocb');if(b)b.style.width=Math.round(10+80*i/pages.length)+'%';const r=await w.recognize(pages[i].blob);text+=(i?'\n\n':'')+r.data.text}}
+ catch(e){m.remove();toast("La lecture n'a pas marché : essayez une photo plus nette, bien à plat");return}
+ m.remove();text=text.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();if(!text){toast("Je n'ai pas trouvé de texte : reprenez la photo de plus près");return}
+ const dates=mailDates(text),imp=IMPORTANT.test(norm(text)),first=(text.split('\n').find(l=>l.trim().length>3)||trS('Courrier')).slice(0,60),t=dayKey();
+ modal(`<h2>${esc(trS('Le courrier'))}</h2>${imp?`<p class="jimp">⚠️ Ce courrier semble important : il parle d'une date limite, d'un paiement ou d'une relance.</p>`:''}
+  <button class="btn" id="cs">${svg('play')}Lire à voix haute</button>
+  ${dates.length?`<div class="label">Dates trouvées</div>${dates.slice(0,6).map((d,i)=>`<div class="jline jdt"><span><b>${esc(d.k<t?trS('Date passée'):fmtDue(d.k))}</b> <small>${esc(d.k.split('-').reverse().join('/'))}</small><br><small>… ${esc(d.ctx)} …</small></span>${d.k>=t?`<button class="btn ghost" data-dr="${i}">${svg('bell')}Me le rappeler</button>`:''}</div>`).join('')}`:''}
+  <details class="jtext"><summary>${esc(trS('Voir le texte lu'))}</summary><pre translate="no">${esc(text)}</pre></details>
+  <div class="row"><button class="btn ghost" id="ck">${svg('folder')}Ranger dans Mes papiers</button><button class="btn ghost" id="cd">${svg('sign')}En faire une démarche</button></div><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{
+  el.querySelector('#cx').onclick=()=>{speechSynthesis&&speechSynthesis.cancel();close()};el.querySelector('#cs').onclick=()=>txSay(text.slice(0,4000),txMe());
+  el.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{const d=dates[+b.dataset.dr];todos().push({id:uid(),t:(imp?'⚠️ ':'')+trS('Courrier')+' : '+first,due:d.k<=t?t:dayKey(Date.parse(d.k+'T12:00:00')-864e5),done:0});save();b.disabled=true;b.textContent=trS('Ajouté à « À faire » (la veille)')});
+  el.querySelector('#ck').onclick=async()=>{const im=await loadImg(pages[0].blob);const thumb=fit(im,240).toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src);await put('docs',{id:uid(),folder:'divers',name:first,date:Date.now(),pages:pages.map(p=>({blob:p.blob,w:p.w,h:p.h})),thumb});toast('Rangé dans Mes papiers › Divers')};
+  el.querySelector('#cd').onclick=async()=>{const d={id:uid(),title:first,date:Date.now(),pages,items:[],att:[],done:false};await demThumb(d);await put('demarches',d);close();go('demarche',d.id)}})}
+
 /* ---------- Polices au choix (chargées seulement si on les choisit) ---------- */
 const FONTS=[['auto','Selon le style',''],['lisible','Très lisible','font-family:"Atkinson Hyperlegible",sans-serif'],['ronde','Ronde et douce','font-family:Nunito,sans-serif'],['classique','Comme un livre','font-family:Lora,Georgia,serif'],['elegante','Élégante','font-family:Fraunces,Georgia,serif'],['main','Écrite à la main','font-family:Kalam,cursive']];
 const FONTURL={ronde:'nunito',classique:'lora',main:'kalam'};
@@ -2699,6 +2773,7 @@ VIEWS.guide=async()=>{
 };
 function guideBan(){return S.guideSeen?'':`<button class="instb soft" id="gban">${svg('aide')}<span><b>Découvrir l'appli</b><small>Un petit guide en 1 minute, à lire ou à écouter</small></span></button>`}
 const AIDE={
+ journee:"Votre journée en un coup d'œil : les urgences, les rappels de la famille, ce que vous avez à faire, les messages et les démarches. « Écouter ma journée » lit tout à voix haute. « Lire un courrier » : prenez une lettre en photo, l'appli la lit et repère les dates.",
  demarches:"Pour un papier à remplir : ajoutez le document (photo, fichier PDF ou un papier rangé), remplissez-le à la voix, signez, puis ajoutez les pièces demandées. « Créer le PDF » met tout dans un seul fichier à envoyer.",
  demarche:"Trois étapes : 1. le document à remplir, 2. les pièces à joindre, 3. le PDF final à envoyer ou à ranger dans Mes papiers.",
  remplir:"Les cases jaunes ont été trouvées dans le document : touchez-en une et dites la réponse. Pour le reste, choisissez un outil (Écrire, Date, Signer, Parapher, Cocher) et touchez l'endroit de la page. Un ajout se déplace en le faisant glisser.",

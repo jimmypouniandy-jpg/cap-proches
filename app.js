@@ -47,8 +47,8 @@ const svg=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------- Données ---------- */
 const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a','#fdeee8'],['vanille','Vanille','#7a5200','#fbf3df'],['lavande','Lavande','#5a3ea6','#efeafb'],['foret','Forêt','#2d6a29','#e8f1e4'],['nuit','Nuit','#5cc8c0','#0f1716'],['contraste','Contraste fort','#ffe600','#000']];
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
-const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Langues et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['chansons','Chansons de la famille','Les paroles et nos voix','music'],['portraitmois','Le portrait du mois','Quelqu\'un à l\'honneur','etoile'],['lettres','Boîte aux lettres','Les dessins des petits','lettre'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
-const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,mots:true,quatremains:true,quiz:true,chansons:true,portraitmois:true,lettres:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
+const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Langues et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['langues','Apprendre une langue','5 minutes par jour, en images','monde'],['chansons','Chansons de la famille','Les paroles et nos voix','music'],['portraitmois','Le portrait du mois','Quelqu\'un à l\'honneur','etoile'],['lettres','Boîte aux lettres','Les dessins des petits','lettre'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
+const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,mots:true,quatremains:true,langues:true,quiz:true,chansons:true,portraitmois:true,lettres:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
 let S=structuredClone(DEFAULTS), bgURL='', bgLum=.5;
 
 let dbp=null;
@@ -178,6 +178,7 @@ async function doAsk(raw){
   goTo('recettes');return}
  if(has(t,/\b(jeu|jouer|joue[rz]? a|qui est ce|devin|game|play a|juego|jogo|jugar|jogar)\b/)&&!has(t,/\b(musique|chanson|song)/))return goTo('quiz');
  if(has(t,/\b(chanson[s]? de la famille|on chante|chanter|berceuse|sing)/))return goTo('chansons');
+ if(has(t,/\b(apprendre (une langue|l'anglais|l'espagnol|le portugais|le creole)|langue|lecon d'|anglais|espagnol|portugais|learn english|aprender)/))return goTo('langues');
  if(has(t,/\b(musique|ecouter|mets|met|joue|chanson|music|song|musica|play|pon|poe)\b/)){const q=raw.replace(/^.*?\b(?:mets|met|joue|écouter|écoute|musique|play|pon|toca)\b\s*(?:de la|du|des|moi|la|le|les|un peu de)?\s*/i,'').replace(/\bmusique\b/i,'').trim();if(q&&!/^(de la )?musique$/i.test(q)){playMusic(q);return}return goTo('musique')}
  if(has(t,/\b(retien[st]?|rappelle[ -]moi|n oublie|pense[ -]bete|note[rz]? que|remember|recuerda|lembra)/)){const x=afterWord(raw,'que|qu\'|that')||raw.replace(/^.*?\b(?:retiens|retient|rappelle-moi|rappelle moi|note|noter)\b\s*/i,'');const b=await penseBete(true);await put('notes',{id:uid(),nb:b.id,type:'texte',text:x,date:Date.now()});toast(trS('Noté dans le Pense-bête'));say(trS('C\'est noté.'));return goTo('pensebete')}
  const R=[[/\b(lettre|dessin|boite aux lettres|letter|drawing|carta|dibujo|desenho)/,'lettres'],[/\b(portrait du mois|a l honneur)/,'portraitmois'],[/\b(souvenir|raconte|ma vie|memoire|memory|recuerdo|lembranca)/,'memoire'],
@@ -215,7 +216,7 @@ function tileHTML(id){const f=face(id),inner=`${f.icon}<b>${esc(f.name)}</b><sma
 // dossiers : les activités proches sont rangées ensemble, l'accueil reste léger
 const DOSSIERS=[['cuisine','Cuisine','Recettes et plats en famille','pot',['recettes','quatremains']],
  ['memoire','Mémoire de famille','Souvenirs, lieux, objets, messages','livre',['memoire','histoires','futur','coffre','cejour','carte','objets','savoir','chansons','mots']],
- ['ensemble','En famille','Jeux, lettres, rituels, fêtes','heart',['lettres','portraitmois','dimanche','quiz','fetes']],
+ ['ensemble','En famille','Jeux, lettres, rituels, fêtes','heart',['lettres','portraitmois','dimanche','quiz','langues','fetes']],
  ['photos','Photos et vidéos','Album et films souvenirs','photo',['album','moments']],
  ['notes','Mes notes','Idées, pense-bête, questions','pen',['idees','pensebete','oubli']],
  ['pratique','Papiers et pratique','Scanner, ranger, lire','folder',['scanner','papiers','regarder']]];
@@ -875,7 +876,7 @@ const CATS=[
  ['souvenirs','Souvenirs et famille','Raconter, garder, transmettre',['memoire','carte','objets','savoir','histoires','futur','coffre','mots','fetes','cejour','dimanche','recettes','quatremains','chansons','portraitmois','lettres','album','moments']],
  ['loisirs','Loisirs et passions','Ce qui fait plaisir',['musique','idees','lecture','peinture','jardin']],
  ['papiers','Papiers et pratique','Ranger, lire, se déplacer',['scanner','papiers','regarder','meteo','trajets']],
- ['esprit','Corps et esprit','Garder la forme',['quiz','jeux','gym','signes']],
+ ['esprit','Corps et esprit','Garder la forme',['quiz','langues','jeux','gym','signes']],
 ];
 // tuiles prévues dans les prochaines vagues : visibles dans la boutique, pas encore activables
 const SOON={lecture:['Lire un livre','Des livres lus à voix haute','book'],peinture:['Peinture','Dessiner, colorier, partager','brush'],jardin:['Mon jardin','Plantes, saisons, conseils','graine'],
@@ -2313,6 +2314,88 @@ function bkRestoreSheet(){
     close();toast(trS('Tout est récupéré : ')+items.length+trS(' éléments'));await famSync().catch(()=>{});go(F.role==='proche'?'proche':'accueil');setTimeout(()=>bkRun(true),3000)}
    catch(e){toast('Pas de réseau, réessayez');btn.disabled=false}}})}
 setTimeout(()=>bkRun(false),15000);setInterval(()=>bkRun(false),30*60e3);
+
+/* ---------- Apprendre une langue : 5 minutes par jour, en images, gratuit et sans réseau ----------
+   On écoute la voix du téléphone, on répète au micro (l'appli vérifie), puis un petit quiz donne des étoiles.
+   « Le créole de la famille » utilise les mots enregistrés par la famille, avec leur vraie voix. */
+const LG_LANGS=[['en','Anglais','🇬🇧','en-GB'],['es','Espagnol','🇪🇸','es-ES'],['pt','Portugais','🇵🇹','pt-PT'],['fr','Français','🇫🇷','fr-FR']];
+const LG_IX={fr:1,en:2,es:3,pt:4};
+const LG_THEMES=[
+ ['bonjour','Dire bonjour','👋',[['👋','bonjour','hello','hola','olá'],['🌆','bonsoir','good evening','buenas tardes','boa tarde'],['🙏','merci','thank you','gracias','obrigado'],['😊','s\'il vous plaît','please','por favor','por favor'],['👍','oui','yes','sí','sim'],['👎','non','no','no','não'],['🤝','au revoir','goodbye','adiós','adeus'],['❤️','je t\'aime','I love you','te quiero','eu te amo']]],
+ ['famille','La famille','👨‍👩‍👧',[['👵','grand-mère','grandmother','abuela','avó'],['👴','grand-père','grandfather','abuelo','avô'],['👩','mère','mother','madre','mãe'],['👨','père','father','padre','pai'],['👦','fils','son','hijo','filho'],['👧','fille','daughter','hija','filha'],['👶','bébé','baby','bebé','bebé'],['🧒','petit-enfant','grandchild','nieto','neto']]],
+ ['table','À table','🍽️',[['🍞','pain','bread','pan','pão'],['💧','eau','water','agua','água'],['🍚','riz','rice','arroz','arroz'],['🐟','poisson','fish','pescado','peixe'],['🍗','poulet','chicken','pollo','frango'],['🍎','pomme','apple','manzana','maçã'],['☕','café','coffee','café','café'],['🍰','gâteau','cake','pastel','bolo']]],
+ ['maison','La maison','🏠',[['🏠','maison','house','casa','casa'],['🚪','porte','door','puerta','porta'],['🛏️','lit','bed','cama','cama'],['🪑','chaise','chair','silla','cadeira'],['🪟','fenêtre','window','ventana','janela'],['🔑','clé','key','llave','chave'],['📞','téléphone','phone','teléfono','telefone'],['🌳','jardin','garden','jardín','jardim']]],
+ ['couleurs','Les couleurs','🎨',[['🔴','rouge','red','rojo','vermelho'],['🔵','bleu','blue','azul','azul'],['🟢','vert','green','verde','verde'],['🟡','jaune','yellow','amarillo','amarelo'],['⚫','noir','black','negro','preto'],['⚪','blanc','white','blanco','branco'],['🟠','orange','orange','naranja','laranja'],['🟣','violet','purple','morado','roxo']]],
+ ['nombres','Les nombres','🔢',[['1️⃣','un','one','uno','um'],['2️⃣','deux','two','dos','dois'],['3️⃣','trois','three','tres','três'],['4️⃣','quatre','four','cuatro','quatro'],['5️⃣','cinq','five','cinco','cinco'],['6️⃣','six','six','seis','seis'],['7️⃣','sept','seven','siete','sete'],['🔟','dix','ten','diez','dez']]],
+ ['nature','La nature','🌺',[['☀️','soleil','sun','sol','sol'],['🌧️','pluie','rain','lluvia','chuva'],['🌊','mer','sea','mar','mar'],['⛰️','montagne','mountain','montaña','montanha'],['🌺','fleur','flower','flor','flor'],['🌙','lune','moon','luna','lua'],['⭐','étoile','star','estrella','estrela'],['🌈','arc-en-ciel','rainbow','arcoíris','arco-íris']]],
+ ['voyage','En voyage','✈️',[['✈️','avion','plane','avión','avião'],['🚕','taxi','taxi','taxi','táxi'],['🏨','hôtel','hotel','hotel','hotel'],['🛂','passeport','passport','pasaporte','passaporte'],['🗺️','carte','map','mapa','mapa'],['🚉','gare','station','estación','estação'],['🏖️','plage','beach','playa','praia'],['🏥','hôpital','hospital','hospital','hospital']]],
+ ['phrases','Phrases utiles','💬',[['💬','Comment ça va ?','How are you?','¿Cómo estás?','Como está?'],['🙋','Je m\'appelle…','My name is…','Me llamo…','O meu nome é…'],['🚻','Où sont les toilettes ?','Where is the toilet?','¿Dónde está el baño?','Onde fica a casa de banho?'],['💶','Combien ça coûte ?','How much is it?','¿Cuánto cuesta?','Quanto custa?'],['🤔','Je ne comprends pas','I don\'t understand','No entiendo','Não entendo'],['🐢','Parlez lentement, s\'il vous plaît','Please speak slowly','Hable despacio, por favor','Fale devagar, por favor'],['🍽️','Bon appétit !','Enjoy your meal!','¡Buen provecho!','Bom apetite!'],['😴','Bonne nuit','Good night','Buenas noches','Boa noite']]]];
+let LG=null;const lq=id=>document.getElementById(id); // leçon en cours
+const lgSt=()=>{S.lang=S.lang||{to:null,stars:{},streak:0,last:''};if(!S.lang.to){const u=S.ui||'fr';S.lang.to=u==='en'?'es':'en'}return S.lang};
+const lgFam=()=>{const o=String(oldLang()||'');return o&&o.length<=14&&!o.includes(',')?o[0].toUpperCase()+o.slice(1)+' '+trS('de la famille'):trS('La langue de la famille')};
+const lgFrom=()=>LG_IX[S.ui]?S.ui:'fr';
+const lgNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function lgSim(a,b){a=lgNorm(a);b=lgNorm(b);if(!a||!b)return 0;if(a===b||a.includes(b)||b.includes(a))return 1;const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return 1-m[a.length][b.length]/Math.max(a.length,b.length)}
+function lgSay(t,code){if(!('speechSynthesis' in window)){toast('La lecture à voix haute ne marche pas ici');return}speechSynthesis.cancel();const L=LG_LANGS.find(x=>x[0]===code);const u=new SpeechSynthesisUtterance(t);u.lang=L?L[3]:code;u.rate=.8;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(code));if(v)u.voice=v;speechSynthesis.speak(u)}
+function lgListen(code){return new Promise(res=>{const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SRc){res(null);return}
+ const r=new SRc();const L=LG_LANGS.find(x=>x[0]===code);r.lang=L?L[3]:code;r.maxAlternatives=5;r.interimResults=false;let out=[];
+ r.onresult=e=>{for(const a of e.results[0])out.push(a.transcript)};r.onerror=()=>{};r.onend=()=>res(out);try{r.start()}catch(e){res(null)}})}
+const lgShuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function lgStreak(){const st=lgSt(),d=zparts(Intl.DateTimeFormat().resolvedOptions().timeZone).day;if(st.last===d)return;const y=zparts(Intl.DateTimeFormat().resolvedOptions().timeZone,Date.now()-864e5).day;st.streak=st.last===y?st.streak+1:1;st.last=d}
+VIEWS.langues=async()=>{
+ const st=lgSt(),from=lgFrom(),langs=LG_LANGS.filter(l=>l[0]!==from);if(st.to!=='famille'&&!langs.some(l=>l[0]===st.to))st.to=langs[0][0];
+ const stars=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
+ const next=LG_THEMES.find(t=>(st.stars[st.to+'.'+t[0]]||0)<3)||LG_THEMES[0];
+ const fam=st.to==='famille';
+ app.innerHTML=`${bar(face('langues').name)}
+ <div class="lgchips">${langs.map(l=>`<button data-lg="${l[0]}" aria-pressed="${st.to===l[0]}"><span>${l[2]}</span>${l[1]}</button>`).join('')}<button data-lg="famille" aria-pressed="${fam}"><span>⭐</span>${esc(lgFam())}</button></div>
+ ${st.streak?`<p class="lgstreak">🔥 ${st.streak} ${st.streak>1?'jours de suite':'jour'}</p>`:''}
+ ${fam?`<div class="panel glass qday"><h2>${esc(lgFam())}</h2><p class="hint">Les mots enregistrés par la famille dans « Les mots de la famille », avec leur vraie voix. On écoute, on répète, puis on devine le sens.</p><button class="btn" id="lgf">${svg('play')}Commencer</button><button class="btn ghost" data-go="mots">${svg('mic')}Ajouter des mots</button></div>`
+ :`<button class="btn lgday" id="lgd"><span>${next[2]}</span>Leçon du jour : ${esc(next[1])}</button>
+ <div class="lgthemes">${LG_THEMES.map(t=>`<button class="panel glass" data-th="${t[0]}"><span class="lge">${t[2]}</span><b>${esc(t[1])}</b><small translate="no">${stars(st.stars[st.to+'.'+t[0]])}</small></button>`).join('')}</div>`}`;
+ app.querySelectorAll('[data-lg]').forEach(b=>b.onclick=async()=>{st.to=b.dataset.lg;await save();render()});
+ app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>lgStart(b.dataset.th));
+ const d=lq('lgd');if(d)d.onclick=()=>lgStart(next[0]);
+ const f=lq('lgf');if(f)f.onclick=lgFamStart;
+};
+function lgStart(th){const t=LG_THEMES.find(x=>x[0]===th),st=lgSt(),from=lgFrom();
+ const items=t[3].map(w=>({e:w[0],to:w[LG_IX[st.to]],src:w[LG_IX[from]]}));LG={th,title:t[1],to:st.to,items,i:0,phase:'learn',ok:0,qs:[]};go('lecon')}
+async function lgFamStart(){await loadTr();const mots=TR.filter(t=>t.kind==='mot'&&t.text&&t.title);
+ if(mots.length<4){toast('Il faut au moins 4 mots avec leur sens dans « Les mots de la famille »');return}
+ const pick=lgShuffle(mots).slice(0,8);LG={th:'famille',title:lgFam(),to:'famille',fam:true,pool:mots,items:pick.map(m=>({e:'⭐',to:m.title,src:m.text,media:m.media?trSrc(m):null,who:m.author})),i:0,phase:'learn',ok:0,qs:[]};go('lecon')}
+const lgPlay=it=>{if(it.media){const a=new Audio(it.media);a.play().catch(()=>lgSay(it.to,'fr'))}else lgSay(it.to,LG.to==='famille'?'fr':LG.to)};
+VIEWS.lecon=async()=>{
+ if(!LG){go('langues');return}
+ const n=LG.items.length,tot=n*2;
+ if(LG.phase==='learn'){const it=LG.items[LG.i];
+  app.innerHTML=`${bar(LG.title,'langues')}<div class="lgprog"><i style="width:${Math.round(LG.i/tot*100)}%"></i></div>
+  <div class="panel glass lgcard"><span class="lgbig">${it.e}</span><b class="lgword" translate="no">${esc(it.to)}</b><span class="lgsrc" translate="no">${esc(it.src)}</span>${it.who?`<small>${esc(trS('La voix de'))} ${esc(it.who)}</small>`:''}</div>
+  <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button id="lgl">${svg('play')}Écouter</button><button id="lgr">${svg('mic')}Je répète</button></div><p class="lgfb" id="fb"></p>
+  <button class="btn" id="lgn">Suivant${svg('next')}</button>`;
+  setTimeout(()=>lgPlay(it),250);
+  lq('lgl').onclick=()=>lgPlay(it);
+  lq('lgr').onclick=async()=>{const fb=lq('fb');fb.textContent=trS('Je vous écoute…');const r=await lgListen(LG.to==='famille'?'fr':LG.to);
+   if(r===null){fb.textContent=trS('Répétez à voix haute, puis touchez « Suivant ».');return}
+   const best=Math.max(0,...r.map(x=>lgSim(x,it.to)));fb.textContent=best>=.6?trS('Bravo, très bien dit !')+' 👏':trS('Presque ! Écoutez encore et réessayez.');fb.className='lgfb '+(best>=.6?'ok':'ko')};
+  lq('lgn').onclick=()=>{LG.i++;if(LG.i>=n){LG.phase='quiz';LG.i=0;LG.qs=lgShuffle(LG.items).map((it,k)=>({it,type:k%2}))}render()};return}
+ if(LG.phase==='quiz'){const Q=LG.qs[LG.i];if(!Q){LG.phase='end';render();return}
+  const pool=LG.fam?LG.pool.map(m=>({e:'⭐',to:m.title,src:m.text})):LG.items;
+  const wrong=lgShuffle(pool.filter(x=>x.to!==Q.it.to)).slice(0,3),opts=lgShuffle([Q.it,...wrong]);
+  const askListen=Q.type===0||LG.fam;
+  app.innerHTML=`${bar(LG.title,'langues')}<div class="lgprog"><i style="width:${Math.round((n+LG.i)/tot*100)}%"></i></div>
+  <div class="panel glass lgcard">${askListen?`<p class="hint">${LG.fam?'Écoutez : que veut dire ce mot ?':'Écoutez et touchez la bonne image.'}</p><button class="btn ghost" id="lgl">${svg('play')}Réécouter</button>`
+   :`<span class="lgbig">${Q.it.e}</span><span class="lgsrc" translate="no">${esc(Q.it.src)}</span><p class="hint">Comment dit-on ce mot ?</p>`}</div>
+  <div class="lgopts ${askListen&&!LG.fam?'pics':''}">${opts.map((o,k)=>`<button class="panel glass" data-o="${k}" translate="no">${askListen&&!LG.fam?`<span class="lgbig">${o.e}</span>`:esc(LG.fam?o.src:o.to)}</button>`).join('')}</div>`;
+  if(askListen){setTimeout(()=>lgPlay(Q.it),250);lq('lgl').onclick=()=>lgPlay(Q.it)}
+  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(LG.lock)return;LG.lock=true;const o=opts[+b.dataset.o],good=o.to===Q.it.to;
+   b.classList.add(good?'ok':'ko');if(!good)app.querySelectorAll('[data-o]').forEach(x=>{if(opts[+x.dataset.o].to===Q.it.to)x.classList.add('ok')});
+   if(good)LG.ok++;lgPlay(Q.it);setTimeout(()=>{LG.lock=false;LG.i++;render()},1300)});return}
+ const st=lgSt(),sc=LG.ok>=n?3:LG.ok>=n*.7?2:1,k=LG.to+'.'+LG.th;
+ if(!LG.fam)st.stars[k]=Math.max(st.stars[k]||0,sc);lgStreak();await save();
+ app.innerHTML=`${bar(LG.title,'langues')}<div class="panel glass lgcard"><span class="lgbig">${sc===3?'🎉':sc===2?'👏':'🌱'}</span><b class="lgword" translate="no">${'★'.repeat(sc)}${'☆'.repeat(3-sc)}</b>
+  <p>${LG.ok} / ${n} ${esc(trS('bonnes réponses'))}</p><p class="lgstreak">🔥 ${st.streak} ${st.streak>1?'jours de suite':'jour'}</p></div>
+  <button class="btn" id="lga">${svg('play')}Recommencer</button><button class="btn ghost" data-go="langues">Autres leçons</button>`;
+ lq('lga').onclick=()=>LG.fam?lgFamStart():lgStart(LG.th)};
 
 /* ---------- Polices au choix (chargées seulement si on les choisit) ---------- */
 const FONTS=[['auto','Selon le style',''],['lisible','Très lisible','font-family:"Atkinson Hyperlegible",sans-serif'],['ronde','Ronde et douce','font-family:Nunito,sans-serif'],['classique','Comme un livre','font-family:Lora,Georgia,serif'],['elegante','Élégante','font-family:Fraunces,Georgia,serif'],['main','Écrite à la main','font-family:Kalam,cursive']];

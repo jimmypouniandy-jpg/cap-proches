@@ -367,6 +367,23 @@ html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-lo
 .iosarrow{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:31;display:flex;flex-direction:column;align-items:center;color:#fff;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none;animation:iosbounce 1.1s ease-in-out infinite}
 .iosarrow svg{width:46px;height:46px;transform:rotate(90deg);filter:drop-shadow(0 1px 3px #000)}
 @keyframes iosbounce{50%{transform:translate(-50%,8px)}}
+
+/* Apprendre une langue */
+.lgchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.lgchips button{display:flex;align-items:center;gap:6px;min-height:48px;padding:6px 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.lgchips button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.lgchips span{font-size:1.3rem}
+.lgstreak{font-weight:700;margin:0 0 10px}
+.btn.lgday{font-size:1.15rem}.btn.lgday span{font-size:1.6rem}
+.lgthemes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.lgthemes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;color:var(--ink);font:inherit}
+.lgthemes .lge{font-size:2.2rem}.lgthemes small{color:var(--accent);font-size:1.1rem;letter-spacing:2px}
+.lgprog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:12px}.lgprog i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.lgcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 16px;margin-bottom:12px}
+.lgbig{font-size:4.2rem;line-height:1.1}.lgword{font-size:2rem;line-height:1.2}.lgsrc{font-size:1.15rem;color:var(--muted)}
+.lgfb{min-height:1.6em;text-align:center;font-weight:700;margin:8px 0}.lgfb.ok{color:#2e7d32}.lgfb.ko{color:var(--alert)}
+.lgopts{display:grid;grid-template-columns:1fr;gap:10px}.lgopts.pics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lgopts button{min-height:64px;padding:12px;font:inherit;font-size:1.2rem;font-weight:700;color:var(--ink)}
+.lgopts button.ok{border-color:#2e7d32!important;background:#e3f4e4!important;color:#1b5e20}.lgopts button.ko{border-color:var(--alert)!important;background:#fde8e6!important;color:#8f1d1d}
 </style>
 </head>
 <body>
@@ -381,6 +398,6 @@ html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-lo
 <input type="file" id="fileFam" accept="image/*,video/*" class="hidden">
 <input type="file" id="fileImg" accept="image/*" class="hidden">
 <input type="file" id="fileAudio" accept="audio/*" class="hidden">
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>

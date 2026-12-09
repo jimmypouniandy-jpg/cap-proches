@@ -2318,48 +2318,41 @@ setTimeout(()=>bkRun(false),15000);setInterval(()=>bkRun(false),30*60e3);
 /* ---------- Apprendre une langue : 5 minutes par jour, en images, gratuit et sans réseau ----------
    On écoute la voix du téléphone, on répète au micro (l'appli vérifie), puis un petit quiz donne des étoiles.
    « Le créole de la famille » utilise les mots enregistrés par la famille, avec leur vraie voix. */
-const LG_LANGS=[['en','Anglais','🇬🇧','en-GB'],['es','Espagnol','🇪🇸','es-ES'],['pt','Portugais','🇵🇹','pt-PT'],['fr','Français','🇫🇷','fr-FR']];
-const LG_IX={fr:1,en:2,es:3,pt:4};
-const LG_THEMES=[
- ['bonjour','Dire bonjour','👋',[['👋','bonjour','hello','hola','olá'],['🌆','bonsoir','good evening','buenas tardes','boa tarde'],['🙏','merci','thank you','gracias','obrigado'],['😊','s\'il vous plaît','please','por favor','por favor'],['👍','oui','yes','sí','sim'],['👎','non','no','no','não'],['🤝','au revoir','goodbye','adiós','adeus'],['❤️','je t\'aime','I love you','te quiero','eu te amo']]],
- ['famille','La famille','👨‍👩‍👧',[['👵','grand-mère','grandmother','abuela','avó'],['👴','grand-père','grandfather','abuelo','avô'],['👩','mère','mother','madre','mãe'],['👨','père','father','padre','pai'],['👦','fils','son','hijo','filho'],['👧','fille','daughter','hija','filha'],['👶','bébé','baby','bebé','bebé'],['🧒','petit-enfant','grandchild','nieto','neto']]],
- ['table','À table','🍽️',[['🍞','pain','bread','pan','pão'],['💧','eau','water','agua','água'],['🍚','riz','rice','arroz','arroz'],['🐟','poisson','fish','pescado','peixe'],['🍗','poulet','chicken','pollo','frango'],['🍎','pomme','apple','manzana','maçã'],['☕','café','coffee','café','café'],['🍰','gâteau','cake','pastel','bolo']]],
- ['maison','La maison','🏠',[['🏠','maison','house','casa','casa'],['🚪','porte','door','puerta','porta'],['🛏️','lit','bed','cama','cama'],['🪑','chaise','chair','silla','cadeira'],['🪟','fenêtre','window','ventana','janela'],['🔑','clé','key','llave','chave'],['📞','téléphone','phone','teléfono','telefone'],['🌳','jardin','garden','jardín','jardim']]],
- ['couleurs','Les couleurs','🎨',[['🔴','rouge','red','rojo','vermelho'],['🔵','bleu','blue','azul','azul'],['🟢','vert','green','verde','verde'],['🟡','jaune','yellow','amarillo','amarelo'],['⚫','noir','black','negro','preto'],['⚪','blanc','white','blanco','branco'],['🟠','orange','orange','naranja','laranja'],['🟣','violet','purple','morado','roxo']]],
- ['nombres','Les nombres','🔢',[['1️⃣','un','one','uno','um'],['2️⃣','deux','two','dos','dois'],['3️⃣','trois','three','tres','três'],['4️⃣','quatre','four','cuatro','quatro'],['5️⃣','cinq','five','cinco','cinco'],['6️⃣','six','six','seis','seis'],['7️⃣','sept','seven','siete','sete'],['🔟','dix','ten','diez','dez']]],
- ['nature','La nature','🌺',[['☀️','soleil','sun','sol','sol'],['🌧️','pluie','rain','lluvia','chuva'],['🌊','mer','sea','mar','mar'],['⛰️','montagne','mountain','montaña','montanha'],['🌺','fleur','flower','flor','flor'],['🌙','lune','moon','luna','lua'],['⭐','étoile','star','estrella','estrela'],['🌈','arc-en-ciel','rainbow','arcoíris','arco-íris']]],
- ['voyage','En voyage','✈️',[['✈️','avion','plane','avión','avião'],['🚕','taxi','taxi','taxi','táxi'],['🏨','hôtel','hotel','hotel','hotel'],['🛂','passeport','passport','pasaporte','passaporte'],['🗺️','carte','map','mapa','mapa'],['🚉','gare','station','estación','estação'],['🏖️','plage','beach','playa','praia'],['🏥','hôpital','hospital','hospital','hospital']]],
- ['phrases','Phrases utiles','💬',[['💬','Comment ça va ?','How are you?','¿Cómo estás?','Como está?'],['🙋','Je m\'appelle…','My name is…','Me llamo…','O meu nome é…'],['🚻','Où sont les toilettes ?','Where is the toilet?','¿Dónde está el baño?','Onde fica a casa de banho?'],['💶','Combien ça coûte ?','How much is it?','¿Cuánto cuesta?','Quanto custa?'],['🤔','Je ne comprends pas','I don\'t understand','No entiendo','Não entendo'],['🐢','Parlez lentement, s\'il vous plaît','Please speak slowly','Hable despacio, por favor','Fale devagar, por favor'],['🍽️','Bon appétit !','Enjoy your meal!','¡Buen provecho!','Bom apetite!'],['😴','Bonne nuit','Good night','Buenas noches','Boa noite']]]];
+let LD=null; // contenu des leçons (learn.json) : thèmes, images et mots dans 17 langues, chargé seulement quand on ouvre le module
+async function lgData(){if(!LD)LD=await (await fetch('learn.json')).json();return LD}
+const lgLang=c=>(LD&&LD.langs.find(x=>x[0]===c))||null;
+const lgW=(code,i)=>{const w=(LD.words[code]||[])[i]||'';const [n,r]=w.split('|');return{n,r:r||''}};
 let LG=null;const lq=id=>document.getElementById(id); // leçon en cours
 const lgSt=()=>{S.lang=S.lang||{to:null,stars:{},streak:0,last:''};if(!S.lang.to){const u=S.ui||'fr';S.lang.to=u==='en'?'es':'en'}return S.lang};
 const lgFam=()=>{const o=String(oldLang()||'');return o&&o.length<=14&&!o.includes(',')?o[0].toUpperCase()+o.slice(1)+' '+trS('de la famille'):trS('La langue de la famille')};
-const lgFrom=()=>LG_IX[S.ui]?S.ui:'fr';
+const lgFrom=()=>['fr','en','es','pt'].includes(S.ui)?S.ui:'fr';
 const lgNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function lgSim(a,b){a=lgNorm(a);b=lgNorm(b);if(!a||!b)return 0;if(a===b||a.includes(b)||b.includes(a))return 1;const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return 1-m[a.length][b.length]/Math.max(a.length,b.length)}
-function lgSay(t,code){if(!('speechSynthesis' in window)){toast('La lecture à voix haute ne marche pas ici');return}speechSynthesis.cancel();const L=LG_LANGS.find(x=>x[0]===code);const u=new SpeechSynthesisUtterance(t);u.lang=L?L[3]:code;u.rate=.8;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(code));if(v)u.voice=v;speechSynthesis.speak(u)}
+function lgSay(t,code){if(!('speechSynthesis' in window)){toast('La lecture à voix haute ne marche pas ici');return}speechSynthesis.cancel();const L=lgLang(code);const u=new SpeechSynthesisUtterance(t);u.lang=L?L[3]:code;u.rate=.8;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(code));if(v)u.voice=v;speechSynthesis.speak(u)}
 function lgListen(code){return new Promise(res=>{const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SRc){res(null);return}
- const r=new SRc();const L=LG_LANGS.find(x=>x[0]===code);r.lang=L?L[3]:code;r.maxAlternatives=5;r.interimResults=false;let out=[];
+ const r=new SRc();const L=lgLang(code);r.lang=L?L[3]:code;r.maxAlternatives=5;r.interimResults=false;let out=[];
  r.onresult=e=>{for(const a of e.results[0])out.push(a.transcript)};r.onerror=()=>{};r.onend=()=>res(out);try{r.start()}catch(e){res(null)}})}
 const lgShuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function lgStreak(){const st=lgSt(),d=zparts(Intl.DateTimeFormat().resolvedOptions().timeZone).day;if(st.last===d)return;const y=zparts(Intl.DateTimeFormat().resolvedOptions().timeZone,Date.now()-864e5).day;st.streak=st.last===y?st.streak+1:1;st.last=d}
 VIEWS.langues=async()=>{
- const st=lgSt(),from=lgFrom(),langs=LG_LANGS.filter(l=>l[0]!==from);if(st.to!=='famille'&&!langs.some(l=>l[0]===st.to))st.to=langs[0][0];
- const stars=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
- const next=LG_THEMES.find(t=>(st.stars[st.to+'.'+t[0]]||0)<3)||LG_THEMES[0];
- const fam=st.to==='famille';
+ await lgData();const st=lgSt(),from=lgFrom(),langs=LD.langs.filter(l=>l[0]!==from);if(st.to!=='famille'&&!langs.some(l=>l[0]===st.to))st.to=langs[0][0];
+ const stars=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0)),fam=st.to==='famille',cur=lgLang(st.to);
+ const next=LD.themes.find(t=>(st.stars[st.to+'.'+t[0]]||0)<3)||LD.themes[0];
  app.innerHTML=`${bar(face('langues').name)}
- <div class="lgchips">${langs.map(l=>`<button data-lg="${l[0]}" aria-pressed="${st.to===l[0]}"><span>${l[2]}</span>${l[1]}</button>`).join('')}<button data-lg="famille" aria-pressed="${fam}"><span>⭐</span>${esc(lgFam())}</button></div>
+ <div class="lgchips"><button aria-pressed="true" id="lgcur"><span>${fam?'⭐':cur[2]}</span>${esc(fam?lgFam():cur[1])}</button><button id="lgch"><span>🌍</span>Changer de langue</button></div>
  ${st.streak?`<p class="lgstreak">🔥 ${st.streak} ${st.streak>1?'jours de suite':'jour'}</p>`:''}
  ${fam?`<div class="panel glass qday"><h2>${esc(lgFam())}</h2><p class="hint">Les mots enregistrés par la famille dans « Les mots de la famille », avec leur vraie voix. On écoute, on répète, puis on devine le sens.</p><button class="btn" id="lgf">${svg('play')}Commencer</button><button class="btn ghost" data-go="mots">${svg('mic')}Ajouter des mots</button></div>`
  :`<button class="btn lgday" id="lgd"><span>${next[2]}</span>Leçon du jour : ${esc(next[1])}</button>
- <div class="lgthemes">${LG_THEMES.map(t=>`<button class="panel glass" data-th="${t[0]}"><span class="lge">${t[2]}</span><b>${esc(t[1])}</b><small translate="no">${stars(st.stars[st.to+'.'+t[0]])}</small></button>`).join('')}</div>`}`;
- app.querySelectorAll('[data-lg]').forEach(b=>b.onclick=async()=>{st.to=b.dataset.lg;await save();render()});
+ <div class="lgthemes">${LD.themes.map(t=>`<button class="panel glass" data-th="${t[0]}"><span class="lge">${t[2]}</span><b>${esc(t[1])}</b><small translate="no">${stars(st.stars[st.to+'.'+t[0]])}</small></button>`).join('')}</div>`}`;
+ const pick=()=>modal(`<h2>Quelle langue apprendre ?</h2><div class="lggrid">${langs.map(l=>`<button data-lg="${l[0]}" aria-pressed="${st.to===l[0]}"><span>${l[2]}</span>${esc(l[1])}</button>`).join('')}<button data-lg="famille" aria-pressed="${fam}"><span>⭐</span>${esc(lgFam())}</button></div><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;
+  el.querySelectorAll('[data-lg]').forEach(b=>b.onclick=async()=>{st.to=b.dataset.lg;close();await save();render()})});
+ lq('lgch').onclick=pick;lq('lgcur').onclick=pick;
  app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>lgStart(b.dataset.th));
  const d=lq('lgd');if(d)d.onclick=()=>lgStart(next[0]);
  const f=lq('lgf');if(f)f.onclick=lgFamStart;
 };
-function lgStart(th){const t=LG_THEMES.find(x=>x[0]===th),st=lgSt(),from=lgFrom();
- const items=t[3].map(w=>({e:w[0],to:w[LG_IX[st.to]],src:w[LG_IX[from]]}));LG={th,title:t[1],to:st.to,items,i:0,phase:'learn',ok:0,qs:[]};go('lecon')}
+async function lgStart(th){await lgData();const ti=LD.themes.findIndex(x=>x[0]===th),t=LD.themes[ti],st=lgSt(),from=lgFrom();
+ const items=t[3].map((e,k)=>{const w=lgW(st.to,ti*8+k);return{e,to:w.n,ro:w.r,src:lgW(from,ti*8+k).n}});LG={th,title:t[1],to:st.to,items,i:0,phase:'learn',ok:0,qs:[]};go('lecon')}
 async function lgFamStart(){await loadTr();const mots=TR.filter(t=>t.kind==='mot'&&t.text&&t.title);
  if(mots.length<4){toast('Il faut au moins 4 mots avec leur sens dans « Les mots de la famille »');return}
  const pick=lgShuffle(mots).slice(0,8);LG={th:'famille',title:lgFam(),to:'famille',fam:true,pool:mots,items:pick.map(m=>({e:'⭐',to:m.title,src:m.text,media:m.media?trSrc(m):null,who:m.author})),i:0,phase:'learn',ok:0,qs:[]};go('lecon')}
@@ -2369,14 +2362,14 @@ VIEWS.lecon=async()=>{
  const n=LG.items.length,tot=n*2;
  if(LG.phase==='learn'){const it=LG.items[LG.i];
   app.innerHTML=`${bar(LG.title,'langues')}<div class="lgprog"><i style="width:${Math.round(LG.i/tot*100)}%"></i></div>
-  <div class="panel glass lgcard"><span class="lgbig">${it.e}</span><b class="lgword" translate="no">${esc(it.to)}</b><span class="lgsrc" translate="no">${esc(it.src)}</span>${it.who?`<small>${esc(trS('La voix de'))} ${esc(it.who)}</small>`:''}</div>
+  <div class="panel glass lgcard"><span class="lgbig">${it.e}</span><b class="lgword" translate="no" dir="auto">${esc(it.to)}</b>${it.ro?`<span class="lgro" translate="no">${esc(it.ro)}</span>`:''}<span class="lgsrc" translate="no">${esc(it.src)}</span>${it.who?`<small>${esc(trS('La voix de'))} ${esc(it.who)}</small>`:''}</div>
   <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button id="lgl">${svg('play')}Écouter</button><button id="lgr">${svg('mic')}Je répète</button></div><p class="lgfb" id="fb"></p>
   <button class="btn" id="lgn">Suivant${svg('next')}</button>`;
   setTimeout(()=>lgPlay(it),250);
   lq('lgl').onclick=()=>lgPlay(it);
   lq('lgr').onclick=async()=>{const fb=lq('fb');fb.textContent=trS('Je vous écoute…');const r=await lgListen(LG.to==='famille'?'fr':LG.to);
    if(r===null){fb.textContent=trS('Répétez à voix haute, puis touchez « Suivant ».');return}
-   const best=Math.max(0,...r.map(x=>lgSim(x,it.to)));fb.textContent=best>=.6?trS('Bravo, très bien dit !')+' 👏':trS('Presque ! Écoutez encore et réessayez.');fb.className='lgfb '+(best>=.6?'ok':'ko')};
+   const best=Math.max(0,...r.map(x=>Math.max(lgSim(x,it.to),it.ro?lgSim(x,it.ro):0)));fb.textContent=best>=.6?trS('Bravo, très bien dit !')+' 👏':trS('Presque ! Écoutez encore et réessayez.');fb.className='lgfb '+(best>=.6?'ok':'ko')};
   lq('lgn').onclick=()=>{LG.i++;if(LG.i>=n){LG.phase='quiz';LG.i=0;LG.qs=lgShuffle(LG.items).map((it,k)=>({it,type:k%2}))}render()};return}
  if(LG.phase==='quiz'){const Q=LG.qs[LG.i];if(!Q){LG.phase='end';render();return}
   const pool=LG.fam?LG.pool.map(m=>({e:'⭐',to:m.title,src:m.text})):LG.items;
@@ -2385,7 +2378,7 @@ VIEWS.lecon=async()=>{
   app.innerHTML=`${bar(LG.title,'langues')}<div class="lgprog"><i style="width:${Math.round((n+LG.i)/tot*100)}%"></i></div>
   <div class="panel glass lgcard">${askListen?`<p class="hint">${LG.fam?'Écoutez : que veut dire ce mot ?':'Écoutez et touchez la bonne image.'}</p><button class="btn ghost" id="lgl">${svg('play')}Réécouter</button>`
    :`<span class="lgbig">${Q.it.e}</span><span class="lgsrc" translate="no">${esc(Q.it.src)}</span><p class="hint">Comment dit-on ce mot ?</p>`}</div>
-  <div class="lgopts ${askListen&&!LG.fam?'pics':''}">${opts.map((o,k)=>`<button class="panel glass" data-o="${k}" translate="no">${askListen&&!LG.fam?`<span class="lgbig">${o.e}</span>`:esc(LG.fam?o.src:o.to)}</button>`).join('')}</div>`;
+  <div class="lgopts ${askListen&&!LG.fam?'pics':''}">${opts.map((o,k)=>`<button class="panel glass" data-o="${k}" translate="no">${askListen&&!LG.fam?`<span class="lgbig">${o.e}</span>`:(LG.fam?esc(o.src):esc(o.to)+(o.ro?`<small class="lgro">${esc(o.ro)}</small>`:''))}</button>`).join('')}</div>`;
   if(askListen){setTimeout(()=>lgPlay(Q.it),250);lq('lgl').onclick=()=>lgPlay(Q.it)}
   app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(LG.lock)return;LG.lock=true;const o=opts[+b.dataset.o],good=o.to===Q.it.to;
    b.classList.add(good?'ok':'ko');if(!good)app.querySelectorAll('[data-o]').forEach(x=>{if(opts[+x.dataset.o].to===Q.it.to)x.classList.add('ok')});

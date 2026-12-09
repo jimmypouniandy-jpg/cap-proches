@@ -1,6 +1,6 @@
 // Cap Proches : garde l'appli disponible sans réseau. Changer VERSION à chaque mise à jour.
-const VERSION='cap-proches-v32';
-const SHELL=['./','./index.html','./app.js?v=32','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css','./fonts/polices.css','./fonts/atkinson-400-latin.woff2','./fonts/atkinson-700-latin.woff2','./fonts/fraunces-latin.woff2','./legal.html'];
+const VERSION='cap-proches-v33';
+const SHELL=['./','./index.html','./app.js?v=33','./learn.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css','./fonts/polices.css','./fonts/atkinson-400-latin.woff2','./fonts/atkinson-700-latin.woff2','./fonts/fraunces-latin.woff2','./legal.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

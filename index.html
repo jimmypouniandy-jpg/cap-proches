@@ -384,6 +384,10 @@ html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-lo
 .lgopts{display:grid;grid-template-columns:1fr;gap:10px}.lgopts.pics{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lgopts button{min-height:64px;padding:12px;font:inherit;font-size:1.2rem;font-weight:700;color:var(--ink)}
 .lgopts button.ok{border-color:#2e7d32!important;background:#e3f4e4!important;color:#1b5e20}.lgopts button.ko{border-color:var(--alert)!important;background:#fde8e6!important;color:#8f1d1d}
+.lggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lggrid button{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;text-align:left}
+.lggrid button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.lggrid span{font-size:1.5rem}
+.lgro{display:block;font-size:1.05rem;font-style:italic;color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -398,6 +402,6 @@ html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-lo
 <input type="file" id="fileFam" accept="image/*,video/*" class="hidden">
 <input type="file" id="fileImg" accept="image/*" class="hidden">
 <input type="file" id="fileAudio" accept="audio/*" class="hidden">
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>

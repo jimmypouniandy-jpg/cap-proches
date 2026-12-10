@@ -1,10 +1,13 @@
 // Cap Proches : garde l'appli disponible sans réseau. Changer VERSION à chaque mise à jour.
-const VERSION='cap-proches-v38';
-const SHELL=['./','./index.html','./app.js?v=38','./learn.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css','./fonts/polices.css','./fonts/atkinson-400-latin.woff2','./fonts/atkinson-700-latin.woff2','./fonts/fraunces-latin.woff2','./legal.html'];
+const VERSION='cap-proches-v39';
+const SHELL=['./','./index.html','./app.js?v=39','./learn.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css','./fonts/polices.css','./fonts/atkinson-400-latin.woff2','./fonts/atkinson-700-latin.woff2','./fonts/fraunces-latin.woff2','./legal.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION&&x!=='share-inbox').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
-  const r=e.request;if(r.method!=='GET')return;
+  const r=e.request;
+  // « Partager vers Cap Proches » : un PDF ou une photo reçu par mail arrive ici, puis s'ouvre dans Mes démarches
+  if(r.method==='POST'&&new URL(r.url).searchParams.has('share-target')){e.respondWith((async()=>{try{const fd=await r.formData(),c=await caches.open('share-inbox');let i=0;for(const f of fd.getAll('file')){if(f&&f.size)await c.put('./share-inbox/'+(Date.now()+i++),new Response(f,{headers:{'content-type':f.type||'application/octet-stream','x-name':encodeURIComponent(f.name||'document')}}))}}catch(err){}return Response.redirect('./?shared=1#demarches',303)})());return}
+  if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.pathname.endsWith('.apk'))return; // le fichier d'installation Android passe toujours par le réseau
   if(u.origin===location.origin&&(r.mode==='navigate')){

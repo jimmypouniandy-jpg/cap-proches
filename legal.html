@@ -36,7 +36,7 @@ a{color:var(--accent)}
  <a href="#mentions">Mentions légales</a><a href="#conditions">Conditions (CGU et CGV)</a><a href="#confidentialite">Confidentialité</a><a href="#cookies">Cookies</a><a href="#contact">Nous écrire</a>
 </nav>
 <main>
-<p class="muted">Version du <span id="v">8 décembre 2026</span>. Les passages surlignés sont à compléter avant l'ouverture de la vente.</p>
+<p class="muted">Version du <span id="v">9 décembre 2026</span>. Les passages surlignés sont à compléter avant l'ouverture de la vente.</p>
 
 <!-- ============ MENTIONS LÉGALES ============ -->
 <section id="mentions">
@@ -50,7 +50,7 @@ Contact : <span class="todo">[adresse e-mail de contact]</span>.</p>
 <p>L'application est hébergée par GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.<br>
 L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis, avec un stockage des données situé dans l'Union européenne.</p>
 <h2>Propriété intellectuelle</h2>
-<p>L'application, son nom, ses textes, icônes et symboles appartiennent à l'éditeur (ci-dessous « nous »), sauf mention contraire. Les polices Atkinson Hyperlegible, Fraunces, Nunito, Lora et Kalam sont utilisées sous licence SIL Open Font License et servies par l'appli elle-même, et la bibliothèque de cartes Leaflet sous licence BSD. Les fonds de carte sont © les contributeurs d'OpenStreetMap.</p>
+<p>L'application, son nom, ses textes, icônes et symboles appartiennent à l'éditeur (ci-dessous « nous »), sauf mention contraire. Les polices Atkinson Hyperlegible, Fraunces, Nunito, Lora et Kalam sont utilisées sous licence SIL Open Font License et servies par l'appli elle-même, la bibliothèque de cartes Leaflet sous licence BSD et la bibliothèque PDF pdf.js (Mozilla) et la reconnaissance de texte Tesseract.js sous licence Apache 2.0, toutes servies par l'appli elle-même. Les fonds de carte sont © les contributeurs d'OpenStreetMap.</p>
 </section>
 
 <!-- ============ CONDITIONS ============ -->
@@ -122,6 +122,12 @@ L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudfla
 <tr><td>Prénoms des membres, code famille, fuseau horaire, heures du « Tout va bien »</td><td>Espace famille en ligne (Cloudflare, données stockées dans l'Union européenne)</td><td>Relier les téléphones de la famille</td><td>Exécution du service</td><td>Tant que l'espace famille existe</td></tr>
 <tr><td>Messages, photos, voix, vidéos, livres, trésors, messages du futur, carte de vie, coffre des volontés</td><td>Espace famille en ligne (idem)</td><td>Les partager avec la famille</td><td>Exécution du service ; consentement explicite pour ce qui touche à la santé</td><td>Tant que l'auteur ou le parent ne les supprime pas</td></tr>
 <tr><td>Rappels (par exemple un médicament), réponses au « Tout va bien »</td><td>Espace famille en ligne (idem)</td><td>Afficher le rappel au parent et rassurer ou alerter les proches</td><td>Consentement explicite, donné en créant ou rejoignant l'espace famille</td><td>Rappels : jusqu'à leur suppression ; « Tout va bien » : historique de la famille, supprimé avec l'espace</td></tr>
+<tr><td>Mes démarches : documents à remplir, pièces jointes, signature et paraphe dessinés au doigt</td><td>Sur le téléphone seulement. Ni sur notre serveur, ni dans la sauvegarde en ligne. Le PDF final est partagé par vous-même, ou rangé dans Mes papiers (sauvegardé comme les autres papiers, sauf Santé).</td><td>Remplir et signer vos formulaires</td><td>Exécution du service</td><td>Jusqu'à ce que vous les effaciez</td></tr>
+<tr><td>Mes organismes : nom, site, téléphone, numéro d'adhérent, identifiant (jamais de mot de passe)</td><td>Dans les réglages du téléphone, et donc dans la sauvegarde chiffrée des réglages</td><td>Retrouver vite vos contacts administratifs</td><td>Exécution du service</td><td>Jusqu'à ce que vous les effaciez</td></tr>
+<tr><td>Mes infos (nom, adresse, date de naissance, téléphone, e-mail, IBAN et BIC) et Mes pièces (pièce d'identité, RIB, justificatif de domicile, avis d'impôt, carte Vitale)</td><td><b>Sur le téléphone seulement</b>, dans un coffre verrouillé par l'empreinte, le visage ou le code de l'appli (la clé biométrique ne quitte jamais le téléphone). Jamais sur notre serveur, jamais dans la sauvegarde en ligne.</td><td>Remplir vite vos démarches</td><td>Exécution du service</td><td>Jusqu'à ce que vous les effaciez</td></tr>
+<tr><td>Ma journée : liste « À faire »</td><td>Dans les réglages du téléphone, et donc dans la sauvegarde chiffrée des réglages</td><td>Organiser la journée</td><td>Exécution du service</td><td>Jusqu'à ce que vous l'effaciez</td></tr>
+<tr><td>« Lire un courrier » : photo d'une lettre</td><td>Lue sur le téléphone seulement (reconnaissance du texte faite par l'appli elle-même). Rien n'est envoyé, sauf si vous rangez ensuite la lettre dans Mes papiers.</td><td>Lire à voix haute ou agrandir un courrier</td><td>Exécution du service</td><td>Jusqu'à ce que vous l'effaciez</td></tr>
+<tr><td>Phrases à traduire (Traducteur, bouton « Traduire » de la Discussion)</td><td>Envoyées à notre serveur Cloudflare, traduites par le service d'intelligence artificielle de Cloudflare (Workers AI), puis renvoyées. Sur ordinateur, quand le traducteur intégré du navigateur est prêt, rien ne sort de l'appareil.</td><td>Traduire ce que vous dites ou écrivez</td><td>Exécution du service</td><td>Non conservées : ni stockées, ni liées à un compte</td></tr>
 <tr><td>Position du téléphone</td><td>Lue seulement quand vous touchez « Aide » ou « Ma position » sur la carte de vie, après l'autorisation demandée par le téléphone. Pour « Aide », elle part dans le message envoyé à vos proches, pas sur notre serveur. Sur la carte de vie, elle est enregistrée seulement si vous enregistrez le lieu.</td><td>Dire où vous êtes en cas de besoin ; placer un lieu de souvenir</td><td>Votre consentement, donné à chaque fois par l'autorisation du téléphone</td><td>Aide : non conservée par nous ; carte : tant que le lieu existe</td></tr>
 <tr><td>Abonnement d'alerte du téléphone</td><td>Espace famille en ligne</td><td>Envoyer les notifications</td><td>Exécution du service</td><td>Jusqu'à désactivation ou départ</td></tr>
 <tr><td>Nom, e-mail, adresse de facturation, historique de paiement (offre payante)</td><td>Stripe et notre comptabilité</td><td>Encaisser, facturer, respecter nos obligations comptables</td><td>Contrat et obligation légale</td><td>10 ans pour les factures</td></tr>
@@ -130,6 +136,16 @@ L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudfla
 
 <h2>Sauvegarde automatique</h2>
 <p>La sauvegarde se fait toute seule, au plus toutes les 30 minutes, et peut être arrêtée dans Réglages → Sauvegarde automatique. Les données sont chiffrées sur le téléphone avant d'être envoyées : notre serveur ne reçoit que des données illisibles. Pour tout récupérer sur un nouveau téléphone, il faut le <b>code de secours</b> affiché par l'appli : gardez-le précieusement. Nous ne l'avons pas, et sans lui la sauvegarde ne peut pas être lue, même par nous. Les papiers du dossier Santé ne sont jamais envoyés.</p>
+
+<h2>Vos papiers et vos envois</h2>
+<p>Quand vous envoyez un document par e-mail depuis l'appli, il part par votre propre messagerie, via le partage du téléphone : nous ne le voyons pas. L'adresse du destinataire est seulement copiée pour vous faciliter la saisie. Un PDF que vous « partagez vers Cap Proches » depuis une autre appli est gardé un court instant dans le cache du téléphone, le temps de l'ouvrir.</p>
+<p>Comme ces informations ne sont que sur le téléphone, pensez à le protéger par un code de verrouillage. Si le téléphone est perdu ou remis à zéro, Mes infos et Mes pièces ne pourront pas être récupérées par la sauvegarde.</p>
+
+<h2>Messages urgents</h2>
+<p>Un message de la Discussion peut être marqué « urgent » par son auteur, ou automatiquement s'il contient certains mots (urgent, hôpital, accident, vite…). Notre serveur repère ces mots de façon automatique, sans lecture humaine, uniquement pour envoyer une alerte plus visible à la famille. Aucune autre analyse n'est faite sur vos messages.</p>
+
+<h2>Traducteur et voix</h2>
+<p>Quand vous parlez à l'appli (dictée, assistant, traducteur), la voix est transformée en texte par la reconnaissance vocale de votre téléphone (sur Android, celle de Google, selon ses propres règles). Seul le texte nous est envoyé, et seulement pour les traductions. Il n'est ni enregistré ni utilisé pour entraîner une intelligence artificielle. Si vous activez « Garder l'échange » (désactivé au départ), la conversation traduite est gardée sur votre téléphone seulement, jamais sur notre serveur ; enregistrée dans Mes idées, elle suit la sauvegarde chiffrée des carnets. Le bouton « Envoyer » crée un fichier que vous partagez vous-même. Évitez de faire traduire des informations très personnelles, comme des données de santé ou bancaires.</p>
 
 <h2>Votre position</h2>
 <p>Cap Proches ne suit jamais votre position en continu et ne la lit jamais en arrière-plan. Le téléphone vous demande votre accord la première fois ; vous pouvez le retirer à tout moment dans les réglages du téléphone (Autorisations, Position) sans que le reste de l'appli cesse de fonctionner.</p>
@@ -140,6 +156,8 @@ L'espace famille en ligne (messages, photos, rappels) est hébergé par Cloudfla
 <li><b>Cloudflare, Inc.</b>, notre hébergeur et sous-traitant, qui stocke l'espace famille dans l'Union européenne. Société américaine adhérente au cadre de protection des données UE–États-Unis (Data Privacy Framework), avec des clauses contractuelles types.</li>
 <li><b>Stripe</b>, pour les paiements (offre payante), qui traite les données de carte selon ses propres règles.</li>
 <li><b>Les services de notification</b> de Google (Android), Apple (iPhone) ou Mozilla (Firefox), qui acheminent les alertes. Leur contenu est chiffré.</li>
+<li><b>Cloudflare Workers AI</b>, pour les traductions : le texte est traité sans être conservé.</li>
+<li><b>Google</b> (Android) ou Apple (iPhone), pour la reconnaissance vocale du téléphone quand vous dictez.</li>
 <li><b>OpenStreetMap</b>, uniquement quand vous utilisez la carte de vie : le fond de carte et la recherche d'adresse sont chargés chez eux, qui voient alors l'adresse IP du téléphone.</li>
 <li>Les services que vous ouvrez vous-même depuis l'appli (téléphone, WhatsApp, YouTube, Spotify, Deezer, Google, Gemini) reçoivent ce que vous leur envoyez, selon leurs propres règles.</li>
 </ul>

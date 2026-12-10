@@ -29,6 +29,8 @@ send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
  trad:'<path d="M3 5h8M7 3v2M5 5c0 4 3 7 6 8M9 5c0 3-2 6-6 8"/><path d="M12 21l4-9 4 9M13.5 18h5"/>',
+ sign:'<path d="M3 17c3-6 5-9 6-8s-2 7 0 8 4-6 5-5-1 4 1 4 3-2 4-2"/><path d="M3 21h18"/>',
+ check:'<path d="M5 12l5 5L20 7"/>',
  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
  brush:'<path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12c-2 0-3 1.5-3 3.5S2 20 2 20s3 .5 5-1 1.5-3 1.5-3"/>',
  wave:'<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/>',
@@ -48,12 +50,12 @@ const svg=(n,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 /* ---------- Données ---------- */
 const SKINS=[['lagon','Lagon','#0b6e6a','#e6f3f1'],['corail','Corail','#b9432a','#fdeee8'],['vanille','Vanille','#7a5200','#fbf3df'],['lavande','Lavande','#5a3ea6','#efeafb'],['foret','Forêt','#2d6a29','#e8f1e4'],['nuit','Nuit','#5cc8c0','#0f1716'],['contraste','Contraste fort','#ffe600','#000']];
 const FOLDERS=[['identite','Identité','Passeport, carte, permis','id','#2f5d9e'],['sante','Santé','Ordonnances, mutuelle','heart','#b23a48'],['voyage','Voyage','Billets, hôtel','plane','#0b6e6a'],['banque','Banque','Relevés, impôts','bank','#6b5a12'],['maison','Maison','Factures, assurance','home','#7a4a2a'],['divers','Divers','Tout le reste','box','#555c66']];
-const TILES=[['appeler','Appeler','Mes proches','phone'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Langues et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['langues','Apprendre une langue','5 minutes par jour, en images','monde'],['traduire','Traducteur','Parler avec tout le monde','trad'],['chansons','Chansons de la famille','Les paroles et nos voix','music'],['portraitmois','Le portrait du mois','Quelqu\'un à l\'honneur','etoile'],['lettres','Boîte aux lettres','Les dessins des petits','lettre'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
-const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,mots:true,quatremains:true,langues:true,traduire:true,quiz:true,chansons:true,portraitmois:true,lettres:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
+const TILES=[['appeler','Appeler','Mes proches','phone'],['journee','Ma journée','Le résumé du jour','soleil'],['famille','Nouvelles','Photos et mots de la famille','heart'],['discussion','Discussion','Écrire à la famille','send'],['memoire','Ma vie','Racontez vos souvenirs','book'],['recettes','Mes recettes','Le livre de cuisine','pot'],['histoires','Histoires du soir','La voix de Mamie et Papy','nuit'],['futur','Messages du futur','À ouvrir plus tard','lettre'],['fetes','Fêtes et dates','Ce qui compte pour nous','bougie'],['carte','Carte de vie','Où la vie nous a menés','monde'],['objets','Boîte à objets','Leur histoire, à qui les donner','cadeau'],['savoir','Transmissions','Nos savoir-faire en vidéo','mains'],['dimanche','Rituel du dimanche','La photo de la semaine','soleil'],['coffre','Coffre des volontés','Souhaits et mots, en douceur','coffre'],['cejour','Ce jour-là','Souvenirs du même jour','horloge'],['mots','Les mots de la famille','Langues et dictons, avec la voix','bulle'],['quatremains','Cuisine à quatre mains','Mamie et les petits, en vidéo','pot'],['quiz','Qui est-ce ?','Le jeu des photos de famille','sourire'],['langues','Apprendre une langue','5 minutes par jour, en images','monde'],['traduire','Traducteur','Parler avec tout le monde','trad'],['demarches','Mes démarches','Remplir, signer, joindre','sign'],['chansons','Chansons de la famille','Les paroles et nos voix','music'],['portraitmois','Le portrait du mois','Quelqu\'un à l\'honneur','etoile'],['lettres','Boîte aux lettres','Les dessins des petits','lettre'],['album','Mon album','Photos et vidéos','photo'],['musique','Musique','Dites un nom, ça joue','music'],['oubli',"J'ai oublié",'Posez votre question','help'],['pensebete','Pense-bête','Ce que je dois retenir','pen'],['scanner','Scanner','Un papier en photo','scan'],['papiers','Mes papiers','Rangés par dossier','folder'],['moments','Mes moments','Vidéo souvenir du mois','film'],['idees','Mes idées','Parler, écrire, dessiner','bulb'],['regarder','Regarder','Lire, traduire avec Gemini','eye'],['agenda','Agenda','Rendez-vous','cal']];
+const DEFAULTS={name:'',skin:'lagon',size:'normal',bg:'theme',tiles:{appeler:true,journee:true,famille:true,discussion:true,histoires:true,futur:true,fetes:true,carte:true,objets:true,savoir:true,dimanche:true,coffre:true,cejour:true,mots:true,quatremains:true,langues:true,traduire:true,demarches:true,quiz:true,chansons:true,portraitmois:true,lettres:true,memoire:true,recettes:true,album:true,musique:true,oubli:true,pensebete:true,scanner:true,papiers:true,moments:true,idees:true,regarder:true,agenda:true},contacts:[],help:{name:'',tel:''},code:'1234',calUrl:'',music:'ytmusic',musicFav:[],musicRecent:[],setup:false};
 let S=structuredClone(DEFAULTS), bgURL='', bgLum=.5;
 
 let dbp=null;
-function db(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('capproches',4);r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('kv'))d.createObjectStore('kv');for(const n of ['media','docs','carnets','notes','songs','souvenirs','recettes'])if(!has(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
+function db(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('capproches',5);r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);if(!has('kv'))d.createObjectStore('kv');for(const n of ['media','docs','carnets','notes','songs','souvenirs','recettes','demarches'])if(!has(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
 async function tx(store,mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(store,mode);const s=t.objectStore(store);let out;const r=fn(s);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
 const kvGet=k=>tx('kv','readonly',s=>s.get(k)).catch(()=>undefined);
 const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k)).catch(()=>{toast("Impossible d'enregistrer sur ce téléphone")});
@@ -135,7 +137,7 @@ VIEWS.accueil=async()=>{
  ${faces?`<div class="label">Appeler en un appui</div><div class="faces panel glass">${faces}</div>`:''}`;
  const tick=()=>{const d=new Date();const c=document.getElementById('clk');if(!c)return;c.textContent=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});document.getElementById('dt').textContent=today()};
  tick();render.tick=setInterval(tick,15000);
- document.getElementById('gear').onclick=lock;document.getElementById('guideb').onclick=()=>{gStep=0;go('guide')};
+ journeeBan();document.getElementById('gear').onclick=lock;document.getElementById('guideb').onclick=()=>{gStep=0;go('guide')};
  const h=document.getElementById('help');if(h)h.onclick=helpSheet;
  askWire();instWire();homeExtras();
 };
@@ -180,6 +182,10 @@ async function doAsk(raw){
  if(has(t,/\b(jeu|jouer|joue[rz]? a|qui est ce|devin|game|play a|juego|jogo|jugar|jogar)\b/)&&!has(t,/\b(musique|chanson|song)/))return goTo('quiz');
  if(has(t,/\b(chanson[s]? de la famille|on chante|chanter|berceuse|sing)/))return goTo('chansons');
  if(has(t,/\b(tradui|traduct|translat|traduc)/))return goTo('traduire');
+ if(has(t,/\b(ma journee|programme du jour|a faire|courrier|todo)/))return goTo('journee');
+ if(has(t,/\b(mot de passe|mots de passe|identifiant|organisme|caf\b|ameli|impots|banque|franceconnect)/))return goTo('organismes');
+ if(has(t,/\b(rib|piece d.identite|carte d.identite|justificatif|mes pieces)/))return goTo('pieces');
+ if(has(t,/\b(demarche|formulaire|cerfa|remplir|signer|signature|parapher)/))return goTo('demarches');
  if(has(t,/\b(apprendre (une langue|l'anglais|l'espagnol|le portugais|le creole)|langue|lecon d'|anglais|espagnol|portugais|learn english|aprender)/))return goTo('langues');
  if(has(t,/\b(musique|ecouter|mets|met|joue|chanson|music|song|musica|play|pon|poe)\b/)){const q=raw.replace(/^.*?\b(?:mets|met|joue|écouter|écoute|musique|play|pon|toca)\b\s*(?:de la|du|des|moi|la|le|les|un peu de)?\s*/i,'').replace(/\bmusique\b/i,'').trim();if(q&&!/^(de la )?musique$/i.test(q)){playMusic(q);return}return goTo('musique')}
  if(has(t,/\b(retien[st]?|rappelle[ -]moi|n oublie|pense[ -]bete|note[rz]? que|remember|recuerda|lembra)/)){const x=afterWord(raw,'que|qu\'|that')||raw.replace(/^.*?\b(?:retiens|retient|rappelle-moi|rappelle moi|note|noter)\b\s*/i,'');const b=await penseBete(true);await put('notes',{id:uid(),nb:b.id,type:'texte',text:x,date:Date.now()});toast(trS('Noté dans le Pense-bête'));say(trS('C\'est noté.'));return goTo('pensebete')}
@@ -221,7 +227,7 @@ const DOSSIERS=[['cuisine','Cuisine','Recettes et plats en famille','pot',['rece
  ['ensemble','En famille','Jeux, lettres, rituels, fêtes','heart',['lettres','portraitmois','dimanche','quiz','langues','fetes']],
  ['photos','Photos et vidéos','Album et films souvenirs','photo',['album','moments']],
  ['notes','Mes notes','Idées, pense-bête, questions','pen',['idees','pensebete','oubli']],
- ['pratique','Papiers et pratique','Scanner, ranger, lire','folder',['scanner','papiers','regarder','traduire']]];
+ ['pratique','Papiers et pratique','Scanner, ranger, lire','folder',['demarches','scanner','papiers','regarder','traduire']]];
 function homeItems(){const ids=activeIds();if(S.folders===false)return ids.map(id=>({id}));const out=[],done=new Set();
  ids.forEach(id=>{if(done.has(id))return;const d=DOSSIERS.find(x=>x[4].includes(id));const ins=d?ids.filter(x=>d[4].includes(x)):[];
   if(d&&ins.length>1){ins.forEach(x=>done.add(x));out.push({dos:d,ids:ins})}else{done.add(id);out.push({id})}});return out}
@@ -874,10 +880,10 @@ function contactSheet(i){
 
 /* ---------- Boutique d'activités : chaque famille choisit ses tuiles ---------- */
 const CATS=[
- ['essentiel','L\'essentiel','Pour tous les jours',['appeler','discussion','famille','agenda','pensebete','oubli']],
+ ['essentiel','L\'essentiel','Pour tous les jours',['journee','appeler','discussion','famille','agenda','pensebete','oubli']],
  ['souvenirs','Souvenirs et famille','Raconter, garder, transmettre',['memoire','carte','objets','savoir','histoires','futur','coffre','mots','fetes','cejour','dimanche','recettes','quatremains','chansons','portraitmois','lettres','album','moments']],
  ['loisirs','Loisirs et passions','Ce qui fait plaisir',['musique','idees','lecture','peinture','jardin']],
- ['papiers','Papiers et pratique','Ranger, lire, se déplacer',['scanner','papiers','regarder','traduire','meteo','trajets']],
+ ['papiers','Papiers et pratique','Ranger, lire, se déplacer',['demarches','scanner','papiers','regarder','traduire','meteo','trajets']],
  ['esprit','Corps et esprit','Garder la forme',['quiz','langues','jeux','gym','signes']],
 ];
 // tuiles prévues dans les prochaines vagues : visibles dans la boutique, pas encore activables
@@ -1996,9 +2002,9 @@ VIEWS.livre=async()=>{
 
 /* ---------- Discussion de famille : notre propre messagerie ---------- */
 let chatDraft='';
-function bubble(p){return `<div class="msg${p.mine?' me':''}"><small>${p.mine?'':esc(p.author||'Famille')+' · '}${esc(ago(p.created))}</small>${postMedia(p)}${p.text?`<p>${esc(p.text)}</p>${p.mine?'':'<button class="txbtn" data-txm>Traduire</button>'}`:''}</div>`}
-async function chatSend(text,blob,name){
- const fd=new FormData();if(text)fd.append('text',text.slice(0,2000));if(blob)fd.append('file',blob,name);
+function bubble(p){return `<div class="msg${p.mine?' me':''}${isUrg(p)?' urg':''}"><small>${p.mine?'':esc(p.author||'Famille')+' · '}${esc(ago(p.created))}</small>${postMedia(p)}${p.text?`<p>${esc(p.text)}</p>${p.mine?'':'<button class="txbtn" data-txm>Traduire</button>'}`:''}</div>`}
+async function chatSend(text,blob,name,urgent){
+ const fd=new FormData();if(urgent)fd.append('urgent','1');if(text)fd.append('text',text.slice(0,2000));if(blob)fd.append('file',blob,name);
  try{await api('/api/posts',{method:'POST',body:fd});await famSync();if(view==='discussion')render();return true}
  catch(e){toast(e.status===413?'Trop gros (25 Mo maximum)':"Pas envoyé : vérifiez le réseau");return false}}
 VIEWS.discussion=async()=>{
@@ -2007,10 +2013,11 @@ VIEWS.discussion=async()=>{
  app.innerHTML=`${bar('Discussion de famille',F.role==='proche'?'proche':'accueil')}
  <div class="chat">${msgs.map(bubble).join('')||`<div class="panel empty"><b>Pas encore de message</b>Écrivez, parlez ou envoyez une photo à toute la famille.</div>`}</div>
  <div class="composer panel glass"><button class="cbtn" id="cp" aria-label="Envoyer une photo">${svg('cam')}</button><button class="cbtn" id="cv" aria-label="Message vocal">${svg('mic')}</button>
- <textarea id="ct" rows="1" placeholder="Écrire un message…">${esc(chatDraft)}</textarea><button class="cbtn send" id="cs" aria-label="Envoyer">${svg('send')}</button></div>`;
+ <textarea id="ct" rows="1" placeholder="Écrire un message…">${esc(chatDraft)}</textarea><button class="cbtn urgb" id="cu" aria-pressed="false" aria-label="Urgent">🚨</button><button class="cbtn send" id="cs" aria-label="Envoyer">${svg('send')}</button></div>`;
  const ct=document.getElementById('ct');
  ct.oninput=()=>{chatDraft=ct.value;ct.style.height='auto';ct.style.height=Math.min(140,ct.scrollHeight)+'px'};
- document.getElementById('cs').onclick=async()=>{const t=ct.value.trim();if(!t)return;ct.disabled=true;chatDraft='';if(!await chatSend(t)){chatDraft=t;ct.disabled=false}};
+ const cu=document.getElementById('cu');cu.onclick=()=>{const on=cu.getAttribute('aria-pressed')!=='true';cu.setAttribute('aria-pressed',on);if(on)toast(trS('Message urgent : il clignotera chez toute la famille'))};
+ document.getElementById('cs').onclick=async()=>{const t=ct.value.trim();if(!t)return;const u=cu.getAttribute('aria-pressed')==='true';ct.disabled=true;chatDraft='';if(!await chatSend(t,null,null,u)){chatDraft=t;ct.disabled=false}};
  document.getElementById('cv').onclick=()=>voiceSheet(b=>chatSend('',b,'message-vocal.'+(b.type.includes('mp4')?'m4a':'webm')));
  document.getElementById('cp').onclick=async()=>{const f=await readFile(document.getElementById('fileFam'));if(!f.length)return;let up=f[0];
   if(/^image/.test(up.type)&&!/gif/.test(up.type)){try{const im=await loadImg(up);up=await toBlob(fit(im,1600),.85);URL.revokeObjectURL(im.src)}catch(e){}}
@@ -2060,6 +2067,7 @@ let ovlOn=false;
 function bell(){try{navigator.vibrate&&navigator.vibrate([350,150,350,150,350]);const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=[660,880,990][i];g.gain.setValueAtTime(.0001,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,a.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d+.3);o.connect(g).connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+.32)})}catch(e){}}
 function overlay(html,mount){ovlOn=true;const o=document.createElement('div');o.className='ovl';o.setAttribute('role','alertdialog');o.innerHTML=html;document.body.append(o);bell();const close=()=>{o.remove();ovlOn=false;setTimeout(famAlerts,400)};mount(o,close)}
 async function famAlerts(){
+ if(await urgAlert().catch(()=>false))return;
  if(!F||F.role!=='parent'||!FD.me||ovlOn)return;
  const tz=famTz(),now=zparts(tz),fam=FD.me.family;
  // 1. le « Tout va bien » du matin
@@ -2081,7 +2089,7 @@ async function famAlerts(){
   });return}
  // 3. une nouvelle photo ou un mot de la famille
  if(view==='discussion')return;
- const seen=(await kvGet('famSeen'))||0;const p=FD.feed.find(x=>!x.mine&&x.created>seen);
+ const seen=(await kvGet('famSeen'))||0,useen=(await kvGet('urgSeen'))||0;const p=FD.feed.find(x=>!x.mine&&x.created>seen&&!(isUrg(x)&&x.created<=useen));
  if(p){overlay(`<p class="who">Nouvelle de ${esc(p.author||'la famille')}</p>${postMedia(p,true)}${p.text?`<h1 class="txt">${esc(p.text)}</h1>`:''}
    <button class="big" id="ok">Merci !</button><button class="small" id="all">Voir toutes les nouvelles</button>`,(o,close)=>{
    const done=async()=>{await kvSet('famSeen',Math.max(...FD.feed.map(x=>x.created)));close()};
@@ -2457,11 +2465,12 @@ function txDetect(t){const s=t.toLowerCase();const sc=[[/[Ѐ-ӿ]/,'ru'],[/[؀-ۿ
  const ws=s.split(/[^\p{L}]+/u);let best='',bn=0;for(const[c,l]of Object.entries(W)){const set=new Set(l.split(' '));const n=ws.filter(w=>set.has(w)).length;if(n>bn){bn=n;best=c}}
  if(!best){if(/[ãõç]/.test(s))return'pt';if(/[ñ¿¡]/.test(s))return'es';if(/[àèéêç]/.test(s))return'fr';if(/[äöüß]/.test(s))return'de';return'en'}return best}
 VIEWS.traduire=async()=>{
- await lgData().catch(()=>{});const st=txSt(),A=txL(st.a),B=txL(st.b);
+ await lgData().catch(()=>{});const st=txSt(),A=txL(st.a),B=txL(st.b);if(!TXLOG.length){const ss=await txSess();TXLOG=ss.items.slice(-30).reverse()}
  app.innerHTML=`${bar(face('traduire').name)}
  <div class="txpair"><button class="txl" id="txa" translate="no"><span>${A[2]}</span>${esc(trS(A[1]))}</button><button class="cbtn" id="txsw" aria-label="Inverser les langues">⇄</button><button class="txl" id="txb" translate="no"><span>${B[2]}</span>${esc(trS(B[1]))}</button></div>
  <div class="txmics"><button class="btn txmic" id="m1">${svg('mic')}<b>Je parle</b><small translate="no">${A[2]} ${esc(trS(A[1]))}</small></button><button class="btn txmic alt" id="m2">${svg('mic')}<b id="m2t">L'autre personne parle</b><small translate="no">${B[2]} ${esc(trS(B[1]))}</small></button></div>
  <div class="panel glass txwrite"><textarea id="txt" rows="2" placeholder="Ou écrivez une phrase…"></textarea><div class="row"><button class="btn ghost" id="txgo">${svg('send')}Traduire</button><button class="btn ghost" id="txface">${svg('wave')}Face à face</button></div></div>
+ <div class="txrec"><button class="txl" id="txrec" aria-pressed="${!!st.rec}">${st.rec?'⏺ Échange gardé sur le téléphone':'○ Garder l\'échange'}</button><button class="txl" id="txcr">${svg('book')}Compte rendu</button></div>
  <div id="txlog" class="txlog">${TXLOG.map(txCard).join('')||`<p class="hint">Touchez « Je parle », dites une phrase : l'appli la traduit, l'écrit en grand et la lit à voix haute. Tendez ensuite le téléphone : l'autre personne touche le second bouton et répond dans sa langue.</p>`}</div>`;
  const pick=side=>modal(`<h2>Choisir la langue</h2><div class="lggrid">${txLangs().map(l=>`<button data-x="${l[0]}" aria-pressed="${st[side]===l[0]}" translate="no"><span>${l[2]}</span>${esc(trS(l[1]))}</button>`).join('')}</div><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{st[side]=b.dataset.x;if(st.a===st.b)st[side==='a'?'b':'a']=side==='a'?(st.a==='en'?'fr':'en'):(st.b==='fr'?'en':'fr');save();close();render()})});
  lq('txa').onclick=()=>pick('a');lq('txb').onclick=()=>pick('b');
@@ -2470,10 +2479,12 @@ VIEWS.traduire=async()=>{
  lq('m1').onclick=()=>txTurn(st.a,st.b,lq('m1'));lq('m2').onclick=()=>txTurn(st.b,st.a,lq('m2'));
  lq('txgo').onclick=async()=>{const t=lq('txt').value.trim();if(!t)return;const from=txDetect(t)===st.b?st.b:st.a;await txAdd(t,from,from===st.a?st.b:st.a);lq('txt').value=''};
  lq('txface').onclick=()=>txFace();
+ lq('txrec').onclick=async()=>{st.rec=!st.rec;save();const s=await txSess();if(st.rec)kvSet('txsess',s);else kvSet('txsess',{start:0,items:[]});toast(st.rec?'L\'échange est gardé sur ce téléphone (pas sur internet)':'L\'échange ne sera plus gardé');render()};
+ lq('txcr').onclick=()=>go('txcr');
  txWire()};
 const txCard=(x,i)=>`<div class="panel glass txcard${x.from===txSt().b?' other':''}"><small translate="no" dir="auto">${txL(x.from)[2]} ${esc(x.src)}</small><b translate="no" dir="auto">${txL(x.to)[2]} ${esc(x.out)}</b><button class="cbtn" data-txs="${i}" aria-label="Réécouter">${svg('play')}</button></div>`;
 function txWire(){app.querySelectorAll('[data-txs]').forEach(b=>b.onclick=()=>{const x=TXLOG[+b.dataset.txs];if(x)txSay(x.out,x.to)})}
-async function txAdd(src,from,to){try{const out=await txDo(src,from,to);TXLOG.unshift({src,out,from,to});TXLOG=TXLOG.slice(0,30);txSay(out,to);if(view==='traduire'){const l=lq('txlog');l.innerHTML=TXLOG.map(txCard).join('');txWire()}document.dispatchEvent(new Event('txnew'));return out}catch(e){txErr(e);return null}}
+async function txAdd(src,from,to){try{const out=await txDo(src,from,to);TXLOG.unshift({src,out,from,to});txRecord({src,out,from,to});TXLOG=TXLOG.slice(0,30);txSay(out,to);if(view==='traduire'){const l=lq('txlog');l.innerHTML=TXLOG.map(txCard).join('');txWire()}document.dispatchEvent(new Event('txnew'));return out}catch(e){txErr(e);return null}}
 async function txTurn(from,to,btn){if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){toast('Ce téléphone ne reconnaît pas la voix ici : écrivez la phrase');return}
  btn&&btn.classList.add('rec');const t=await txHear(from);btn&&btn.classList.remove('rec');if(t===null){toast('Micro indisponible');return}if(!t){toast("Je n'ai rien entendu, réessayez");return}return txAdd(t,from,to)}
 // face à face : le haut de l'écran est retourné pour la personne en face
@@ -2487,6 +2498,363 @@ function txFace(){const st=txSt(),A=txL(st.a),B=txL(st.b);const d=document.creat
 // Discussion : bouton « Traduire » sous les messages des autres
 function txChatWire(root){root.querySelectorAll('[data-txm]').forEach(b=>b.onclick=async()=>{const p=b.previousElementSibling;if(!p)return;const t=p.textContent,from=txDetect(t),to=txMe();
  if(from===to){toast('Ce message est déjà dans votre langue');return}b.disabled=true;try{const out=await txDo(t,from,to);b.insertAdjacentHTML('afterend',`<p class="txout" translate="no" dir="auto">${esc(out)}</p>`);b.remove()}catch(e){b.disabled=false;txErr(e)}})}
+
+// Compte rendu de l'échange : gardé sur le téléphone seulement si on le choisit
+let TXS=null;
+async function txSess(){if(!TXS){TXS=(txSt().rec&&await kvGet('txsess').catch(()=>null))||{start:0,items:[]}}return TXS}
+async function txRecord(x){const s=await txSess();if(!s.start)s.start=Date.now();s.items.push({...x,at:Date.now()});if(txSt().rec)kvSet('txsess',s)}
+const TX_KEY=/\d|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|demain|rendez-vous|adresse|\brue\b|€|\$|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|address|street|appointment/i;
+function txReport(s,title,who){const st=txSt(),me=st.a,d=new Date(s.start||Date.now()),end=s.items.length?s.items[s.items.length-1].at:Date.now(),min=Math.max(1,Math.round((end-(s.start||end))/60000));
+ const mine=x=>x.from===me?x.src:x.to===me?x.out:x.src;const keys=s.items.map(mine).filter(t=>TX_KEY.test(t));
+ const langs=[...new Set(s.items.flatMap(x=>[x.from,x.to]))].map(c=>txL(c)[2]+' '+trS(txL(c)[1])).join(' · ');
+ return `<h1>${esc(title)}</h1><p><b>${esc(d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</b>, ${esc(d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}))} · ${min} min · ${s.items.length} ${esc(trS('phrases'))}</p>
+ <p>${esc(trS('Avec'))} : ${esc(who||trS("L'autre personne"))} · ${esc(langs)}</p>
+ ${keys.length?`<h2>${esc(trS('À retenir'))}</h2><ul>${keys.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}
+ <h2>${esc(trS("L'échange"))}</h2><ol>${s.items.map(x=>`<li><b>${esc(x.from===me?trS('Moi'):(who||trS("L'autre personne")))}</b> <small>${esc(new Date(x.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}))}</small><br><span dir="auto">${txL(x.from)[2]} ${esc(x.src)}</span><br><i dir="auto">${txL(x.to)[2]} ${esc(x.out)}</i></li>`).join('')}</ol>`}
+function txReportText(s,title,who){const t=document.createElement('div');t.innerHTML=txReport(s,title,who);return [...t.querySelectorAll('h1,p,h2,li')].map(e=>(e.tagName==='LI'?'• ':'')+e.innerText.replace(/\n/g,' / ')).join('\n')}
+VIEWS.txcr=async()=>{const s=await txSess();if(!s.items.length){toast("Pas encore d'échange à résumer");go('traduire');return}
+ const d=new Date(s.start);let title=trS('Échange du')+' '+d.toLocaleDateString(LOC(),{day:'numeric',month:'long'}),who='';
+ app.innerHTML=`${bar('Compte rendu','traduire')}<div class="panel glass"><label class="field">Titre<input id="crt" value="${esc(title)}"></label><label class="field">Avec qui ?<input id="crw" placeholder="Ex. : le médecin, la mairie, Maria…"></label></div>
+ <div class="panel glass book txrep" id="crb" translate="no">${txReport(s,title,who)}</div>
+ <div class="stackv"><button class="btn" id="crs">${svg('book')}Garder dans Mes idées</button><button class="btn ghost" id="crp">${svg('share')}Envoyer ou imprimer</button><button class="btn ghost" id="crl">${svg('play')}Lire à voix haute</button><button class="btn ghost danger" id="crn">Commencer un nouvel échange</button></div>`;
+ const up=()=>{title=lq('crt').value.trim()||title;who=lq('crw').value.trim();lq('crb').innerHTML=txReport(s,title,who)};lq('crt').oninput=up;lq('crw').oninput=up;
+ lq('crs').onclick=async()=>{let nb=(await all('carnets')).find(b=>norm(b.name)==='comptes rendus');if(!nb){nb={id:uid(),name:'Comptes rendus',date:Date.now(),color:NBCOL[1]};await put('carnets',nb)}nb.date=Date.now();await put('carnets',nb);await put('notes',{id:uid(),nb:nb.id,type:'texte',text:txReportText(s,title,who),date:Date.now()});toast('Gardé dans le carnet « Comptes rendus »')};
+ lq('crp').onclick=()=>{const html=`<!doctype html><html lang="${txMe()}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:17px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#222}h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:1.4em}li{margin:.5em 0}i{color:#555}</style><body>${txReport(s,title,who)}<p style="color:#888;font-size:.85rem">Cap Proches</p></body></html>`;shareFile(new File([html],(title.replace(/[^\p{L}\p{N} -]/gu,'').trim()||'compte-rendu')+'.html',{type:'text/html'}))};
+ lq('crl').onclick=()=>{const me=txSt().a;txSay(txReportText(s,title,who).split('\n').join('. '),me)};
+ lq('crn').onclick=async()=>{if(await ask('Nouvel échange ?',"L'échange en cours sera effacé de cet écran. Ce que vous avez gardé dans Mes idées reste.",'Oui, recommencer',true)){TXS={start:0,items:[]};TXLOG=[];await kvSet('txsess',TXS);go('traduire')}}};
+
+/* ---------- Mes démarches : remplir un document à la voix, signer, parapher, dater, joindre les pièces ---------- */
+let PDFJS=null;
+async function pdfjs(){if(!PDFJS){PDFJS=await import(new URL('lib/pdf.min.mjs',location.href).href);PDFJS.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.mjs',location.href).href}return PDFJS}
+const cvBlob=(c,q=.85)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+// PDF -> pages en image + cases à remplir trouvées dans le PDF
+async function pdfPages(file,max=20){const lib=await pdfjs();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const out=[];
+ for(let i=1;i<=Math.min(doc.numPages,max);i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),sc=1400/v0.width,v=pg.getViewport({scale:sc});
+  const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  await pg.render({canvasContext:g,viewport:v,annotationMode:lib.AnnotationMode?lib.AnnotationMode.ENABLE:1}).promise;
+  let fields=[];try{fields=(await pg.getAnnotations()).filter(a=>a.subtype==='Widget'&&!a.readOnly&&!a.hidden&&(a.fieldType==='Tx'||(a.fieldType==='Btn'&&(a.checkBox||a.radioButton)))).map(a=>{const r=v.convertToViewportRectangle(a.rect),x=Math.min(r[0],r[2]),y=Math.min(r[1],r[3]),w=Math.abs(r[2]-r[0]),h=Math.abs(r[3]-r[1]);
+   return{n:a.fieldName||'',label:(a.alternativeText||a.fieldName||'').replace(/[_.\[\]0-9]+/g,' ').replace(/\s+/g,' ').trim(),t:a.fieldType==='Tx'?'tx':'cb',x:x/c.width,y:y/c.height,w:w/c.width,h:h/c.height,v:''}}).filter(f=>f.w>0&&f.h>0)}catch(e){}
+  let hints=[];try{const tc=await pg.getTextContent();for(const it of tc.items){const str=it.str||'';if(!str.trim())continue;const [e,f]=[it.transform[4],it.transform[5]],pt=v.convertToViewportPoint(e,f),fh=Math.hypot(it.transform[2],it.transform[3])*sc,wd=(it.width||0)*sc,nn=norm(str);
+   const at=(re,k)=>{const m=re.exec(nn);if(m){const i=m.index+m[0].length;hints.push({k,x:(pt[0]+wd*i/Math.max(1,nn.length))/c.width,y:(pt[1]-fh*.35)/c.height,w:0})}};
+   if(/signature/.test(nn))hints.push({k:'sig',x:pt[0]/c.width,y:(pt[1]-fh*.35)/c.height,w:wd/c.width});at(/fait a\s*:?/,'faita');at(/fait le\s*:?/,'le');if(/^(le|date)\s*:?\s*$/.test(nn.trim()))at(/^\s*(le|date)\s*:?/,'le')}}catch(e){}
+  out.push({blob:await cvBlob(c),w:c.width,h:c.height,fields,hints})}
+ return out}
+async function photoPage(file){const im=await loadImg(file);const c0=fit(im,2000);URL.revokeObjectURL(im.src);const keep={...scan};scan.cur=c0;scan.rot=0;scan.mode='auto';const c=processed();Object.assign(scan,keep);return{blob:await cvBlob(c),w:c.width,h:c.height,fields:[]}}
+async function filesToPages(files){const pages=[];for(const f of files){try{if(/pdf/.test(f.type)||/\.pdf$/i.test(f.name))pages.push(...await pdfPages(f));else if(/^image/.test(f.type))pages.push(await photoPage(f))}catch(e){toast("Ce fichier n'a pas pu être ouvert")}}return pages}
+// choisir une source : photo, fichier, ou Mes papiers
+function pickPages(title){return new Promise(res=>{modal(`<h2>${esc(title)}</h2><button class="btn" id="pc">${svg('cam')}Prendre en photo</button><button class="btn ghost" id="pf">${svg('folder')}Un fichier (PDF ou image)</button><button class="btn ghost" id="pp">${svg('book')}Depuis Mes papiers</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+ el.querySelector('#cx').onclick=()=>{close();res(null)};
+ el.querySelector('#pc').onclick=async()=>{close();const f=await readFile(document.getElementById('fileScan'));if(!f.length)return res(null);toast('Préparation…');res({name:'Photo',pages:await filesToPages(f)})};
+ el.querySelector('#pf').onclick=async()=>{close();const f=await readFile(document.getElementById('fileDoc'));if(!f.length)return res(null);toast('Ouverture du document…');res({name:f[0].name.replace(/\.[^.]+$/,''),pages:await filesToPages(f)})};
+ el.querySelector('#pp').onclick=async()=>{close();const docs=(await all('docs')).sort((a,b)=>b.date-a.date);if(!docs.length){toast('Mes papiers est vide');return res(null)}
+  modal(`<h2>Mes papiers</h2><div class="stackv">${docs.map(d=>`<button class="doc" data-d="${d.id}"><span class="pv" style="background-image:url('${d.thumb}')"></span><span><b>${esc(d.name)}</b><small>${esc(FOLDERS.find(f=>f[0]===d.folder)[1])} · ${d.pages.length} p.</small></span></button>`).join('')}</div><button class="btn ghost" id="cx">Annuler</button>`,(e2,c2)=>{e2.querySelector('#cx').onclick=()=>{c2();res(null)};e2.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=docs.find(x=>x.id===b.dataset.d);c2();res({name:d.name,pages:d.pages.map(p=>({blob:p.blob,w:p.w,h:p.h,fields:[]}))})})})}})})}
+const demGet=async id=>(await all('demarches')).find(d=>d.id===id);
+VIEWS.demarches=async()=>{const ds=(await all('demarches')).sort((a,b)=>b.date-a.date);
+ app.innerHTML=`${bar(face('demarches').name)}<p class="hint">Un papier à remplir, à signer, avec des pièces à joindre ? L'appli vous guide, et tout part en un seul PDF.</p>
+ <button class="btn" id="dnew">${svg('plus')}Nouvelle démarche</button>
+ <div class="stackv" style="margin-top:12px">${ds.map(d=>`<button class="doc" data-go="demarche" data-p="${d.id}"><span class="pv"${d.thumb?` style="background-image:url('${d.thumb}')"`:''}></span><span><b>${esc(d.title)}</b><small>${d.done?'✅ '+esc(trS('Envoyée')):esc(trS('En cours'))} · ${new Date(d.date).toLocaleDateString(LOC())}</small></span></button>`).join('')}</div>
+ <div class="dquick"><button class="btn ghost" data-go="pieces">🪪 <span>Mes pièces<small>RIB, identité, justificatif</small></span></button><button class="btn ghost" data-go="mesinfos">👤 <span>Mes infos<small>Pour remplir tout seul</small></span></button></div>
+ <button class="btn ghost" data-go="organismes" style="margin-top:8px">${svg('home')}Mes organismes et mes accès</button>`;
+ lq('dnew').onclick=()=>modal(`<h2>Nouvelle démarche</h2><label class="field">De quoi s'agit-il ?<input id="dt" placeholder="Ex. : dossier CAF, demande de carte, mutuelle…"></label><button class="btn" id="ok">Continuer</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;
+  el.querySelector('#ok').onclick=async()=>{const t=el.querySelector('#dt').value.trim()||trS('Ma démarche');close();const d={id:uid(),title:t,date:Date.now(),pages:[],items:[],att:[],done:false,step:0};await put('demarches',d);go('assist',d.id)}})};
+async function demThumb(d){if(!d.pages.length){d.thumb='';return}try{const im=await loadImg(d.pages[0].blob);d.thumb=fit(im,240).toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src)}catch(e){}}
+VIEWS.demarche=async()=>{const d=await demGet(param);if(!d){go('demarches');return}freeURLs&&freeURLs();
+ const nf=d.pages.reduce((n,p)=>n+p.fields.length,0),filled=d.pages.reduce((n,p)=>n+p.fields.filter(f=>f.v).length,0),attN=d.att.reduce((n,a)=>n+a.pages.length,0);
+ app.innerHTML=`${bar(d.title,'demarches')}
+ ${d.done?'':`<button class="btn abtn" data-go="assist" data-p="${d.id}">${svg('mic')}Continuer avec l'assistant</button>`}
+ <div class="panel glass demstep"><b>1. ${esc(trS('Le document à remplir'))}</b>${d.pages.length?`<small>${d.pages.length} page(s)${nf?` · ${filled}/${nf} ${esc(trS('cases remplies'))}`:''} · ${d.items.length} ${esc(trS('ajout(s)'))}</small><button class="btn" data-go="remplir" data-p="${d.id}">${svg('pen')}Remplir, signer, dater</button><button class="btn ghost" id="dch">Changer de document</button>`:`<small>Photo du papier, fichier PDF, ou un papier déjà rangé.</small><button class="btn" id="dch">${svg('plus')}Ajouter le document</button>`}</div>
+ <div class="panel glass demstep"><b>2. ${esc(trS('Les pièces à joindre'))}</b><small>Carte d'identité, justificatif de domicile, RIB…</small>
+  <div class="stackv">${d.att.map((a,i)=>`<div class="demat"><span>📎 ${esc(a.name)} <small>(${a.pages.length} p.)</small></span><button class="cbtn" data-rm="${i}" aria-label="Retirer">${svg('trash')}</button></div>`).join('')}</div><button class="btn ghost" id="dat">${svg('plus')}Ajouter une pièce</button></div>
+ <div class="panel glass demstep"><b>3. ${esc(trS('Terminer'))}</b><small>Un seul PDF : le document rempli puis les ${attN} page(s) de pièces.</small>
+  <button class="btn" id="dpdf">${svg('share')}Créer le PDF et l'envoyer</button><button class="btn ghost" id="dkeep">${svg('folder')}Ranger dans Mes papiers</button>
+  <button class="btn ghost" id="ddone">${d.done?'↩ Remettre « en cours »':'✅ Marquer comme envoyée'}</button></div>
+ <button class="btn ghost danger" id="ddel">${svg('trash')}Supprimer cette démarche</button>`;
+ const sv=async()=>{d.date=Date.now();await put('demarches',d)};
+ lq('dch').onclick=async()=>{const r=await pickPages('Le document à remplir');if(!r||!r.pages.length)return;d.pages=r.pages;d.items=[];await demThumb(d);await sv();const n=r.pages.reduce((n,p)=>n+p.fields.length,0);toast(n?n+' '+trS('cases à remplir trouvées'):trS('Document ajouté'));render()};
+ lq('dat').onclick=async()=>{const r=await pickPages('Ajouter une pièce');if(!r||!r.pages.length)return;modal(`<h2>Nom de la pièce</h2><label class="field">Nom<input id="an" value="${esc(r.name)}"></label><button class="btn" id="ok">Ajouter</button>`,(el,close)=>{el.querySelector('#ok').onclick=async()=>{d.att.push({name:el.querySelector('#an').value.trim()||r.name,pages:r.pages.map(p=>({blob:p.blob,w:p.w,h:p.h}))});close();await sv();render()}})};
+ app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{d.att.splice(+b.dataset.rm,1);await sv();render()});
+ lq('dpdf').onclick=async()=>{if(!d.pages.length&&!d.att.length){toast('Ajoutez d\'abord un document ou une pièce');return}toast('Préparation du PDF…');shareFile(new File([await demPdf(d)],fileName(d.title),{type:'application/pdf'}))};
+ lq('dkeep').onclick=()=>modal(`<h2>Ranger dans Mes papiers</h2><label class="field">Dossier<select id="fo">${FOLDERS.filter(f=>f[0]!=='sante').map(f=>`<option value="${f[0]}"${f[0]==='divers'?' selected':''}>${f[1]}</option>`).join('')}</select></label><button class="btn" id="ok">Ranger</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelector('#ok').onclick=async()=>{const pages=await demPageImgs(d);if(!pages.length)return;const im=await loadImg(pages[0].blob);const thumb=fit(im,240).toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src);await put('docs',{id:uid(),folder:el.querySelector('#fo').value,name:d.title,date:Date.now(),pages,thumb});close();toast('Rangé dans Mes papiers')}});
+ lq('ddone').onclick=async()=>{d.done=!d.done;await sv();render()};
+ lq('ddel').onclick=async()=>{if(await ask('Supprimer « '+d.title+' » ?','La démarche et ses pièces seront effacées de l\'appli. Ce qui est rangé dans Mes papiers reste.','Oui, supprimer',true)){await del('demarches',d.id);go('demarches')}}};
+// dessine une page avec ce qu'on a écrit, signé, coché
+async function demDraw(d,i){const p=d.pages[i],im=await loadImg(p.blob),c=document.createElement('canvas');c.width=p.w;c.height=p.h;const g=c.getContext('2d');g.drawImage(im,0,0,p.w,p.h);URL.revokeObjectURL(im.src);
+ const ink='#13306b';g.fillStyle=ink;g.strokeStyle=ink;g.textBaseline='middle';
+ for(const f of p.fields){if(!f.v)continue;const x=f.x*p.w,y=f.y*p.h,w=f.w*p.w,h=f.h*p.h;
+  if(f.t==='cb'){g.lineWidth=Math.max(2,h*.12);g.beginPath();g.moveTo(x+w*.2,y+h*.2);g.lineTo(x+w*.8,y+h*.8);g.moveTo(x+w*.8,y+h*.2);g.lineTo(x+w*.2,y+h*.8);g.stroke();continue}
+  let fs=Math.min(h*.72,p.w*.022);g.font=`${fs}px Helvetica,Arial,sans-serif`;while(g.measureText(f.v).width>w-4&&fs>8){fs*=.92;g.font=`${fs}px Helvetica,Arial,sans-serif`}g.fillText(f.v,x+3,y+h/2,w-4)}
+ for(const it of d.items.filter(x=>x.p===i)){const x=it.x*p.w,y=it.y*p.h;
+  if(it.t==='sig'||it.t==='par'){const src=await kvGet(it.t);if(!src)continue;const si=await new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=src});if(!si)continue;const w=it.s*p.w,h=w*si.height/si.width;g.drawImage(si,x-w/2,y-h/2,w,h);continue}
+  if(it.t==='x'){const s=it.s*p.w;g.lineWidth=Math.max(2,s*.12);g.beginPath();g.moveTo(x-s/2,y-s/2);g.lineTo(x+s/2,y+s/2);g.moveTo(x+s/2,y-s/2);g.lineTo(x-s/2,y+s/2);g.stroke();continue}
+  g.font=`${it.s*p.w}px Helvetica,Arial,sans-serif`;String(it.v).split('\n').forEach((l,k)=>g.fillText(l,x,y+k*it.s*p.w*1.25))}
+ return c}
+async function demPageImgs(d){const out=[];for(let i=0;i<d.pages.length;i++){const c=await demDraw(d,i);out.push({blob:await cvBlob(c),w:c.width,h:c.height})}for(const a of d.att)out.push(...a.pages);return out}
+async function demPdf(d){return makePdf(await demPageImgs(d))}
+// Remplir : outils puis toucher la page
+let DEMP=0,DEMT='';
+const DTOOLS=[['txt','Écrire','pen'],['date','Date','cal'],['sig','Signer','sign'],['par','Parapher','sign'],['x','Cocher','check']];
+VIEWS.remplir=async()=>{const d=await demGet(param);if(!d||!d.pages.length){go('demarche',param);return}DEMP=Math.min(DEMP,d.pages.length-1);const p=d.pages[DEMP],url=URL.createObjectURL(p.blob);
+ const empty=d.pages.reduce((n,q)=>n+q.fields.filter(f=>!f.v&&f.t==='tx').length,0);
+ app.innerHTML=`${bar(trS('Remplir')+' · '+d.title,'demarche')}
+ ${empty?`<button class="btn" id="dguide">${svg('mic')}Remplir les cases une par une (${empty})</button>`:''}
+ <div class="demtools">${DTOOLS.map(t=>`<button data-tool="${t[0]}" aria-pressed="${DEMT===t[0]}">${svg(t[2])}<span>${t[1]}</span></button>`).join('')}</div>
+ <p class="hint" id="dhint">${DEMT?'Touchez l\'endroit de la page où le mettre.':'Choisissez un outil, puis touchez l\'endroit de la page. Touchez un ajout pour le changer. Vous pouvez aussi le faire glisser.'}</p>
+ <div class="dempage" id="dpg"><img src="${url}" alt="Page ${DEMP+1}" draggable="false"><div class="demov" id="dov"></div></div>
+ <div class="row dempager"><button class="btn ghost" id="dpv"${DEMP?'':' disabled'}>‹</button><b>Page ${DEMP+1} / ${d.pages.length}</b><button class="btn ghost" id="dnx"${DEMP<d.pages.length-1?'':' disabled'}>›</button></div>
+ <button class="btn ghost" id="dparall">${svg('sign')}Parapher toutes les pages</button><button class="btn ghost" id="dsigs">Refaire ma signature ou mon paraphe</button>`;
+ {const bk=app.querySelector('.bar [data-go]');if(bk)bk.dataset.p=d.id}
+ const sv=async()=>{d.date=Date.now();await put('demarches',d)};const pg=lq('dpg'),ov=lq('dov');
+ const draw=async()=>{const W=pg.clientWidth;let h='';
+  p.fields.forEach((f,k)=>{h+=`<button class="demf${f.v?' on':''}" data-f="${k}" style="left:${f.x*100}%;top:${f.y*100}%;width:${f.w*100}%;height:${f.h*100}%;font-size:${Math.min(f.h*W*p.h/p.w*.7,W*.022)}px" title="${esc(f.label)}">${f.t==='cb'?(f.v?'✕':''):esc(f.v)}</button>`});
+  for(const[k,it]of d.items.entries()){if(it.p!==DEMP)continue;const st=`left:${it.x*100}%;top:${it.y*100}%`;
+   if(it.t==='sig'||it.t==='par'){const src=await kvGet(it.t);h+=`<div class="demi img" data-i="${k}" style="${st};width:${it.s*100}%"><img src="${src||''}" alt=""></div>`}
+   else if(it.t==='x')h+=`<div class="demi x" data-i="${k}" style="${st};font-size:${it.s*W}px">✕</div>`;
+   else h+=`<div class="demi txt" data-i="${k}" style="${st};font-size:${it.s*W}px">${esc(it.v).replace(/\n/g,'<br>')}</div>`}
+  ov.innerHTML=h;
+  ov.querySelectorAll('[data-f]').forEach(b=>b.onclick=e=>{e.stopPropagation();fieldSheet(+b.dataset.f)});
+  ov.querySelectorAll('[data-i]').forEach(el=>{const it=d.items[+el.dataset.i];let moved=false,sx,sy,ox,oy;
+   el.onpointerdown=e=>{e.stopPropagation();el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;ox=it.x;oy=it.y;moved=false;
+    el.onpointermove=m=>{const r=pg.getBoundingClientRect(),dx=(m.clientX-sx)/r.width,dy=(m.clientY-sy)/r.height;if(Math.abs(dx)+Math.abs(dy)>.01)moved=true;if(moved){it.x=Math.max(0,Math.min(1,ox+dx));it.y=Math.max(0,Math.min(1,oy+dy));el.style.left=it.x*100+'%';el.style.top=it.y*100+'%'}};
+    el.onpointerup=async()=>{el.onpointermove=null;if(moved)await sv();else itemSheet(+el.dataset.i)}}})};
+ const fieldSheet=k=>{const f=p.fields[k];if(f.t==='cb'){f.v=f.v?'':'x';sv();draw();return}
+  modal(`<h2>${esc(f.label||trS('Case à remplir'))}</h2><label class="field">Votre réponse<textarea id="fv" rows="2">${esc(f.v)}</textarea></label><button class="btn" id="ok">C'est bon</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelector('#ok').onclick=async()=>{f.v=el.querySelector('#fv').value.trim();close();await sv();draw()};setTimeout(()=>el.querySelector('#fv').focus(),100)})};
+ const itemSheet=k=>{const it=d.items[k];modal(`<h2>${it.t==='txt'?esc(trS('Texte')):it.t==='date'?'Date':it.t==='x'?esc(trS('Croix')):it.t==='sig'?esc(trS('Signature')):esc(trS('Paraphe'))}</h2>${it.t==='txt'||it.t==='date'?`<label class="field">Texte<textarea id="iv" rows="2">${esc(it.v)}</textarea></label>`:''}
+  <div class="row"><button class="btn ghost" id="sm">${esc(trS('Plus petit'))}</button><button class="btn ghost" id="bg">${esc(trS('Plus grand'))}</button></div><button class="btn" id="ok">C'est bon</button><button class="btn ghost danger" id="rm">${svg('trash')}Enlever</button>`,(el,close)=>{
+  el.querySelector('#sm').onclick=()=>{it.s*=.85;sv();draw()};el.querySelector('#bg').onclick=()=>{it.s*=1.18;sv();draw()};
+  el.querySelector('#ok').onclick=async()=>{const t=el.querySelector('#iv');if(t)it.v=t.value;close();await sv();draw()};
+  el.querySelector('#rm').onclick=async()=>{d.items.splice(k,1);close();await sv();draw()}})};
+ app.querySelectorAll('[data-tool]').forEach(b=>b.onclick=async()=>{const t=b.dataset.tool;if((t==='sig'||t==='par')&&!await kvGet(t)){if(!await sigPad(t))return}DEMT=DEMT===t?'':t;app.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===DEMT));lq('dhint').textContent=trS(DEMT?'Touchez l\'endroit de la page où le mettre.':'Choisissez un outil, puis touchez l\'endroit de la page.')});
+ pg.onclick=async e=>{if(!DEMT)return;const r=pg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;const t=DEMT;
+  const add=async it=>{d.items.push({p:DEMP,x,y,...it});await sv();draw()};
+  if(t==='date')return add({t:'txt',v:new Date().toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'numeric'}),s:.022});
+  if(t==='x')return add({t:'x',s:.025});if(t==='sig')return add({t:'sig',s:.28});if(t==='par')return add({t:'par',s:.1});
+  modal(`<h2>Écrire ici</h2><label class="field">Dites ou écrivez le texte<textarea id="iv" rows="2"></textarea></label><button class="btn" id="ok">Mettre sur la page</button><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelector('#ok').onclick=async()=>{const v=el.querySelector('#iv').value.trim();close();if(v)await add({t:'txt',v,s:.022})};setTimeout(()=>el.querySelector('#iv').focus(),100)})};
+ lq('dpv').onclick=()=>{DEMP--;render()};lq('dnx').onclick=()=>{DEMP++;render()};
+ lq('dparall').onclick=async()=>{if(!await kvGet('par')&&!await sigPad('par'))return;d.items=d.items.filter(x=>!(x.t==='par'&&x.auto));d.pages.forEach((_,i)=>d.items.push({p:i,x:.88,y:.95,t:'par',s:.1,auto:1}));await sv();toast(trS('Paraphe ajouté sur')+' '+d.pages.length+' page(s)');draw()};
+ lq('dsigs').onclick=()=>modal(`<h2>Refaire</h2><button class="btn" id="s1">${svg('sign')}Ma signature</button><button class="btn ghost" id="s2">${svg('sign')}Mon paraphe</button><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close;el.querySelector('#s1').onclick=async()=>{close();if(await sigPad('sig'))draw()};el.querySelector('#s2').onclick=async()=>{close();if(await sigPad('par'))draw()}});
+ if(lq('dguide'))lq('dguide').onclick=()=>demGuide(d,sv);
+ const img=pg.querySelector('img');if(img.complete)draw();else img.onload=draw};
+// pas à pas : chaque case vide, son nom lu à voix haute, réponse dictée
+async function demGuide(d,sv){const list=[];d.pages.forEach((p,i)=>p.fields.forEach((f,k)=>{if(!f.v&&f.t==='tx')list.push([i,k])}));if(!list.length){toast('Toutes les cases sont remplies');return}let n=0;
+ const step=()=>{if(n>=list.length){toast('Fini ! Vérifiez la page, puis signez.');render();return}const[i,k]=list[n],f=d.pages[i].fields[k];
+  modal(`<p class="hint">${n+1} / ${list.length} · Page ${i+1}</p><h2>${esc(f.label||trS('Case à remplir'))}</h2><label class="field">Votre réponse<textarea id="fv" rows="2"></textarea></label><button class="btn" id="ok">Suivant</button><button class="btn ghost" id="sk">Passer cette case</button><button class="btn ghost" id="cx">Arrêter</button>`,(el,close)=>{
+   if(f.label&&S.speak!==false)txSay(f.label,txMe());
+   el.querySelector('#ok').onclick=async()=>{f.v=el.querySelector('#fv').value.trim();await sv();close();n++;step()};el.querySelector('#sk').onclick=()=>{close();n++;step()};el.querySelector('#cx').onclick=()=>{close();render()};setTimeout(()=>el.querySelector('#fv').focus(),100)})};step()}
+// signature ou paraphe au doigt, gardé sur le téléphone seulement
+function sigPad(kind){return new Promise(res=>{modal(`<h2>${kind==='sig'?esc(trS('Votre signature')):esc(trS('Votre paraphe (vos initiales)'))}</h2><p class="hint">Signez avec le doigt dans le cadre. Elle reste sur ce téléphone.</p><canvas class="lgpad sigpad" id="sp"></canvas><div class="row"><button class="btn ghost" id="er">Effacer</button><button class="btn" id="ok">C'est ma signature</button></div><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+ const cv=el.querySelector('#sp'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=kind==='sig'?Math.min(240,w*.5):Math.min(200,w*.45);cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.lineCap='round';g.lineJoin='round';g.strokeStyle='#13306b';g.lineWidth=3.2;let on=false,any=false;
+ const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.onpointerdown=e=>{on=true;any=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);g.beginPath();g.moveTo(x,y)};cv.onpointermove=e=>{if(!on)return;const[x,y]=pos(e);g.lineTo(x,y);g.stroke()};cv.onpointerup=cv.onpointercancel=()=>on=false;
+ el.querySelector('#er').onclick=()=>{g.clearRect(0,0,w,h);any=false};el.querySelector('#cx').onclick=()=>{close();res(false)};
+ el.querySelector('#ok').onclick=async()=>{if(!any){toast('Signez d\'abord dans le cadre');return}
+  const d=g.getImageData(0,0,cv.width,cv.height).data;let x0=cv.width,y0=cv.height,x1=0,y1=0;for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(d[(y*cv.width+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const m=8,c=document.createElement('canvas');c.width=Math.max(1,x1-x0+2*m);c.height=Math.max(1,y1-y0+2*m);c.getContext('2d').drawImage(cv,x0-m,y0-m,c.width,c.height,0,0,c.width,c.height);
+  await kvSet(kind,c.toDataURL('image/png'));close();toast(trS('Enregistré sur ce téléphone'));res(true)}})})}
+/* Mes organismes : site, téléphone, numéro d'adhérent ; le mot de passe reste dans le coffre du téléphone */
+const ORG_FR=[['FranceConnect (un seul accès : impôts, Ameli, CAF, retraite…)','https://franceconnect.gouv.fr',''],['CAF','https://www.caf.fr','3230'],['Ameli (Assurance maladie)','https://www.ameli.fr','3646'],['Impôts','https://www.impots.gouv.fr','0809 401 401'],['Assurance retraite','https://www.lassuranceretraite.fr','3960'],['France Travail','https://www.francetravail.fr','3949'],['ANTS (carte, passeport, permis)','https://ants.gouv.fr','3400'],['Service-public.fr','https://www.service-public.fr','']];
+const orgFr=()=>['fr','re','antilles'].includes(S.region||'fr');
+VIEWS.organismes=async()=>{if(S.orgs&&!S.orgFC&&orgFr()){S.orgFC=1;if(!S.orgs.some(o=>/franceconnect/i.test(o.url)))S.orgs.unshift({id:uid(),name:ORG_FR[0][0],url:ORG_FR[0][1],tel:'',num:'',login:'',note:''});save()}
+ if(!S.orgs){S.orgFC=1;S.orgs=orgFr()?ORG_FR.map(o=>({id:uid(),name:o[0],url:o[1],tel:o[2],num:'',login:'',note:''})):[];save()}
+ app.innerHTML=`${bar('Mes organismes','demarches')}
+ <button class="panel glass pwtip" id="pwg"><span>🔐</span><span><b>Vos mots de passe : un seul geste</b><small>Rangez-les dans le coffre du téléphone (Google ou Bitwarden). Ensuite, votre empreinte, votre visage ou un code suffit pour vous connecter. Touchez pour le guide.</small></span></button>
+ <div class="stackv">${S.orgs.map((o,i)=>`<div class="panel glass org"><b>${esc(o.name)}</b>${o.num?`<small>N° : <span translate="no">${esc(o.num)}</span></small>`:''}${o.login?`<small>${esc(trS('Identifiant'))} : <span translate="no">${esc(o.login)}</span></small>`:''}${o.note?`<small>${esc(o.note)}</small>`:''}
+  <div class="orgbtns">${o.url?`<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener">${svg('eye')}Se connecter</a>`:''}${o.tel?`<a class="btn ghost" href="${telHref(o.tel)}">${svg('phone')}Appeler</a>`:''}${o.num||o.login?`<button class="btn ghost" data-cp="${i}">Copier mon n°</button>`:''}<button class="btn ghost" data-ed="${i}">${svg('pen')}Modifier</button></div></div>`).join('')}</div>
+ <button class="btn" id="oadd" style="margin-top:12px">${svg('plus')}Ajouter un organisme</button>`;
+ lq('pwg').onclick=pwGuide;
+ app.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const o=S.orgs[+b.dataset.cp];try{await navigator.clipboard.writeText(o.num||o.login);toast('Copié : collez-le sur le site')}catch(e){toast(o.num||o.login)}});
+ const edit=i=>{const o=i>=0?S.orgs[i]:{id:uid(),name:'',url:'',tel:'',num:'',login:'',note:''};
+  modal(`<h2>${i>=0?esc(o.name):esc(trS('Nouvel organisme'))}</h2><label class="field">Nom<input id="on" value="${esc(o.name)}" placeholder="Ex. : ma mutuelle"></label><label class="field">Site internet<input id="ou" inputmode="url" value="${esc(o.url)}" placeholder="https://…"></label><label class="field">Téléphone<input id="ot" inputmode="tel" value="${esc(o.tel)}"></label>
+  <label class="field">Mon numéro (adhérent, allocataire, client…)<input id="om" inputmode="text" value="${esc(o.num)}" data-nomic></label><label class="field">Mon identifiant (pas le mot de passe)<input id="ol" value="${esc(o.login)}" data-nomic></label><label class="field">Note<input id="oo" value="${esc(o.note)}"></label>
+  <p class="hint">⚠️ Ne notez jamais votre mot de passe ici : il va dans le coffre du téléphone.</p><button class="btn" id="ok">Enregistrer</button>${i>=0?`<button class="btn ghost danger" id="rm">${svg('trash')}Supprimer</button>`:''}<button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
+  el.querySelector('#cx').onclick=close;if(el.querySelector('#rm'))el.querySelector('#rm').onclick=()=>{S.orgs.splice(i,1);save();close();render()};
+  el.querySelector('#ok').onclick=()=>{const v=id=>el.querySelector(id).value.trim();o.name=v('#on')||trS('Organisme');let u=v('#ou');if(u&&!/^https?:\/\//.test(u))u='https://'+u;o.url=u;o.tel=v('#ot');o.num=v('#om');o.login=v('#ol');o.note=v('#oo');if(i<0)S.orgs.push(o);save();close();render()}})};
+ app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>edit(+b.dataset.ed));lq('oadd').onclick=()=>edit(-1)};
+function pwGuide(){const and=/android/i.test(navigator.userAgent),ios=isIOS;
+ modal(`<h2>Vos mots de passe, en sécurité</h2><p>Le plus simple et le plus sûr : un coffre à mots de passe. Il les garde chiffrés, les remplit tout seul sur les sites, et vous ne retenez plus qu'un geste : <b>empreinte, visage ou code</b>.</p>
+ <h3>${and?'Sur ce téléphone Android':ios?'Sur cet iPhone':'Sur le téléphone'} (gratuit, déjà installé)</h3>
+ <ol class="pwsteps">${ios?`<li>Ouvrez <b>Réglages</b>, puis <b>Mots de passe</b> (ou l'app <b>Mots de passe</b>).</li><li>Activez <b>Face ID</b> ou <b>Touch ID</b> pour les mots de passe.</li><li>Dans <b>Remplissage automatique</b>, laissez « Mots de passe » activé.</li><li>À la prochaine connexion sur un site, acceptez « Enregistrer le mot de passe ».</li>`
+ :`<li>Ouvrez <b>Paramètres</b>, puis <b>Google</b>, puis <b>Remplissage automatique</b>.</li><li>Choisissez <b>Gestionnaire de mots de passe Google</b>.</li><li>Dans ses réglages, activez <b>Utiliser le verrouillage de l'écran</b> (empreinte, visage ou code).</li><li>À la prochaine connexion sur un site, touchez « Enregistrer » quand Google le propose.</li>`}</ol>
+ <h3>Ou avec Bitwarden (gratuit, sur tous les appareils)</h3><ol class="pwsteps"><li>Installez <b>Bitwarden</b> depuis ${ios?"l'App Store":'le Play Store'}.</li><li>Créez un compte avec <b>un seul mot de passe principal</b>, très long, écrit sur un papier rangé à la maison.</li><li>Activez le déverrouillage par <b>empreinte ou visage</b>.</li><li>Activez le <b>remplissage automatique</b> (Bitwarden vous guide).</li><li>Ajoutez vos comptes : CAF, Ameli, impôts, banque…</li></ol>
+ ${orgFr()?`<h3>Impôts, Ameli, CAF, retraite : un seul accès</h3><ol class="pwsteps"><li>Sur ces sites, touchez le bouton bleu <b>« S'identifier avec FranceConnect »</b>.</li><li>Choisissez un compte que vous avez déjà, par exemple <b>impots.gouv</b> ou <b>ameli</b> : un seul mot de passe pour tous ces sites.</li><li>Encore plus simple : l'app <b>France Identité</b> (avec la nouvelle carte d'identité) ou <b>L'Identité Numérique La Poste</b> : on se connecte avec un code à 4 ou 6 chiffres.</li></ol>`:''}
+ <p class="hint">Ensuite, dans « Mes organismes », touchez « Se connecter » : le site s'ouvre et le coffre propose de remplir l'identifiant et le mot de passe après votre empreinte. Un enfant peut faire ces réglages une fois pour son parent.</p>
+ <button class="btn" id="cx">J'ai compris</button>`,(el,close)=>{el.querySelector('#cx').onclick=close})}
+
+/* ---------- Ma journée : le résumé du jour, la liste à faire, les urgences, le courrier lu à voix haute ---------- */
+const URG=/\b(urgent|urgence|au secours|hopital|accident|tombe|tombee|malaise|pompiers|samu|appelle[- ]?moi vite|rappelle[- ]?moi vite|vite|emergency|help|asap|urgente|socorro|ajuda)\b/;
+const isUrg=p=>p.kind==='urgent'||(!!p.text&&URG.test(norm(p.text)));
+const dayKey=(t=Date.now())=>zparts(Intl.DateTimeFormat().resolvedOptions().timeZone,t).day;
+const todos=()=>{S.todo=S.todo||[];return S.todo};
+const todoDue=()=>{const d=dayKey();return todos().filter(t=>!t.done&&(!t.due||t.due<=d))};
+async function urgAlert(){if(!F||!FD.feed||ovlOn)return false;const seen=(await kvGet('urgSeen'))||0;const p=FD.feed.find(x=>!x.mine&&x.created>seen&&isUrg(x));if(!p)return false;
+ const c=S.contacts.find(c=>c.tel&&p.author&&norm(c.name).split(' ')[0]===norm(p.author).split(' ')[0]);
+ overlay(`<div class="ovl-ic">🚨</div><p class="who">${esc(trS('Urgent'))} · ${esc(p.author||trS('la famille'))}</p>${postMedia(p,true)}${p.text?`<h1 class="txt">${esc(p.text)}</h1>`:''}
+  <button class="big" id="ok">J'ai vu, je m'en occupe</button>${c?`<a class="small" id="cl" href="${telHref(c.tel)}">${esc(trS('Appeler'))} ${esc(c.name)}</a>`:`<button class="small" id="cl">Répondre</button>`}`,(o,close)=>{o.classList.add('urg');
+  const ack=async()=>{await kvSet('urgSeen',p.created);try{await chatSend("✅ Message bien reçu, je m'en occupe.")}catch(e){}};
+  o.querySelector('#ok').onclick=async()=>{await ack();close()};const cl=o.querySelector('#cl');if(cl.tagName==='BUTTON')cl.onclick=async()=>{await kvSet('urgSeen',p.created);close();go('discussion')};else cl.addEventListener('click',()=>{kvSet('urgSeen',p.created);setTimeout(close,300)})});return true}
+async function journeeData(){const d=dayKey(),out={urg:[],rem:[],todo:todoDue(),msgs:0,dem:[],fetes:[]};
+ if(F&&FD.feed){const us=(await kvGet('urgSeen'))||0,fs=(await kvGet('famSeen'))||0;out.urg=FD.feed.filter(x=>!x.mine&&isUrg(x)&&x.created>us);out.msgs=FD.feed.filter(x=>!x.mine&&x.created>fs).length;
+  out.rem=(FD.rem||[]).filter(r=>!r.done_at&&zparts(famTz(),r.at).day===zparts(famTz()).day).sort((a,b)=>a.at-b.at)}
+ out.dem=(await all('demarches')).filter(x=>!x.done);try{out.fetes=upcoming(1)}catch(e){}return out}
+async function journeeBan(){if(!S.tiles.journee)return;const el=document.getElementById('hx');if(!el)return;const j=await journeeData();const n=j.urg.length+j.rem.length+j.todo.length;const seen=(await kvGet('jSeen'))===dayKey();
+ if(!n&&seen)return;el.insertAdjacentHTML('afterbegin',`<button class="instb soft jban${j.urg.length?' urg':''}" data-go="journee">${svg('soleil')}<span><b>${esc(face('journee').name)}${n?' · '+n+' '+esc(trS(n>1?'choses':'chose')):''}</b><small>${j.urg.length?'🚨 '+esc(trS('Un message urgent')):esc(trS('Touchez pour voir votre journée'))}</small></span></button>`)}
+const fmtDue=d=>{if(!d)return'';const t=dayKey(),tm=dayKey(Date.now()+864e5);if(d<t)return trS('En retard');if(d===t)return trS("Aujourd'hui");if(d===tm)return trS('Demain');const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})};
+VIEWS.journee=async()=>{kvSet('jSeen',dayKey());const j=await journeeData(),t=dayKey(),later=todos().filter(x=>!x.done&&x.due&&x.due>t).sort((a,b)=>a.due<b.due?-1:1);
+ const sec=(ic,title,body)=>`<div class="panel glass jsec"><h2><span>${ic}</span>${esc(trS(title))}</h2>${body}</div>`;
+ const tdRow=x=>`<div class="jtodo${x.done?' done':''}"><button class="jchk" data-td="${x.id}" aria-label="Fait">${x.done?'✓':''}</button><span>${esc(x.t)}${x.due?` <small class="${x.due<t?'late':''}">${esc(fmtDue(x.due))}</small>`:''}</span><button class="cbtn" data-tdx="${x.id}" aria-label="Supprimer">${svg('trash')}</button></div>`;
+ app.innerHTML=`${bar(face('journee').name)}<p class="jdate">${esc(cap(today()))}</p>
+ <button class="btn" id="jsay">${svg('play')}Écouter ma journée</button>
+ ${j.urg.length?sec('🚨','Urgent',j.urg.map(p=>`<button class="jline urg" data-go="discussion"><b>${esc(p.author||'')}</b> ${esc(p.text||trS('Message'))}</button>`).join('')):''}
+ ${j.rem.length?sec('⏰','Rappels de la famille',j.rem.map(r=>`<div class="jline"><b>${esc(fmtHM(r.at))}</b> ${esc(r.title)}</div>`).join('')):''}
+ ${sec('✅','À faire',`${j.todo.map(tdRow).join('')||`<p class="hint">Rien d'urgent à faire aujourd'hui.</p>`}
+  <div class="jadd"><input id="tdt" placeholder="Ajouter : appeler la CAF, payer la facture…"><select id="tdd" aria-label="Pour quand ?"><option value="0">Aujourd'hui</option><option value="1">Demain</option><option value="7">Dans une semaine</option><option value="">Sans date</option></select><button class="btn" id="tda">${svg('plus')}Ajouter</button></div>
+  ${later.length?`<details class="jlater"><summary>${esc(trS('Plus tard'))} (${later.length})</summary>${later.map(tdRow).join('')}</details>`:''}`)}
+ ${F?sec('💬','À répondre',`<button class="jline" data-go="discussion">${j.msgs?`<b>${j.msgs}</b> ${esc(trS(j.msgs>1?'nouveaux messages de la famille':'nouveau message de la famille'))}`:esc(trS('Pas de nouveau message'))}</button>`):''}
+ ${j.dem.length?sec('📄','Démarches en cours',j.dem.map(x=>`<button class="jline" data-go="demarche" data-p="${x.id}">${esc(x.title)}</button>`).join('')):''}
+ ${j.fetes.length?sec('🎉',"Aujourd'hui",j.fetes.map(e=>`<div class="jline">${esc(e.n)}</div>`).join('')):''}
+ ${sec('✉️','Le courrier',`<p class="hint">Une lettre reçue ? Prenez-la en photo : l'appli la lit à voix haute, repère les dates et ce qui semble important.</p><button class="btn" id="jmail">${svg('cam')}Lire un courrier</button>`)}`;
+ lq('tda').onclick=()=>{const v=lq('tdt').value.trim();if(!v)return;const o=lq('tdd').value;todos().push({id:uid(),t:v,due:o===''?'':dayKey(Date.now()+(+o)*864e5),done:0});save();render()};
+ app.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{const x=todos().find(z=>z.id===b.dataset.td);if(!x)return;x.done=x.done?0:Date.now();save();if(x.done)toast(trS('Bravo !'));render()});
+ app.querySelectorAll('[data-tdx]').forEach(b=>b.onclick=()=>{S.todo=todos().filter(z=>z.id!==b.dataset.tdx);save();render()});
+ lq('jmail').onclick=courrier;
+ lq('jsay').onclick=()=>{const p=[`${trS('Bonjour')}${S.name?' '+S.name:''}. ${trS("Nous sommes le")} ${today()}.`];
+  if(j.urg.length)p.push(`${trS('Attention, message urgent de')} ${j.urg[0].author||''} : ${j.urg[0].text||''}.`);
+  j.rem.forEach(r=>p.push(`${trS('Rappel à')} ${fmtHM(r.at)} : ${r.title}.`));
+  if(j.todo.length)p.push(`${trS('À faire')} : ${j.todo.map(x=>x.t).join(', ')}.`);else p.push(trS("Rien d'urgent à faire aujourd'hui."));
+  if(j.msgs)p.push(`${j.msgs} ${trS(j.msgs>1?'nouveaux messages de la famille':'nouveau message de la famille')}.`);
+  if(j.dem.length)p.push(`${trS('Démarches en cours')} : ${j.dem.map(x=>x.title).join(', ')}.`);
+  j.fetes.forEach(e=>p.push(e.n+'.'));txSay(p.join(' '),txMe())}};
+// Courrier papier : lecture du texte sur le téléphone (Tesseract, rien n'est envoyé)
+let OCRW=null,OCRL='';
+async function ocrWorker(){const l={fr:'fra',en:'eng',es:'spa',pt:'por'}[txMe()]||'fra',langs=l==='eng'?'eng':l+'+eng';if(OCRW&&OCRL===langs)return OCRW;if(OCRW){await OCRW.terminate();OCRW=null}
+ await new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src='lib/ocr/tesseract.min.js';sc.onload=res;sc.onerror=rej;document.head.append(sc)});
+ const base=new URL('lib/ocr/',location.href).href;OCRW=await Tesseract.createWorker(langs,1,{workerPath:base+'worker.min.js',corePath:base,langPath:base+'lang',workerBlobURL:false});OCRL=langs;return OCRW}
+const MOIS_N={janvier:1,fevrier:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,septembre:9,octobre:10,novembre:11,decembre:12,january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12,enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,octubre:10,noviembre:11,diciembre:12,janeiro:1,fevereiro:2,marco:3,maio:5,junho:6,julho:7,setembro:9,outubro:10,novembro:11,dezembro:12};
+function mailDates(text){const n=norm(text),out=[],add=(d,m,y,i)=>{y=+y||new Date().getFullYear();if(y<100)y+=2000;if(m<1||m>12||d<1||d>31)return;const k=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const ctx=n.slice(Math.max(0,i-60),i+30).replace(/\s+/g,' ').trim();if(!out.find(o=>o.k===k))out.push({k,ctx})};
+ for(const m of n.matchAll(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/g))add(+m[1],+m[2],m[3],m.index);
+ for(const m of n.matchAll(/\b(1er|\d{1,2})\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|janeiro|fevereiro|marco|maio|junho|julho|setembro|outubro|novembro|dezembro)\s*(\d{4})?/g))add(m[1]==="1er"?1:+m[1],MOIS_N[m[2]],m[3],m.index);
+ const t=dayKey();return out.sort((a,b)=>(a.k<t)-(b.k<t)||(a.k<b.k?-1:1))}
+const IMPORTANT=/(mise en demeure|dernier avis|derniere relance|relance|impaye|huissier|commissaire de justice|resiliation|date limite|avant le|a payer|echeance|penalite|majoration|convocation|rendez-vous|a renvoyer|a retourner|pieces justificatives|controle|redressement|final notice|overdue|deadline|payment due|vencimiento|prazo)/;
+async function courrier(){const files=await readFile(document.getElementById('fileScan'));if(!files.length)return;
+ const m=modal(`<h2>Lecture du courrier…</h2><p class="hint" id="ocp">La première fois, l'appli prépare son outil de lecture (quelques secondes). Tout reste sur ce téléphone.</p><div class="lgprog"><i id="ocb" style="width:5%"></i></div>`);
+ let pages,text='';try{pages=await filesToPages(files);const w=await ocrWorker();for(let i=0;i<pages.length;i++){const b=document.getElementById('ocb');if(b)b.style.width=Math.round(10+80*i/pages.length)+'%';const r=await w.recognize(pages[i].blob);text+=(i?'\n\n':'')+r.data.text}}
+ catch(e){m.remove();toast("La lecture n'a pas marché : essayez une photo plus nette, bien à plat");return}
+ m.remove();text=text.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();if(!text){toast("Je n'ai pas trouvé de texte : reprenez la photo de plus près");return}
+ const dates=mailDates(text),imp=IMPORTANT.test(norm(text)),first=(text.split('\n').find(l=>l.trim().length>3)||trS('Courrier')).slice(0,60),t=dayKey();
+ modal(`<h2>${esc(trS('Le courrier'))}</h2>${imp?`<p class="jimp">⚠️ Ce courrier semble important : il parle d'une date limite, d'un paiement ou d'une relance.</p>`:''}
+  <button class="btn" id="cs">${svg('play')}Lire à voix haute</button>
+  ${dates.length?`<div class="label">Dates trouvées</div>${dates.slice(0,6).map((d,i)=>`<div class="jline jdt"><span><b>${esc(d.k<t?trS('Date passée'):fmtDue(d.k))}</b> <small>${esc(d.k.split('-').reverse().join('/'))}</small><br><small>… ${esc(d.ctx)} …</small></span>${d.k>=t?`<button class="btn ghost" data-dr="${i}">${svg('bell')}Me le rappeler</button>`:''}</div>`).join('')}`:''}
+  <details class="jtext"><summary>${esc(trS('Voir le texte lu'))}</summary><pre translate="no">${esc(text)}</pre></details>
+  <div class="row"><button class="btn ghost" id="ck">${svg('folder')}Ranger dans Mes papiers</button><button class="btn ghost" id="cd">${svg('sign')}En faire une démarche</button></div><button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{
+  el.querySelector('#cx').onclick=()=>{speechSynthesis&&speechSynthesis.cancel();close()};el.querySelector('#cs').onclick=()=>txSay(text.slice(0,4000),txMe());
+  el.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{const d=dates[+b.dataset.dr];todos().push({id:uid(),t:(imp?'⚠️ ':'')+trS('Courrier')+' : '+first,due:d.k<=t?t:dayKey(Date.parse(d.k+'T12:00:00')-864e5),done:0});save();b.disabled=true;b.textContent=trS('Ajouté à « À faire » (la veille)')});
+  el.querySelector('#ck').onclick=async()=>{const im=await loadImg(pages[0].blob);const thumb=fit(im,240).toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src);await put('docs',{id:uid(),folder:'divers',name:first,date:Date.now(),pages:pages.map(p=>({blob:p.blob,w:p.w,h:p.h})),thumb});toast('Rangé dans Mes papiers › Divers')};
+  el.querySelector('#cd').onclick=async()=>{const d={id:uid(),title:first,date:Date.now(),pages,items:[],att:[],done:false};await demThumb(d);await put('demarches',d);close();go('demarche',d.id)}})}
+
+/* ---------- Démarches sans stress : Mes infos, Mes pièces (coffre), assistant pas à pas ---------- */
+const PROF=[['civ','Civilité (Madame, Monsieur)'],['nom','Nom'],['nomnaiss','Nom de naissance'],['prenom','Prénom'],['naiss','Date de naissance'],['lieunaiss','Lieu de naissance'],['adresse','Adresse (numéro et rue)'],['cp','Code postal'],['ville','Ville'],['pays','Pays'],['tel','Téléphone'],['email','Adresse e-mail'],['iban','IBAN'],['bic','BIC'],['banque','Banque']];
+let PRO=null;const prof=async()=>PRO||(PRO=(await kvGet('profil'))||{});
+// reconnaître une case d'après son nom
+function fieldKey(label){const l=' '+norm(label).replace(/[^a-z0-9]+/g,' ')+' ';
+ if(/ signature| signe /.test(l))return'sig';if(/ paraphe| initiales /.test(l))return'par';
+ if(/ nom de naissance| nom de jeune fille| maiden /.test(l))return'nomnaiss';if(/ prenom| first name/.test(l))return'prenom';
+ if(/ date de naissance| ne le | nee le | birth date| date of birth| fecha de nacimiento| data de nascimento/.test(l))return'naiss';
+ if(/ lieu de naissance| ne a | nee a | place of birth| lugar de nacimiento/.test(l))return'lieunaiss';
+ if(/ code postal| cp | postcode| zip /.test(l))return'cp';if(/ fait a | lieu /.test(l))return'faita';
+ if(/ ville| commune| localite| city| ciudad| cidade/.test(l))return'ville';if(/ pays| country| pais /.test(l))return'pays';
+ if(/ adresse| rue | voie | domicile| address| direccion| morada/.test(l)&&!/ mail| electronique/.test(l))return'adresse';
+ if(/ e ?mail| courriel| adresse electronique/.test(l))return'email';if(/ telephone| portable| mobile| tel | phone/.test(l))return'tel';
+ if(/ iban /.test(l))return'iban';if(/ bic | swift /.test(l))return'bic';if(/ banque| etablissement bancaire| bank /.test(l))return'banque';
+ if(/ civilite| title /.test(l))return'civ';if(/ fait le | date /.test(l))return'date';
+ if(/ nom | nom d usage| nom de famille| surname| last name| apellido| apelido/.test(l))return'nom';return''}
+async function demAutoFill(d){const P=await prof(),today=new Date().toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'numeric'});let n=0,sig=[];
+ d.pages.forEach((p,i)=>p.fields.forEach(f=>{if(f.v||f.t!=='tx')return;const k=fieldKey(f.label+' '+f.n);if(!k)return;
+  if(k==='sig'||k==='par'){f.auto=k;sig.push({p:i,x:f.x+f.w/2,y:f.y+f.h/2,t:k,w:f.w});return}
+  const v=k==='date'?today:k==='faita'?(P.ville||''):(P[k]||'');if(v){f.v=v;n++}}));return{n,sig}}
+const PIECES=[['identite',"Pièce d'identité",'🪪','Recto et verso, ou la page photo du passeport'],['rib','RIB','🏦','Le relevé d\'identité bancaire'],['domicile','Justificatif de domicile','🏠','Facture de moins de 3 mois'],['impots',"Avis d'imposition",'🧾','Le dernier avis reçu'],['vitale','Carte Vitale','💳','Recto']];
+let COFFRE_OK=0;
+const wB64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const wUb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function bioOk(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function bioSetup(){try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Cap Proches'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'coffre',displayName:S.name||'Cap Proches'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});await kvSet('bio',wB64(c.rawId));toast(trS('Coffre protégé par votre empreinte ou votre visage'));return true}catch(e){toast(trS("L'empreinte n'a pas pu être enregistrée : le code reste possible"));return false}}
+function codePad(title){return new Promise(res=>{let code='';modal(`<h2>${esc(title)}</h2><p>Tapez le code à 4 chiffres de l'appli.</p><div class="dots">${'<i></i>'.repeat(4)}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}">${k}</button>`).join('')}</div><button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{const dots=[...el.querySelectorAll('.dots i')];const show=()=>dots.forEach((d,i)=>d.classList.toggle('on',i<code.length));el.querySelector('#cx').onclick=()=>{close();res(false)};
+ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='⌫')code=code.slice(0,-1);else if(code.length<4)code+=k;show();if(code.length===4){if(code===S.code){close();res(true)}else{toast('Ce n\'est pas le bon code');code='';setTimeout(show,250)}}})})})}
+async function coffreOpen(){if(Date.now()-COFFRE_OK<5*60e3)return true;const id=await kvGet('bio');
+ if(id){try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:wUb64(id)}],userVerification:'required',timeout:60000}});COFFRE_OK=Date.now();return true}catch(e){}}
+ if(await codePad(trS('Ouvrir mes pièces'))){COFFRE_OK=Date.now();return true}return false}
+const pieces=async()=>(await kvGet('pieces'))||{};
+async function pieceTake(type){const T=PIECES.find(p=>p[0]===type);const r=await pickPages((T?T[1]:trS('Pièce'))+' : '+trS(T?T[3]:'photo ou fichier'));if(!r||!r.pages.length)return null;
+ if(type==='identite'&&!/pdf/i.test(r.name)&&await ask(trS('Le verso aussi ?'),trS('Pour une carte, prenez aussi l\'arrière.'),trS('Oui, le verso'))){const v=await pickPages(trS('Le verso'));if(v&&v.pages.length)r.pages.push(...v.pages)}
+ const P=await pieces();P[type]={name:T?T[1]:r.name,pages:r.pages.map(p=>({blob:p.blob,w:p.w,h:p.h})),date:Date.now()};await kvSet('pieces',P);return P[type]}
+const pieceOld=x=>x&&Date.now()-x.date>90*864e5;
+VIEWS.mesinfos=async()=>{const P=await prof();
+ app.innerHTML=`${bar('Mes infos','demarches')}<p class="hint">Remplies une seule fois, elles s'écrivent toutes seules dans les formulaires. Elles restent sur ce téléphone.</p>
+ <div class="panel glass" style="padding:14px 16px">${PROF.map(([k,l])=>`<label class="field">${esc(trS(l))}<input data-pk="${k}" value="${esc(P[k]||'')}"${k==='email'?' inputmode="email" data-nomic':k==='tel'||k==='cp'?' inputmode="tel"':k==='iban'||k==='bic'?' data-nomic autocapitalize="characters"':''}></label>`).join('')}</div><button class="btn" id="pok">${svg('check')}Enregistrer</button>`;
+ lq('pok').onclick=async()=>{app.querySelectorAll('[data-pk]').forEach(i=>P[i.dataset.pk]=i.value.trim());PRO=P;await kvSet('profil',P);toast(trS('Enregistré sur ce téléphone'));go('demarches')}};
+VIEWS.pieces=async()=>{if(!await coffreOpen()){go('demarches');return}const P=await pieces(),bio=await kvGet('bio');
+ app.innerHTML=`${bar('Mes pièces','demarches')}<p class="hint">Rangées une fois, elles sont jointes toutes seules à vos démarches. Elles restent sur ce téléphone, protégées ${bio?'par votre empreinte ou votre visage':'par le code de l\'appli'}.</p>
+ <div class="stackv">${PIECES.map(([k,n,e,h])=>{const x=P[k];return `<div class="panel glass pcard"><span class="pe">${e}</span><span><b>${esc(trS(n))}</b><small>${x?(pieceOld(x)&&k==='domicile'?'⚠️ '+esc(trS('Plus de 3 mois : à renouveler')):'✓ '+esc(trS('Prête'))+' · '+new Date(x.date).toLocaleDateString(LOC())):esc(trS(h))}</small></span><div class="pbtns">${x?`<button class="cbtn" data-pv="${k}" aria-label="Voir">${svg('eye')}</button>`:''}<button class="btn ${x?'ghost':''}" data-pt="${k}">${x?esc(trS('Changer')):svg('cam')+esc(trS('Ajouter'))}</button></div></div>`}).join('')}</div>
+ ${!bio&&await bioOk()?`<button class="btn ghost" id="pbio">🔐 ${esc(trS('Protéger avec mon empreinte ou mon visage'))}</button>`:''}`;
+ app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=async()=>{if(await pieceTake(b.dataset.pt))render()});
+ app.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const x=P[b.dataset.pv];const us=x.pages.map(p=>URL.createObjectURL(p.blob));modal(`<h2>${esc(x.name)}</h2><div class="pages">${us.map(u=>`<div class="page"><img src="${u}" alt="" style="height:240px"></div>`).join('')}</div><button class="btn ghost danger" id="rm">${svg('trash')}${esc(trS('Retirer de Mes pièces'))}</button><button class="btn" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=()=>{us.forEach(URL.revokeObjectURL);close()};el.querySelector('#rm').onclick=async()=>{const Q=await pieces();delete Q[b.dataset.pv];await kvSet('pieces',Q);close();render()}})});
+ if(lq('pbio'))lq('pbio').onclick=async()=>{if(await bioSetup())render()}};
+// Assistant : une question par écran, lue à voix haute
+let ASAID='';const ASTEPS=['doc','pieces','infos','signer','verifier','envoyer'];
+VIEWS.assist=async()=>{const d=await demGet(param);if(!d){go('demarches');return}d.step=d.step||0;const st=ASTEPS[d.step];const sv=async()=>{d.date=Date.now();await put('demarches',d)};
+ const next=async()=>{d.step=Math.min(ASTEPS.length-1,d.step+1);await sv();render()},prev=async()=>{d.step=Math.max(0,d.step-1);await sv();render()};
+ const head=(t,say)=>`${bar(d.title,'demarche')}<div class="asteps">${ASTEPS.map((_,i)=>`<i class="${i<d.step?'ok':i===d.step?'on':''}"></i>`).join('')}</div><p class="hint">${esc(trS('Étape'))} ${d.step+1} / ${ASTEPS.length}</p><h1 class="atitle">${esc(trS(t))}</h1><p class="asay">${esc(trS(say))}</p>`;
+ const say=t=>{const k=d.id+':'+d.step;if(ASAID===k)return;ASAID=k;setTimeout(()=>txSay(trS(t),txMe()),250)};const foot=(nextLbl,ok=true)=>`<div class="afoot">${d.step?`<button class="btn ghost" id="apv">‹ ${esc(trS('Retour'))}</button>`:''}<button class="btn" id="anx"${ok?'':' disabled'}>${esc(trS(nextLbl))} ›</button></div>`;
+ const wire=()=>{const a=lq('apv'),b=lq('anx');if(a)a.onclick=prev;if(b&&!b.onclick)b.onclick=next;const bk=app.querySelector('.bar [data-go]');if(bk)bk.dataset.p=d.id};
+ if(st==='doc'){const t='Le document à remplir',s=d.pages.length?'Le document est prêt. On passe à la suite.':'Où est le document ? Dans un mail, dans les téléchargements, ou sur papier ?';
+  app.innerHTML=head(t,s)+(d.pages.length?`<div class="athumb">${d.thumb?`<img src="${d.thumb}" alt="">`:''}<span>${d.pages.length} page(s)</span></div><button class="btn ghost" id="adch">${esc(trS('Changer de document'))}</button>`:
+   `<div class="abig"><button class="btn" data-src="f">📄<span>${esc(trS('Le fichier reçu par mail'))}<small>${esc(trS('Il est dans les téléchargements'))}</small></span></button><button class="btn" data-src="c">📷<span>${esc(trS('Le papier'))}<small>${esc(trS('Je le prends en photo'))}</small></span></button><button class="btn ghost" data-src="p">🗂<span>${esc(trS('Dans Mes papiers'))}</span></button></div>`)+foot('Suivant',!!d.pages.length);say(s);wire();
+  const setDoc=async r=>{if(!r||!r.pages.length)return;d.pages=r.pages;d.items=[];await demThumb(d);const n=r.pages.reduce((n,p)=>n+p.fields.length,0);await sv();toast(n?n+' '+trS('cases à remplir trouvées'):trS('Document ajouté'));render()};
+  app.querySelectorAll('[data-src]').forEach(b=>b.onclick=async()=>{const k=b.dataset.src;if(k==='f'){const f=await readFile(document.getElementById('fileDoc'));if(f.length){toast(trS('Ouverture du document…'));setDoc({pages:await filesToPages(f)})}}else if(k==='c'){const f=await readFile(document.getElementById('fileScan'));if(f.length)setDoc({pages:await filesToPages(f)})}else setDoc(await pickPagesFrom('p'))});
+  if(lq('adch'))lq('adch').onclick=async()=>{d.pages=[];await sv();render()};return}
+ if(st==='pieces'){const P=await pieces(),want=d.want||[];const t='Les pièces à joindre',s='Quelles pièces sont demandées ? Touchez-les. Celles qui sont déjà rangées se joignent toutes seules.';
+  app.innerHTML=head(t,s)+`<div class="stackv">${PIECES.map(([k,n,e])=>{const on=want.includes(k),x=P[k];return `<button class="panel glass pchip${on?' on':''}" data-w="${k}"><span class="pe">${e}</span><span><b>${esc(trS(n))}</b><small>${on?(x?'✓ '+esc(trS('Jointe'))+(pieceOld(x)&&k==='domicile'?' · ⚠️ '+esc(trS('plus de 3 mois')):''):'📷 '+esc(trS('À prendre en photo maintenant'))):x?esc(trS('Rangée dans Mes pièces')):''}</small></span><span class="pck">${on?'✓':''}</span></button>`}).join('')}</div>
+   ${d.att.filter(a=>!a.k).map(a=>`<div class="demat"><span>📎 ${esc(a.name)}</span></div>`).join('')}<button class="btn ghost" id="aoth">${svg('plus')}${esc(trS('Une autre pièce'))}</button>`+foot('Suivant');say(s);wire();
+  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{const k=b.dataset.w;d.want=d.want||[];if(d.want.includes(k)){d.want=d.want.filter(x=>x!==k);d.att=d.att.filter(a=>a.k!==k);await sv();render();return}
+   if(!await coffreOpen())return;let x=(await pieces())[k];if(!x)x=await pieceTake(k);if(!x)return;d.want.push(k);d.att=d.att.filter(a=>a.k!==k);d.att.push({k,name:trS(PIECES.find(p=>p[0]===k)[1]),pages:x.pages});await sv();render()});
+  lq('aoth').onclick=async()=>{const r=await pickPages(trS('Ajouter une pièce'));if(r&&r.pages.length){d.att.push({name:r.name,pages:r.pages.map(p=>({blob:p.blob,w:p.w,h:p.h}))});await sv();render()}};return}
+ if(st==='infos'){const P=await prof(),has=Object.values(P).some(Boolean);const r=await demAutoFill(d);if(r.n)await sv();
+  const tx=d.pages.flatMap((p,i)=>p.fields.filter(f=>f.t==='tx'&&!f.auto)),filled=tx.filter(f=>f.v),empty=tx.filter(f=>!f.v);
+  const t='Vos informations',s=!tx.length?'Ce document n\'a pas de cases à remplir automatiquement. Vous pourrez écrire dessus au doigt ou à la voix.':(filled.length?`J'ai rempli ${filled.length} case${filled.length>1?'s':''} pour vous.`:'')+(empty.length?` Il reste ${empty.length} case${empty.length>1?'s':''}.`:' Tout est rempli.');
+  app.innerHTML=head(t,s)+(!has?`<div class="jimp">${esc(trS('Remplissez « Mes infos » une fois : les prochains formulaires se rempliront tout seuls.'))}</div><button class="btn ghost" data-go="mesinfos">${svg('pen')}${esc(trS('Mes infos'))}</button>`:'')+
+   (filled.length?`<div class="panel glass afill">${filled.map(f=>`<div><small>${esc(f.label||'')}</small><b>${esc(f.v)}</b></div>`).join('')}</div>`:'')+
+   (empty.length?`<button class="btn" id="avoice">${svg('mic')}${esc(trS('Remplir les cases restantes à la voix'))}</button>`:'')+`<button class="btn ghost" data-go="remplir" data-p="${d.id}">${svg('pen')}${esc(trS('Voir ou corriger sur le document'))}</button>`+foot('Suivant');say(s);wire();
+  if(lq('avoice'))lq('avoice').onclick=()=>demGuide(d,sv);return}
+ if(st==='signer'){const sigOk=!!await kvGet('sig'),r=await demAutoFill(d),hints=d.pages.flatMap((p,i)=>(p.hints||[]).map(h=>({...h,p:i})));
+  const t='Signer',s=sigOk?'Touchez « Signer le document » : la signature, la date et les paraphes se mettent au bon endroit.':'D\'abord, faites votre signature avec le doigt. Elle sera gardée pour les prochaines fois.';
+  const has=d.items.some(x=>x.t==='sig');
+  app.innerHTML=head(t,s)+(has?`<div class="jline">✅ ${esc(trS('Document signé'))}</div>`:'')+`<button class="btn abtn" id="asig">${svg('sign')}${esc(trS(has?'Signer à nouveau':'Signer le document'))}</button>
+   <label class="acheck"><input type="checkbox" id="apar"${d.pages.length>1?' checked':''}> ${esc(trS('Parapher chaque page'))}</label><button class="btn ghost" id="ahere">${esc(trS('Choisir moi-même l\'endroit'))}</button>`+foot('Suivant',has);say(s);wire();
+  lq('asig').onclick=async()=>{if(!await kvGet('sig')&&!await sigPad('sig'))return;if(lq('apar').checked&&!await kvGet('par')&&!await sigPad('par'))return;
+   d.items=d.items.filter(x=>!x.autos);const P=await prof(),today=new Date().toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'numeric'});let placed=r.sig.filter(x=>x.t==='sig').length;
+   r.sig.forEach(x=>d.items.push({p:x.p,x:x.x,y:x.y,t:x.t,s:x.t==='sig'?Math.min(.3,Math.max(.15,x.w)):.08,autos:1}));
+   const hs=hints.filter(h=>h.k==='sig'),last=hs[hs.length-1];if(!placed&&last){d.items.push({p:last.p,x:Math.min(.8,last.x+.14),y:Math.min(.95,last.y+.04),t:'sig',s:.26,autos:1});placed=1}
+   for(const h of hints){if(h.k==='faita'&&P.ville)d.items.push({p:h.p,x:h.x+h.w+.01,y:h.y,t:'txt',v:P.ville,s:.02,autos:1});if(h.k==='le')d.items.push({p:h.p,x:h.x+h.w+.01,y:h.y,t:'txt',v:today,s:.02,autos:1})}
+   if(lq('apar').checked)d.pages.forEach((_,i)=>d.items.push({p:i,x:.88,y:.95,t:'par',s:.08,autos:1,auto:1}));
+   await sv();if(!placed){toast(trS('Touchez l\'endroit où signer'));DEMT='sig';DEMP=d.pages.length-1;go('remplir',d.id);return}toast(trS('Signé !'));render()};
+  lq('ahere').onclick=async()=>{if(!await kvGet('sig')&&!await sigPad('sig'))return;DEMT='sig';DEMP=d.pages.length-1;go('remplir',d.id)};return}
+ if(st==='verifier'){const t='Vérifier',s='Regardez chaque page. Si tout est bon, on envoie.';app.innerHTML=head(t,s)+`<div class="averif" id="avf"><p class="hint">…</p></div><button class="btn ghost" data-go="remplir" data-p="${d.id}">${svg('pen')}${esc(trS('Corriger quelque chose'))}</button>`+foot('Tout est bon');say(s);wire();
+  const box=lq('avf');let h='';for(let i=0;i<d.pages.length;i++){const c=await demDraw(d,i);h+=`<img src="${c.toDataURL('image/jpeg',.7)}" alt="Page ${i+1}">`}d.att.forEach(a=>{h+=`<p class="hint">📎 ${esc(a.name)} (${a.pages.length} p.)</p>`});if(box)box.innerHTML=h;return}
+ if(st==='envoyer'){const P=await prof();const pcs=d.att.map(a=>a.name).join(', ');d.msg=d.msg||`${trS('Bonjour')},\n\n${trS('Veuillez trouver ci-joint mon dossier')} « ${d.title} »${pcs?`, ${trS('avec')} : ${pcs}`:''}.\n\n${trS('Cordialement')},\n${[P.prenom,P.nom].filter(Boolean).join(' ')||S.name||''}${P.tel?'\n'+P.tel:''}`;
+  const t='Envoyer',s='Écrivez ou dites l\'adresse e-mail de la personne. Ensuite, touchez « Envoyer par e-mail » et choisissez Gmail.';
+  app.innerHTML=head(t,s)+`<label class="field">${esc(trS('À qui ? (adresse e-mail)'))}<input id="ato" inputmode="email" value="${esc(d.to||'')}" placeholder="prenom.nom@assurance.fr"></label><label class="field">${esc(trS('Le message'))}<textarea id="amsg" rows="6">${esc(d.msg)}</textarea></label>
+   <button class="btn abtn" id="asend">${svg('send')}${esc(trS('Envoyer par e-mail'))}</button><button class="btn ghost" id="adl">${svg('share')}${esc(trS('Seulement enregistrer le PDF'))}</button>${d.done?`<div class="jline">✅ ${esc(trS('Envoyée'))}</div>`:''}<button class="btn ghost" id="adone">${esc(trS(d.done?'Terminé':'C\'est envoyé, c\'est fini !'))}</button>
+   <p class="hint">${esc(trS('L\'adresse est copiée : dans Gmail, touchez « À » et collez-la.'))}</p>`+`<div class="afoot"><button class="btn ghost" id="apv">‹ ${esc(trS('Retour'))}</button></div>`;say(s);wire();
+  const keep=async()=>{d.to=lq('ato').value.trim();d.msg=lq('amsg').value;await sv()};lq('ato').onchange=keep;lq('amsg').onchange=keep;
+  const pdfFile=async()=>new File([await demPdf(d)],fileName(d.title),{type:'application/pdf'});
+  lq('asend').onclick=async()=>{await keep();toast(trS('Préparation du PDF…'));const f=await pdfFile();if(d.to){try{await navigator.clipboard.writeText(d.to)}catch(e){}}
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:d.title,text:d.msg});return}catch(e){if(e.name==='AbortError')return}}
+   shareFile(f);setTimeout(()=>{location.href=`mailto:${encodeURIComponent(d.to||'')}?subject=${encodeURIComponent(d.title)}&body=${encodeURIComponent(d.msg+'\n\n('+trS('PDF joint : il est dans vos téléchargements')+')')}`},1500)};
+  lq('adl').onclick=async()=>{shareFile(await pdfFile())};
+  lq('adone').onclick=async()=>{await keep();d.done=true;await sv();const pages=await demPageImgs(d);try{const im=await loadImg(pages[0].blob);const thumb=fit(im,240).toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src);await put('docs',{id:uid(),folder:'divers',name:d.title+' ('+trS('envoyé')+')',date:Date.now(),pages,thumb})}catch(e){}toast(trS('Bravo ! Le dossier est rangé dans Mes papiers'));go('demarches')};return}};
+function pickPagesFrom(){return new Promise(async res=>{const docs=(await all('docs')).sort((a,b)=>b.date-a.date);if(!docs.length){toast('Mes papiers est vide');return res(null)}
+ modal(`<h2>Mes papiers</h2><div class="stackv">${docs.map(d=>`<button class="doc" data-d="${d.id}"><span class="pv" style="background-image:url('${d.thumb}')"></span><span><b>${esc(d.name)}</b><small>${d.pages.length} p.</small></span></button>`).join('')}</div><button class="btn ghost" id="cx">Annuler</button>`,(e2,c2)=>{e2.querySelector('#cx').onclick=()=>{c2();res(null)};e2.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=docs.find(x=>x.id===b.dataset.d);c2();res({name:d.name,pages:d.pages.map(p=>({blob:p.blob,w:p.w,h:p.h,fields:[]}))})})})})}
+// Un PDF « partagé vers Cap Proches » depuis le mail
+async function shareInbox(){if(!new URLSearchParams(location.search).has('shared')||!('caches' in window))return;try{const c=await caches.open('share-inbox');const ks=await c.keys();const files=[];for(const k of ks){const r=await c.match(k);const b=await r.blob();files.push(new File([b],decodeURIComponent(r.headers.get('x-name')||'document.pdf'),{type:b.type}));await c.delete(k)}
+ history.replaceState(null,'',location.pathname+'#demarches');if(!files.length)return;toast(trS('Ouverture du document…'));const pages=await filesToPages(files);const d={id:uid(),title:files[0].name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,60),date:Date.now(),pages,items:[],att:[],done:false,step:1};await demThumb(d);await put('demarches',d);go('assist',d.id)}catch(e){}}
 
 /* ---------- Polices au choix (chargées seulement si on les choisit) ---------- */
 const FONTS=[['auto','Selon le style',''],['lisible','Très lisible','font-family:"Atkinson Hyperlegible",sans-serif'],['ronde','Ronde et douce','font-family:Nunito,sans-serif'],['classique','Comme un livre','font-family:Lora,Georgia,serif'],['elegante','Élégante','font-family:Fraunces,Georgia,serif'],['main','Écrite à la main','font-family:Kalam,cursive']];
@@ -2519,6 +2887,15 @@ VIEWS.guide=async()=>{
 };
 function guideBan(){return S.guideSeen?'':`<button class="instb soft" id="gban">${svg('aide')}<span><b>Découvrir l'appli</b><small>Un petit guide en 1 minute, à lire ou à écouter</small></span></button>`}
 const AIDE={
+ journee:"Votre journée en un coup d'œil : les urgences, les rappels de la famille, ce que vous avez à faire, les messages et les démarches. « Écouter ma journée » lit tout à voix haute. « Lire un courrier » : prenez une lettre en photo, l'appli la lit et repère les dates.",
+ demarches:"Pour un papier à remplir : ajoutez le document (photo, fichier PDF ou un papier rangé), remplissez-le à la voix, signez, puis ajoutez les pièces demandées. « Créer le PDF » met tout dans un seul fichier à envoyer.",
+ demarche:"Trois étapes : 1. le document à remplir, 2. les pièces à joindre, 3. le PDF final à envoyer ou à ranger dans Mes papiers.",
+ remplir:"Les cases jaunes ont été trouvées dans le document : touchez-en une et dites la réponse. Pour le reste, choisissez un outil (Écrire, Date, Signer, Parapher, Cocher) et touchez l'endroit de la page. Un ajout se déplace en le faisant glisser.",
+ assist:"L'assistant vous guide étape par étape : le document, les pièces, vos informations, la signature, la vérification, puis l'envoi. Une seule chose par écran, lue à voix haute.",
+ pieces:"Vos pièces toujours prêtes : pièce d'identité, RIB, justificatif de domicile, avis d'impôt. Elles se joignent toutes seules aux démarches et restent sur ce téléphone.",
+ mesinfos:"Vos informations (nom, adresse, date de naissance, IBAN…) : remplies une fois, elles s'écrivent toutes seules dans les formulaires.",
+ organismes:"Vos organismes : le site, le téléphone, votre numéro. Les mots de passe restent dans le coffre du téléphone (Google ou Bitwarden), qui les remplit avec votre empreinte.",
+ txcr:"Le résumé de l'échange : la date, la durée, les phrases à retenir (dates, heures, adresses, prix) et tout l'échange dans les deux langues. Gardez-le dans Mes idées, envoyez-le ou imprimez-le.",
  traduire:"Choisissez les deux langues en haut. Touchez « Je parle » et dites une phrase : l'appli la traduit et la lit à voix haute. L'autre personne touche le second bouton et répond dans sa langue. « Face à face » partage l'écran en deux, chacun de son côté.",
  appeler:"Touchez un visage pour appeler. Le bouton vert ouvre WhatsApp pour un appel vidéo. Les proches s'ajoutent dans les réglages.",
  album:"Vos photos et vidéos. Touchez une photo pour l'agrandir, puis les flèches pour passer à la suivante. « Diaporama » les fait défiler toutes seules.",
@@ -2669,7 +3046,7 @@ async function famSettings(el){
  if(view==='reglages'&&S.setup)view='accueil';
  if(new URLSearchParams(location.search).get('join')&&!F&&apiBase())view='bienvenue';
  if(!VIEWS[view]||view==='dossier'||view==='livre'||view==='boutique'||view==='viewer'||view==='moments'||view==='carnet')view='accueil';
- render();
+ render();shareInbox();
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
  if(F){famSync().then(()=>famNotif(true))}
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});

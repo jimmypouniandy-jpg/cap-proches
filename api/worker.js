@@ -15,6 +15,9 @@ const RATE = new Map();
 function rateOk(ip) { const m = Math.floor(Date.now() / 60000), k = ip + ':' + m, n = (RATE.get(k) || 0) + 1; RATE.set(k, n); if (RATE.size > 5000) RATE.clear(); return n <= 40; }
 const LNAME = { en: 'english', fr: 'french', es: 'spanish', pt: 'portuguese', de: 'german', it: 'italian', nl: 'dutch', pl: 'polish', ru: 'russian', tr: 'turkish', ar: 'arabic', zh: 'chinese', ja: 'japanese', ko: 'korean', th: 'thai', vi: 'vietnamese', hi: 'hindi', mg: 'malagasy', ta: 'tamil', uk: 'ukrainian', el: 'greek', ro: 'romanian', sv: 'swedish', id: 'indonesian', ms: 'malay', sw: 'swahili', he: 'hebrew', fa: 'persian', bn: 'bengali', ur: 'urdu', cs: 'czech', hu: 'hungarian', ht: 'haitian creole' };
 
+// Messages urgents (mêmes mots que l'appli)
+const URG = /\b(urgent|urgence|au secours|hopital|accident|tombe|tombee|malaise|pompiers|samu|appelle[- ]?moi vite|rappelle[- ]?moi vite|vite|emergency|help|asap|urgente|socorro|ajuda)\b/;
+
 function cors(req, env) {
   const o = req.headers.get('origin') || '';
   const ok = o === env.APP_ORIGIN || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
@@ -203,10 +206,13 @@ async function route(req, env, ctx, url) {
       else await env.KV.put(`${fam}/${id}`, await file.arrayBuffer(), { metadata: { type: mtype } }); // KV gratuit, sans carte : 25 Mo max
     }
     if (!text && !mtype) return json({ error: 'vide' }, 400);
+    const urgent = fd.get('urgent') === '1' || URG.test(text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+    if (urgent && kind === 'texte') kind = 'urgent';
     await env.DB.prepare('INSERT INTO posts (id, family_id, author_id, kind, text, media_key, media_type, created) VALUES (?,?,?,?,?,?,?,?)')
       .bind(id, fam, me.id, kind, text, mtype ? `${fam}/${id}` : null, mtype, now()).run();
     const what = kind === 'photo' ? 'une photo' : kind === 'video' ? 'une vidéo' : kind === 'voix' ? 'un message vocal' : kind === 'livre' ? 'un livre' : 'un message';
-    ctx.waitUntil(notify(env, fam, `${me.name} vous envoie ${what}`, text || 'Ouvrez Cap Proches pour la voir.', { except: me.id, tag: 'post' }));
+    if (urgent) ctx.waitUntil(notify(env, fam, `🚨 Urgent : ${me.name}`, text || 'Ouvrez Cap Proches tout de suite.', { except: me.id, tag: 'urgent-' + id, urgent: true }));
+    else ctx.waitUntil(notify(env, fam, `${me.name} vous envoie ${what}`, text || 'Ouvrez Cap Proches pour la voir.', { except: me.id, tag: 'post' }));
     return json({ ok: true, id });
   }
 

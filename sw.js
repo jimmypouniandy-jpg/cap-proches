@@ -1,7 +1,7 @@
 // Cap Proches : garde l'appli disponible sans réseau. Changer VERSION à chaque mise à jour.
-const VERSION='cap-proches-v40';
-const SHELL=['./','./index.html','./app.js?v=40','./learn.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css','./fonts/polices.css','./fonts/atkinson-400-latin.woff2','./fonts/atkinson-700-latin.woff2','./fonts/fraunces-latin.woff2','./legal.html'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
+const VERSION='cap-proches-v41';
+const SHELL=['./','./index.html','./app.js?v=41','./learn.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css','./fonts/polices.css','./fonts/atkinson-400-latin.woff2','./fonts/atkinson-700-latin.woff2','./fonts/fraunces-latin.woff2','./legal.html'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION&&x!=='share-inbox').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;

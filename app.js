@@ -3049,7 +3049,13 @@ async function famSettings(el){
  if(new URLSearchParams(location.search).get('join')&&!F&&apiBase())view='bienvenue';
  if(!VIEWS[view]||view==='dossier'||view==='livre'||view==='boutique'||view==='viewer'||view==='moments'||view==='carnet')view='accueil';
  render();shareInbox();
- if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  // mises à jour : on vérifie à chaque retour dans l'appli, et la nouvelle version s'installe toute seule
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});setInterval(()=>reg.update().catch(()=>{}),30*60e3)}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloaded)return;reloaded=true;
+   const busy=()=>document.querySelector('.modal,.ovl,.txface')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+   const go2=()=>{if(!busy())location.reload();else setTimeout(go2,4000)};toast(trS('Nouvelle version de l\'appli : mise à jour…'));setTimeout(go2,1500)})}
  if(F){famSync().then(()=>famNotif(true))}
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 })();

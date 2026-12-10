@@ -433,6 +433,10 @@ html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-lo
 .ovl.urg{animation:urgbg 1s steps(2,jump-none) infinite}@keyframes urgbg{0%{background:#b3261e}100%{background:#6d0f0a}}.ovl.urg h1,.ovl.urg p{color:#fff}
 @keyframes urgp{50%{box-shadow:0 0 0 6px rgba(192,57,43,.35)}}
 .msg.urg{border:2px solid #c0392b;background:#fde3e0}.urgb[aria-pressed=true]{background:#c0392b;color:#fff;animation:urgp 1.1s infinite}
+.txwrite,.demstep,.org,.pcard,.pchip{padding:14px 16px}
+.pwtip{display:grid!important;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;width:100%}.pwtip>span{min-width:0;overflow-wrap:anywhere}.pwtip>span:first-child{font-size:1.8rem;line-height:1}
+.org>b{overflow-wrap:anywhere;line-height:1.3}.orgbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.orgbtns .btn{min-height:52px;font-size:1rem;padding:6px 10px;white-space:nowrap}.orgbtns .btn svg{width:22px;height:22px}
+.stackv .btn small{display:block;font-weight:600;opacity:.8;font-size:.85rem}.stackv .btn[data-fmt]{justify-content:flex-start;text-align:left;gap:12px}.stackv .btn[data-fmt] span{display:flex;flex-direction:column}
 .dquick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.dquick .btn{flex-direction:column;align-items:flex-start;text-align:left;gap:2px;font-size:1.05rem}.dquick small{display:block;font-weight:600;opacity:.8;font-size:.85rem}
 .asteps{display:flex;gap:6px;margin:6px 0 2px}.asteps i{flex:1;height:8px;border-radius:6px;background:var(--line)}.asteps i.ok{background:var(--accent);opacity:.55}.asteps i.on{background:var(--accent)}
 .atitle{font-size:1.7rem;margin:4px 0 6px}.asay{font-size:1.15rem;line-height:1.45;margin:0 0 14px}
@@ -463,6 +467,6 @@ html[data-look=icones] body.photo .clock{color:var(--ink)!important}html[data-lo
 <input type="file" id="fileDoc" accept="application/pdf,image/*" class="hidden">
 <input type="file" id="fileImg" accept="image/*" class="hidden">
 <input type="file" id="fileAudio" accept="audio/*" class="hidden">
-<script src="app.js?v=41"></script>
+<script src="app.js?v=42"></script>
 </body>
 </html>

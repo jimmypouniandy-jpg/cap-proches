@@ -1,6 +1,6 @@
 // Cap Proches : garde l'appli disponible sans réseau. Changer VERSION à chaque mise à jour.
-const VERSION='cap-proches-v42';
-const SHELL=['./','./index.html','./app.js?v=42','./learn.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css','./fonts/polices.css','./fonts/atkinson-400-latin.woff2','./fonts/atkinson-700-latin.woff2','./fonts/fraunces-latin.woff2','./legal.html'];
+const VERSION='cap-proches-v43';
+const SHELL=['./','./index.html','./app.js?v=43','./learn.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./lib/leaflet.js','./lib/leaflet.css','./fonts/polices.css','./fonts/atkinson-400-latin.woff2','./fonts/atkinson-700-latin.woff2','./fonts/fraunces-latin.woff2','./legal.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION&&x!=='share-inbox').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -13,7 +13,10 @@ self.addEventListener('fetch',e=>{
   if(u.origin===location.origin&&(r.mode==='navigate')){
     // page : la copie du téléphone s'ouvre tout de suite (démarrage instantané, même avec un mauvais réseau),
     // et la nouvelle version est téléchargée en arrière-plan pour la prochaine ouverture.
-    const legal=/\/legal\.html$/.test(u.pathname),key=legal?'./legal.html':'./index.html';
+    // pages d'information (légal, découvrir) : toujours la version du réseau, la copie seulement hors connexion
+    const info=u.pathname.match(/\/(legal|decouvrir)\.html$/);
+    if(info){const k='./'+info[1]+'.html';e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(VERSION).then(x=>x.put(k,c))}return res}).catch(()=>caches.match(k)));return}
+    const key='./index.html';
     const net=fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(VERSION).then(x=>x.put(key,c))}return res});
     e.respondWith(caches.match(key).then(hit=>{if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net.catch(()=>caches.match(key))}));
     return;

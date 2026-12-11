@@ -836,7 +836,7 @@ VIEWS.reglages=async()=>{
  <div class="sec panel"><h2>Les proches à appeler</h2><p class="hint">Les 4 premiers s'affichent en grand sur l'accueil.</p><div class="clist">${S.contacts.map((c,i)=>`<div class="citem">${avatar(c)}<div><b>${esc(c.name)}</b><small>${esc(c.tel)}${c.wa?' · WhatsApp':''}</small></div>${i?`<button class="mini" data-up="${i}" aria-label="Monter">▲</button>`:''}<button class="mini" data-ed="${i}">Modifier</button></div>`).join('')}</div>
   <button class="btn ghost" id="addc">${svg('plus')}Ajouter un proche</button></div>
  <div class="sec panel"><h2>Bouton Aide</h2><p class="hint">Qui prévenir quand votre parent appuie sur Aide. Ce n'est pas une téléassistance.</p>
-  <label class="field">Nom<input id="hn" value="${esc(S.help.name)}" placeholder="Jimmy" autocomplete="off"></label><label class="field">Téléphone<input id="ht" value="${esc(S.help.tel)}" placeholder="0692 12 34 56" inputmode="tel" autocomplete="off"></label></div>
+  <label class="field">Nom<input id="hn" value="${esc(S.help.name)}" placeholder="Camille" autocomplete="off"></label><label class="field">Téléphone<input id="ht" value="${esc(S.help.tel)}" placeholder="0692 12 34 56" inputmode="tel" autocomplete="off"></label></div>
  ${apiBase()&&!first?'<div class="sec panel" id="famsec"></div><div class="sec panel" id="bksec"></div>':''}
  <div class="sec panel"><h2>Code des réglages</h2><p class="hint">4 chiffres, pour éviter qu'on dérègle l'écran par erreur.</p><label class="field">Code<input id="cd" value="${esc(S.code)}" inputmode="numeric" maxlength="4" pattern="\\d{4}" autocomplete="off"></label></div>
  <button class="btn" id="fin">${first?'Terminer et ouvrir l\'accueil':'Enregistrer et revenir'}</button>
@@ -872,7 +872,7 @@ function contactSheet(i){
  const c=i>=0?{...S.contacts[i]}:{id:uid(),name:'',tel:'',wa:true,photo:''};
  modal(`<h2>${i>=0?'Modifier':'Ajouter'} un proche</h2>
  <div style="display:flex;gap:14px;align-items:center"><span id="pv">${avatar(c)}</span><button class="mini" id="ph">${c.photo?'Changer la photo':'Ajouter une photo'}</button></div>
- <label class="field">Nom affiché<input id="cn" value="${esc(c.name)}" placeholder="Jimmy" autocomplete="off"></label>
+ <label class="field">Nom affiché<input id="cn" value="${esc(c.name)}" placeholder="Camille" autocomplete="off"></label>
  <label class="field">Téléphone<input id="ct" value="${esc(c.tel)}" placeholder="0692 12 34 56" inputmode="tel" autocomplete="off"></label>
  <label class="check"><input type="checkbox" id="cw"${c.wa?' checked':''}>Il ou elle a WhatsApp</label>
  <button class="btn" id="ok">Enregistrer</button>${i>=0?`<button class="btn danger" id="rm">${svg('trash')}Retirer ce proche</button>`:''}<button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
@@ -2987,7 +2987,8 @@ function apkSheet(){
  modal(`<h2>Installer Cap Proches</h2><p class="hint">Le téléchargement de l'appli a commencé (moins de 1 Mo).</p>
  ${step(1,'Quand il est fini, touchez « Ouvrir » en bas de l\'écran, ou ouvrez le fichier Cap-Proches.apk dans Téléchargements.')}
  ${step(2,'La première fois, le téléphone demande d\'autoriser cette source : touchez « Paramètres », activez « Autoriser », puis revenez.')}
- ${step(3,'Touchez « Installer ». Si Play Protect s\'affiche, touchez « Installer quand même ».')}
+ ${step(3,'Touchez « Installer ». Si Play Protect propose « Analyser l\'appli », acceptez : l\'analyse dure quelques secondes, puis touchez « Installer » (ou « Installer quand même »).')}
+ ${step('!','Xiaomi, Redmi, Poco : si le téléphone fait une « analyse de sécurité », attendez la fin puis touchez « Installer ». Si le navigateur Mi bloque, ouvrez le lien dans Chrome.')}
  ${step(4,'C\'est fini : l\'icône Cap Proches est sur l\'écran du téléphone.')}
  <a class="btn ghost" href="cap-proches.apk" download="Cap-Proches.apk">${svg('plus')}Relancer le téléchargement</a>
  <p class="note">L'appli est gratuite, faite par la famille. Elle ne demande aucun accès en plus.</p>${notMine()}<button class="btn ghost" id="cx">Fermer</button>`,(el,close)=>{el.querySelector('#cx').onclick=close});
@@ -3007,7 +3008,7 @@ VIEWS.bienvenue=async()=>{
 function joinSheet(code){
  modal(`<h2>Rejoindre la famille</h2><p class="hint">Le code famille se trouve dans les réglages du téléphone du parent.</p>
  <label class="field">Code famille<input id="jc" value="${esc(code)}" maxlength="8" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em"></label>
- <label class="field">Votre prénom<input id="jn" placeholder="Jimmy" autocomplete="off"></label>
+ <label class="field">Votre prénom<input id="jn" placeholder="Camille" autocomplete="off"></label>
  <button class="btn" id="go">Rejoindre</button>${LEGAL_OK()}<button class="btn ghost" id="cx">Annuler</button>`,(el,close)=>{
   el.querySelector('#cx').onclick=close;
   el.querySelector('#go').onclick=async()=>{const c=el.querySelector('#jc').value.trim().toUpperCase(),n=el.querySelector('#jn').value.trim();if(!c||!n){toast('Il faut le code et votre prénom');return}

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cap Proches : découvrir et installer</title>
+<meta name="description" content="L'appli de la famille : simple pour les parents, réglée par les enfants. Version de test gratuite.">
+<meta name="theme-color" content="#9a6b2f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts/polices.css">
+<style>
+:root{--bg:#f6efe3;--card:#fffdf8;--ink:#2b2118;--muted:#6f5f4e;--line:#eadfcb;--accent:#9a6b2f;--soft:#f3e7d2;--gold:#c79a4b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:2.1rem;margin:10px 0 6px}
+h2{font-size:1.5rem;margin:34px 0 12px}
+h3{font-size:1.15rem;margin:0 0 4px}
+p{margin:0 0 12px}
+.hero{text-align:center;padding:22px 18px;background:var(--card);border:2px solid var(--line);border-radius:26px}
+.hero img{width:84px;height:84px;border-radius:22px}
+.tag{display:inline-block;background:#fff1d6;border:2px solid #e0a000;color:#6b4500;border-radius:999px;padding:4px 14px;font-weight:700;font-size:.9rem;margin-bottom:8px}
+.lead{font-size:1.2rem;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:10px 18px;border-radius:18px;border:2px solid var(--accent);background:linear-gradient(135deg,#b07d3a,#8a5a22);color:#fff;font:inherit;font-weight:700;font-size:1.1rem;text-decoration:none;cursor:pointer;width:100%;margin:10px 0}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
+.card .e{font-size:1.8rem;line-height:1}
+.card p{margin:4px 0 0;color:var(--muted);font-size:1rem}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px 12px 62px;margin:0 0 10px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 14px}
+.tabs button{min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+.tabs button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.dev{display:none}.dev.on{display:block}
+.note{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:1rem;margin:10px 0}
+.warn{background:#fff1d6;border:2px solid #e0a000;border-radius:16px;padding:12px 14px;font-size:1rem;margin:10px 0}
+.mine{font-weight:700;color:var(--accent)}
+kbd{font-family:inherit;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-weight:700}
+.ishare{display:inline-block;vertical-align:-4px;width:22px;height:22px}
+footer{margin-top:36px;text-align:center;color:var(--muted);font-size:.95rem}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+ <img src="icon-192.png" alt="">
+ <h1>Cap Proches</h1>
+ <span class="tag">Version de test, gratuite</span>
+ <p class="lead">L'appli de la famille : très simple pour les parents, réglée par les enfants.</p>
+ <a class="btn" href="#installer">Installer l'appli</a>
+ <a class="btn ghost" href="./">L'essayer tout de suite dans le navigateur</a>
+</section>
+
+<h2>À quoi ça sert ?</h2>
+<p>Un écran à gros boutons pour Maman, Papa, Mamie ou Papy, qui garde la famille proche et facilite la vie de tous les jours. Les enfants choisissent ce qui s'affiche, et le parent n'a plus qu'à toucher.</p>
+<div class="grid">
+ <div class="card"><div class="e">📞</div><h3>Appeler en un geste</h3><p>Les visages des proches, un bouton Aide qui prévient la famille.</p></div>
+ <div class="card"><div class="e">💬</div><h3>Les nouvelles de la famille</h3><p>Photos, petits mots et messages vocaux, sans compte à créer.</p></div>
+ <div class="card"><div class="e">☀️</div><h3>Ma journée</h3><p>Les rappels envoyés par les enfants, les choses à faire, lus à voix haute.</p></div>
+ <div class="card"><div class="e">💚</div><h3>« Tout va bien » le matin</h3><p>Un appui, et les enfants sont rassurés. Sinon, ils sont prévenus.</p></div>
+ <div class="card"><div class="e">📄</div><h3>Papiers et démarches</h3><p>Remplir un formulaire à la voix, signer, joindre les pièces, envoyer.</p></div>
+ <div class="card"><div class="e">✉️</div><h3>Le courrier lu à voix haute</h3><p>Une lettre en photo : l'appli la lit et repère les dates.</p></div>
+ <div class="card"><div class="e">📖</div><h3>Souvenirs et recettes</h3><p>Raconter sa vie, garder les recettes, en faire un livre à offrir.</p></div>
+ <div class="card"><div class="e">🌍</div><h3>Traducteur et langues</h3><p>Parler avec tout le monde en voyage, apprendre une langue en 5 minutes.</p></div>
+</div>
+
+<h2>Comment ça marche ?</h2>
+<ol class="steps">
+ <li><b>On installe l'appli sur le téléphone du parent.</b> Au premier démarrage, on choisit <span class="mine">« Au parent »</span>.</li>
+ <li><b>Un enfant la règle pour lui :</b> son prénom, la taille du texte, les contacts à appeler, les activités à garder, une photo en fond d'écran.</li>
+ <li><b>Les proches installent aussi l'appli</b> et choisissent <span class="mine">« À un proche »</span>. Ils rejoignent la famille avec le code donné par le téléphone du parent (Réglages → Notre famille).</li>
+ <li><b>C'est tout.</b> Les photos, rappels et nouvelles arrivent sur l'écran du parent.</li>
+</ol>
+<p class="note">Rien n'est réglé d'avance : chaque famille choisit son pays, sa langue, ses fêtes et ses activités. Les réglages du parent sont protégés par un code à 4 chiffres (au départ <b>1234</b>, à changer).</p>
+
+<h2 id="installer">Installer l'appli</h2>
+<p>Votre téléphone : <b id="devname">…</b></p>
+<div class="tabs" role="tablist">
+ <button data-d="android" aria-pressed="false">Android</button>
+ <button data-d="iphone" aria-pressed="false">iPhone</button>
+ <button data-d="pc" aria-pressed="false">Ordinateur</button>
+</div>
+
+<div class="dev" id="d-android">
+ <ol class="steps">
+  <li>Touchez ce bouton : l'appli se télécharge (moins de 1 Mo).<a class="btn" href="cap-proches.apk" download="Cap-Proches.apk">⬇️ Télécharger Cap Proches pour Android</a></li>
+  <li>Quand c'est fini, touchez <kbd>Ouvrir</kbd> en bas de l'écran, ou ouvrez <b>Cap-Proches.apk</b> dans <b>Téléchargements</b> (appli « Fichiers »).</li>
+  <li>La première fois, le téléphone demande d'autoriser cette source : touchez <kbd>Paramètres</kbd>, activez <kbd>Autoriser</kbd>, puis revenez en arrière.</li>
+  <li>Touchez <kbd>Installer</kbd>.</li>
+  <li>Si <b>Play Protect</b> s'affiche : touchez <kbd>Analyser l'appli</kbd> (ou <kbd>Plus de détails</kbd>), attendez quelques secondes, puis <kbd>Installer</kbd> ou <kbd>Installer quand même</kbd>.</li>
+  <li>L'icône <b>Cap Proches</b> est sur l'écran du téléphone. Ouvrez-la.</li>
+ </ol>
+ <div class="warn"><b>Xiaomi, Redmi, Poco :</b> le navigateur Mi ne sait pas installer d'appli web, et Chrome ne le propose pas toujours. Utilisez le bouton ci-dessus (fichier APK). Le téléphone peut faire une « analyse de sécurité » : attendez la fin, puis touchez <kbd>Installer</kbd>.</div>
+ <p class="note">Pourquoi pas le Play Store ? L'appli est en test : elle y arrivera plus tard. Le fichier vient directement de nous, il ne demande aucun accès caché.</p>
+ <p class="note">Autre possibilité : ouvrez <a href="./">l'appli</a> dans <b>Chrome</b>, touchez les 3 points <kbd>⋮</kbd> en haut à droite, puis <kbd>Ajouter à l'écran d'accueil</kbd> ou <kbd>Installer l'application</kbd>.</p>
+</div>
+
+<div class="dev" id="d-iphone">
+ <div class="warn" id="notsafari" style="display:none"><b>Ouvrez cette page dans Safari</b> (la boussole bleue) : les autres navigateurs ne savent pas installer l'appli sur iPhone.<button class="btn ghost" id="copy">Copier le lien, puis le coller dans Safari</button></div>
+ <ol class="steps">
+  <li>Dans <b>Safari</b>, ouvrez <a href="./">l'appli Cap Proches</a>.</li>
+  <li>Touchez le bouton <b>Partager</b> <svg class="ishare" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> (un carré avec une flèche vers le haut), en bas de l'écran. Sur les iPhone récents, touchez d'abord <kbd>•••</kbd> puis <kbd>Partager</kbd>.</li>
+  <li>Descendez un peu et touchez <kbd>Sur l'écran d'accueil</kbd>. Si vous ne le voyez pas, touchez <kbd>Plus</kbd> ou <kbd>Modifier les actions</kbd>.</li>
+  <li>Touchez <kbd>Ajouter</kbd> en haut à droite.</li>
+  <li>L'icône <b>Cap Proches</b> est sur l'écran de l'iPhone. Ouvrez-la toujours depuis cette icône.</li>
+ </ol>
+</div>
+
+<div class="dev" id="d-pc">
+ <ol class="steps">
+  <li>Ouvrez <a href="./">l'appli</a> dans Chrome ou Edge.</li>
+  <li>Cliquez sur la petite icône <kbd>Installer</kbd> à droite de la barre d'adresse.</li>
+  <li>Le plus simple reste d'installer l'appli sur le téléphone : envoyez-vous ce lien par message.</li>
+ </ol>
+</div>
+
+<h2>Vos données</h2>
+<p>Pas de publicité, pas de revente. Les papiers, les pièces et les infos personnelles restent sur le téléphone. Ce qui est partagé avec la famille passe par notre serveur en Europe, et la sauvegarde est chiffrée sur le téléphone avant de partir. Détails : <a href="legal.html#confidentialite">politique de confidentialité</a>.</p>
+
+<h2>Vous testez pour nous ?</h2>
+<p>Merci ! Dites-nous simplement ce qui vous plaît, ce qui est difficile, et ce qui manque. Une phrase suffit, même à la voix.</p>
+<a class="btn" href="./">Ouvrir Cap Proches</a>
+
+<footer><p>Cap Proches · version de test · <a href="legal.html#mentions">Mentions légales</a></p></footer>
+</main>
+<script>
+(function(){
+ var ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+ var dev=ios?'iphone':and?'android':'pc',names={android:'Android',iphone:'iPhone',pc:'Ordinateur'};
+ function show(d){document.querySelectorAll('.dev').forEach(function(x){x.classList.toggle('on',x.id==='d-'+d)});document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.d===d)})}
+ document.getElementById('devname').textContent=names[dev]+(ios&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua)?' (pas dans Safari)':'')+(and&&/MiuiBrowser|XiaoMi/i.test(ua)?' (navigateur Mi)':'');
+ if(ios&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|WhatsApp/.test(ua))document.getElementById('notsafari').style.display='block';
+ document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){show(b.dataset.d)}});show(dev);
+ var c=document.getElementById('copy');if(c)c.onclick=function(){var u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){c.textContent='Lien copié : ouvrez Safari et collez-le'},function(){prompt('Copiez ce lien :',u)})};
+})();
+</script>
+</body>
+</html>
